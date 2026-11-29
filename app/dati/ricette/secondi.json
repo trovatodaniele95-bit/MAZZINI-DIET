@@ -25,7 +25,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "polpo", "grammi": 300, "ruolo": "B"},
-      {"alimentoId": "patate", "grammi": 375, "ruolo": "A"},
+      {"alimentoId": "patate", "grammi": 420, "ruolo": "A"},
       {"alimentoId": "sedano", "grammi": 50, "ruolo": "C"},
       {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true},
       {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true},
@@ -36,7 +36,7 @@
     "cucina": "italiana",
     "tempoMin": 50,
     "fonte": "piano",
-    "nota": "Il nome coincide con una voce del menù: aggiunta la precisazione (ricetta)."
+    "nota": "Il nome coincide con una voce del menù: aggiunta la precisazione (ricetta). Tappa 2b: patate da 375 a 420 g per portare le kcal in 550-700."
   },
   {
     "id": "secondi-seppie-umido-piselli-pane",
@@ -196,7 +196,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "orata", "grammi": 160, "ruolo": "B"},
-      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "patate", "grammi": 420, "ruolo": "A"},
       {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
       {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
       {"alimentoId": "rosmarino", "grammi": 0, "ruolo": "extra", "qb": true}
