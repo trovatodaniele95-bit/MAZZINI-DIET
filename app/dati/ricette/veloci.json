@@ -1,0 +1,536 @@
+[
+  {
+    "id": "veloci-frittata-spinaci-forno",
+    "nome": "Frittata di spinaci al forno",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+      {"alimentoId": "albume", "grammi": 60, "ruolo": "B"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "pane-integrale", "grammi": 110, "ruolo": "A"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Sbatti le uova con l'albume e un pizzico di sale. Salta gli spinaci in padella con un filo d'olio e uniscili alle uova. Versa il composto in una teglia e cuoci in forno caldo per circa 15 minuti, accompagnando con il pane integrale tostato.",
+    "tag": ["uova", "forno", "pane"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "veloci-uova-pomodoro-pane",
+    "nome": "Uova in purgatorio",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+      {"alimentoId": "albume", "grammi": 60, "ruolo": "B"},
+      {"alimentoId": "passata-pomodoro", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "pane-integrale", "grammi": 100, "ruolo": "A"},
+      {"alimentoId": "lattuga", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Scalda la passata di pomodoro in padella con un filo d'olio e un pizzico di sale. Versa le uova sbattute con l'albume nella salsa, copri e cuoci a fuoco basso finché il bianco si rapprende. Servi con il pane integrale tostato e la lattuga a parte.",
+    "tag": ["uova", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 15,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "veloci-insalatona-pollo-mozzarella",
+    "nome": "Insalatona con pollo, mozzarella light e crostini",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "petto-pollo", "grammi": 100, "ruolo": "B"},
+      {"alimentoId": "mozzarella-light", "grammi": 60, "ruolo": "B"},
+      {"alimentoId": "verdure-miste", "grammi": 300, "ruolo": "C"},
+      {"alimentoId": "pane-integrale", "grammi": 100, "ruolo": "A"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Cuoci il petto di pollo in padella antiaderente senza grassi e tagliarlo a cubetti. Taglia la mozzarella light e disponila sulle verdure miste con il pollo. Condisci con l'olio e accompagna con il pane integrale tostato a crostini.",
+    "tag": ["carne-bianca", "latticini", "insalata", "pane", "veloce"],
+    "cucina": "mediterranea",
+    "tempoMin": 15,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "veloci-toast-bresaola-rucola",
+    "nome": "Toast integrale con bresaola, rucola e grana",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pane-integrale", "grammi": 120, "ruolo": "A"},
+      {"alimentoId": "bresaola", "grammi": 70, "ruolo": "B"},
+      {"alimentoId": "grana-padano", "grammi": 15, "ruolo": "extra"},
+      {"alimentoId": "rucola", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Tosta le fette di pane integrale. Copri con la bresaola, la rucola e i pomodori a fette. Completa con il grana grattugiato e un filo d'olio.",
+    "tag": ["carne-rossa", "pane", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 10,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "veloci-panino-integrale-tonno",
+    "nome": "Panino integrale con tonno e pomodoro",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "lattuga", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Apri il panino integrale e taglialo a metà. Farcisci con il tonno sgocciolato, il pomodoro a fette e la lattuga. Aggiungi un filo d'olio e servi.",
+    "tag": ["pesce-scatola", "pane", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 10,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "veloci-frittata-patate-zucchine",
+    "nome": "Frittata di patate e zucchine",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 260, "ruolo": "C"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Lessa le patate a cubetti per circa 10 minuti e falle dorare in padella antiaderente. Aggiungi le zucchine a rondelle e cuoci finché sono tenere. Versa le uova sbattute, copri e cuoci a fuoco dolce finché la frittata si rapprende, poi completa con il basilico.",
+    "tag": ["uova", "patate", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-uova-strapazzate-spinaci",
+    "nome": "Uova strapazzate con spinaci e pane",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Fai appassire gli spinaci in padella con un velo d'acqua e un pizzico di sale. Unisci le uova sbattute e mescola a fuoco basso finché sono cremose. Servi con il pane integrale tostato.",
+    "tag": ["uova", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 12,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-crostini-fiocchi-rucola",
+    "nome": "Crostini di fiocchi di latte e rucola",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "fiocchi-latte", "grammi": 270, "ruolo": "B"},
+      {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"},
+      {"alimentoId": "rucola", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Tosta le fette di pane comune. Spalma i fiocchi di latte schiacciati con una forchetta sul pane. Copri con la rucola lavata e servi subito.",
+    "tag": ["latticini", "pane", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 10,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-pane-mozzarella-pomodori",
+    "nome": "Pane integrale con mozzarella light e pomodori",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "mozzarella-light", "grammi": 170, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "pomodori", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Tosta il pane integrale. Taglia la mozzarella light e i pomodori a fette. Componi i crostini con il basilico e un pizzico di sale.",
+    "tag": ["latticini", "pane", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 8,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-insalatona-tonno-pane",
+    "nome": "Insalatona di tonno con pane integrale",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "lattuga", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Lava e spezza la lattuga e taglia i pomodori a spicchi. Sgocciola il tonno e disponilo sopra l'insalata. Condisci con l'olio e accompagna con il pane integrale.",
+    "tag": ["pesce-scatola", "insalata", "pane", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 10,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-pane-sgombro-pomodori",
+    "nome": "Pane integrale con sgombro e pomodori",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "sgombro-naturale", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "pomodori", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Tosta il pane integrale. Sgocciola lo sgombro e sbriciolalo sul pane con i pomodori a fette. Condisci con un filo di limone e un pizzico di sale.",
+    "tag": ["pesce-scatola", "pane", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 8,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-crostoni-ricotta-zucchine",
+    "nome": "Crostoni di ricotta light e zucchine",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "ricotta-light", "grammi": 300, "ruolo": "B"},
+      {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Salta le zucchine a rondelle in padella antiaderente per circa 8 minuti. Tosta il pane comune e spalmalo con la ricotta light. Sistema sopra le zucchine e completa con il basilico.",
+    "tag": ["latticini", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 15,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-bresaola-pomodori-pane",
+    "nome": "Bresaola, pomodori e pane comune",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "bresaola", "grammi": 100, "ruolo": "B"},
+      {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"},
+      {"alimentoId": "pomodori", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Tosta il pane comune e condiscilo con un filo d'olio. Taglia i pomodori a fette e disponili sul pane. Completa con la bresaola.",
+    "tag": ["carne-rossa", "pane", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 8,
+    "fonte": "generata",
+    "nota": "Bresaola: massimo una volta a settimana."
+  },
+  {
+    "id": "veloci-tofu-strapazzato-spinaci",
+    "nome": "Tofu strapazzato con spinaci e pane",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Sbriciola il tofu in padella antiaderente senza grassi. Aggiungi gli spinaci lavati e cuoci finché si ritirano. Servi con il pane integrale tostato.",
+    "tag": ["vegetale", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 12,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-tofu-croccante-patate-peperoni",
+    "nome": "Tofu croccante con patate e peperoni",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "peperoni", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Cuoci le patate a cubetti in padella antiaderente con il coperchio finché sono dorate. Aggiungi il tofu a dadini e i peperoni a strisce. Cuoci a fuoco vivace per altri 8 minuti.",
+    "tag": ["vegetale", "patate", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-tempeh-polenta-zucchine",
+    "nome": "Tempeh alla piastra con polenta e zucchine",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tempeh", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "polenta-farina", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Cuoci la polenta in acqua salata per circa 10 minuti. Taglia il tempeh a fette e grigliale su una piastra antiaderente. Accompagna con le zucchine grigliate.",
+    "tag": ["vegetale", "cereali", "griglia", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-bowl-tofu-quinoa",
+    "nome": "Bowl di tofu, quinoa e verdure",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "quinoa", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "verdure-miste", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Cuoci la quinoa in acqua salata per circa 15 minuti e scolala. Scalda il tofu a cubetti in padella antiaderente e cuoci le verdure miste al vapore per 5 minuti. Componi la ciotola con quinoa, tofu e verdure.",
+    "tag": ["vegetale", "cereali", "insalata", "veloce"],
+    "cucina": "altra",
+    "tempoMin": 18,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-tempeh-riso-fagiolini",
+    "nome": "Tempeh saltato con riso basmati e fagiolini",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tempeh", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "fagiolini", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Cuoci il riso basmati in acqua salata per circa 12 minuti. Salta il tempeh a cubetti in padella antiaderente con i fagiolini per 6 minuti. Unisci il riso, mescola e servi caldo.",
+    "tag": ["vegetale", "riso", "padella", "veloce"],
+    "cucina": "asiatica",
+    "tempoMin": 18,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-edamame-couscous-zucchine",
+    "nome": "Edamame con couscous e zucchine",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "edamame", "grammi": 290, "ruolo": "B"},
+      {"alimentoId": "couscous", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Versa il couscous in una ciotola con acqua bollente, coprendo per 5 minuti. Salta le zucchine a dadini con gli edamame sgranati per 6 minuti. Unisci il couscous e servi caldo.",
+    "tag": ["vegetale", "cereali", "padella", "veloce"],
+    "cucina": "altra",
+    "tempoMin": 12,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-gallette-tonno-pomodori",
+    "nome": "Gallette di riso con tonno, pomodori e lattuga",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "gallette-riso", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "lattuga", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Sgocciola il tonno e sbriciolalo in una ciotola. Lava e taglia la lattuga e i pomodori a pezzi. Monta le gallette con il tonno, le verdure e un filo d'olio.",
+    "tag": ["pesce-scatola", "piatto-freddo", "veloce"],
+    "cucina": "altra",
+    "tempoMin": 10,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-insalata-mozzarella-fagiolini",
+    "nome": "Insalata di mozzarella light, fagiolini e pane integrale",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "mozzarella-light", "grammi": 170, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "fagiolini", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Lessa i fagiolini in acqua salata per 6 minuti e scolali. Taglia la mozzarella light a cubetti e uniscila ai fagiolini tiepidi. Servi con il pane integrale tostato.",
+    "tag": ["latticini", "pane", "insalata", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 12,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-frittata-peperoni-pane",
+    "nome": "Frittata di peperoni e pane comune",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+      {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"},
+      {"alimentoId": "peperoni", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Affetta i peperoni e falli saltare in padella antiaderente per 6 minuti. Versa le uova sbattute sopra e cuoci coperto a fuoco dolce. Accompagna con il pane comune tostato.",
+    "tag": ["uova", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 15,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-tofu-melanzane-pane",
+    "nome": "Tofu alla griglia con melanzane e pane",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"},
+      {"alimentoId": "melanzane", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Affetta le melanzane e falle cuocere su una piastra antiaderente per 8 minuti. Griglia anche il tofu a fette sottili. Servi con il pane comune tostato.",
+    "tag": ["vegetale", "pane", "griglia", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 15,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-sgombro-patate-spinaci",
+    "nome": "Sgombro in padella con patate e spinaci",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "sgombro-naturale", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Lessa le patate a cubetti per 10 minuti. Scolale e falle saltare in padella con lo sgombro sgocciolato e gli spinaci per 5 minuti.",
+    "tag": ["pesce-scatola", "patate", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 18,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-insalatona-uova-riso",
+    "nome": "Insalatona di uova e riso basmati",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+      {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "lattuga", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"}
+    ],
+    "procedimento": "Cuoci le uova in acqua per 9 minuti, sgusciale e tagliale a spicchi. Cuoci il riso basmati in acqua salata per circa 12 minuti e lascialo intiepidire. Unisci tutto alla lattuga e ai pomodori a pezzi.",
+    "tag": ["uova", "riso", "insalata", "veloce"],
+    "cucina": "mediterranea",
+    "tempoMin": 15,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-polenta-ricotta-pomodorini",
+    "nome": "Polenta con ricotta light e pomodorini",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "polenta-farina", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "ricotta-light", "grammi": 300, "ruolo": "B"},
+      {"alimentoId": "pomodorini", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci la polenta in acqua salata per circa 10 minuti, mescolando spesso. Versala nei piatti e copri con la ricotta light. Aggiungi i pomodorini tagliati a metà e il basilico.",
+    "tag": ["latticini", "cereali", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 15,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-pane-salmone-affumicato",
+    "nome": "Pane integrale con salmone affumicato e insalata",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "salmone-affumicato", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "lattuga", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"}
+    ],
+    "procedimento": "Tosta il pane integrale. Lava la lattuga e taglia i pomodori a fette. Disponi il salmone affumicato sul pane e accompagna con l'insalata.",
+    "tag": ["pesce-scatola", "pane", "insalata", "veloce"],
+    "cucina": "altra",
+    "tempoMin": 8,
+    "fonte": "generata",
+    "nota": "Salmone affumicato: massimo una volta a settimana."
+  },
+  {
+    "id": "veloci-uova-padella-zucchine-pane",
+    "nome": "Uova in padella con zucchine e pane",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"}
+    ],
+    "procedimento": "Salta le zucchine a rondelle in padella antiaderente per 6 minuti. Rompi le uova sopra le zucchine, copri e cuoci finché il bianco si rapprende. Servi con il pane comune tostato.",
+    "tag": ["uova", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 12,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-fiocchi-zucchine-pane",
+    "nome": "Fiocchi di latte con zucchine e pane tostato",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "fiocchi-latte", "grammi": 270, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Salta le zucchine a dadini in padella antiaderente per 8 minuti. Tosta il pane integrale. Servi le zucchine calde con i fiocchi di latte sopra e il pane a fianco.",
+    "tag": ["latticini", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 12,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "veloci-ricotta-spinaci-pane",
+    "nome": "Ricotta light con spinaci e pane integrale",
+    "categoria": "veloci",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "ricotta-light", "grammi": 300, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"}
+    ],
+    "procedimento": "Fai appassire gli spinaci in padella con un velo d'acqua e un pizzico di sale. Tosta il pane integrale e spalmalo con la ricotta light. Completa con gli spinaci caldi.",
+    "tag": ["latticini", "pane", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 10,
+    "fonte": "generata",
+    "nota": ""
+  }
+]
