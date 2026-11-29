@@ -1,0 +1,23 @@
+// Icone SVG a tratto (viewBox 24×24, stile lineare). Ogni voce è il contenuto interno dell'<svg>.
+export const ICONE = {
+  oggi: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  costruttore: '<path d="M4 9h16M6 9v8a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9"/><path d="M8 9c0-2.5 1.8-4 4-4s4 1.5 4 4"/><path d="M12 12v4"/>',
+  ricette: '<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>',
+  spesa: '<path d="M3.5 4.5H6l2 10.5h9.5l2-7.5H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
+  progressi: '<path d="M4 4v16h16"/><path d="M7.5 15l3.5-4.5 3 2.5 4.5-6"/><path d="M15.5 7h3v3"/>',
+  impostazioni: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  claude: '<path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/><path d="M18.5 3.5v3M17 5h3"/>',
+  salute: '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>',
+  aggiungi: '<path d="M12 5v14M5 12h14"/>',
+  elimina: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 11v5M13.5 11v5"/>',
+  modifica: '<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  condividi: '<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v7h14v-7"/>',
+  spunta: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  cerca: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+  filtro: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+  frigo: '<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M6 10.5h12M9 6.5v1.5M9 13v3"/>',
+  indietro: '<path d="M15 5l-7 7 7 7"/>',
+  avanti: '<path d="M9 5l7 7-7 7"/>',
+  chiudi: '<path d="M6 6l12 12M18 6L6 18"/>',
+  info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
+};
