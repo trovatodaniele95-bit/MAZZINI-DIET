@@ -1,6 +1,357 @@
-// Segnaposto della Tappa 3: la tappa competente sostituisce questo file mantenendo il contratto (SPEC §3.3).
+// Spesa (SPEC §6.4): seleziona i pasti, genera la lista per reparto, dispensa, persone, condivisione.
+import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE } from './genera.js';
+import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
+import { GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
+import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
+
 export const titolo = 'Spesa';
 
+const SELEZIONE_PREDEFINITA = {
+  pasti: [], tipi: {}, persone: ['daniele', 'papa'], includiFissi: true, includiDolce: false, dolceId: 'crema-proteica',
+};
+const SPESA_PREDEFINITA = { selezione: SELEZIONE_PREDEFINITA, spuntati: [], vociManuali: [] };
+
+const leggiSpesa = (store) => {
+  const s = store.leggi('spesa', SPESA_PREDEFINITA);
+  return { ...SPESA_PREDEFINITA, ...s, selezione: { ...SELEZIONE_PREDEFINITA, ...(s?.selezione ?? {}) } };
+};
+const leggiPersone = (store) => {
+  const p = store.leggi('persone', PERSONE_PREDEFINITE);
+  return Array.isArray(p) && p.length ? p : PERSONE_PREDEFINITE;
+};
+const leggiDispensa = (store) => {
+  const d = store.leggi('dispensa', []);
+  return Array.isArray(d) ? d : [];
+};
+
 export async function monta(contenitore, ctx) {
-  contenitore.append(ctx.ui.vuoto({ icona: 'info', testo: 'In costruzione' }));
+  ctx.caricaStile(new URL('./spesa.css', import.meta.url));
+  const { h, icona, toast, conferma, segmentato, campoGrammi, apriFoglio, selettoreAlimento, vuoto } = ctx.ui;
+  const { store } = ctx;
+  const cat = () => ctx.catalogo;
+
+  let scheda = leggiSpesa(store).selezione.pasti.length ? 'lista' : 'seleziona';
+  const radice = h('div', { class: 'sp' });
+  const corpo = h('div', { class: 'sp__corpo' });
+  contenitore.append(radice);
+
+  /* ---------- Salvataggi ---------- */
+  const aggiornaSpesa = (fn) => store.scrivi('spesa', fn(leggiSpesa(store)));
+  const aggiornaSel = (fn) => aggiornaSpesa((s) => ({ ...s, selezione: fn({ ...s.selezione }) }));
+
+  /* ---------- Schede ---------- */
+  function disegnaSchede() {
+    return segmentato({
+      opzioni: [
+        { valore: 'seleziona', etichetta: 'Seleziona' }, { valore: 'lista', etichetta: 'Lista' },
+        { valore: 'dispensa', etichetta: 'Dispensa' }, { valore: 'persone', etichetta: 'Persone' },
+      ],
+      valore: scheda, blocco: true, etichetta: 'Sezione della spesa',
+      onCambio: (v) => { scheda = v; disegnaCorpo(); },
+    });
+  }
+  function disegnaCorpo() {
+    const f = { seleziona: schedaSeleziona, lista: schedaLista, dispensa: schedaDispensa, persone: schedaPersone }[scheda];
+    corpo.replaceChildren(f());
+  }
+
+  /* ---------- Seleziona ---------- */
+  const trovaRiga = (g) => cat().menu?.giorni?.find((x) => x.giorno === g);
+  const ricettaDi = (g, pasto, opz) => trovaRiga(g)?.[pasto]?.[opz];
+  const opzioniPasto = (g, pasto) => (trovaRiga(g)?.[pasto] ?? []).length;
+
+  function schedaSeleziona() {
+    const spesa = leggiSpesa(store);
+    const sel = spesa.selezione;
+    const persone = leggiPersone(store);
+    if (!cat().menu?.giorni?.length) return vuoto({ icona: 'info', testo: 'Il menù non è disponibile.' });
+    const scelto = (g, pasto) => sel.pasti.find((p) => p.giorno === g && p.pasto === pasto);
+
+    const impostaPasto = (g, pasto, ricettaId) => aggiornaSel((s) => {
+      const altri = s.pasti.filter((p) => !(p.giorno === g && p.pasto === pasto));
+      const attuale = s.pasti.find((p) => p.giorno === g && p.pasto === pasto);
+      s.pasti = ricettaId && attuale?.ricettaId !== ricettaId ? [...altri, { giorno: g, pasto, ricettaId }] : altri;
+      return s;
+    });
+
+    const righe = GIORNI.map((g, i) => {
+      const pr = scelto(g, 'pranzo');
+      const ce = scelto(g, 'cena');
+      const intero = !!pr && !!ce;
+      const bottoniAB = (pasto) => [0, 1].filter((o) => o < opzioniPasto(g, pasto)).map((o) => {
+        const attivo = scelto(g, pasto)?.ricettaId === ricettaDi(g, pasto, o);
+        return h('button', {
+          class: 'md-chip sp__ab' + (attivo ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(attivo),
+          'aria-label': `${NOMI_GIORNI[i]}, ${pasto}, opzione ${o ? 'B' : 'A'}`,
+          onClick: () => { impostaPasto(g, pasto, ricettaDi(g, pasto, o)); disegnaCorpo(); },
+        }, o ? 'B' : 'A');
+      });
+      return h('div', { class: 'md-card sp__giorno' },
+        h('div', { class: 'sp__giorno-testa' },
+          h('strong', {}, NOMI_GIORNI[i]),
+          segmentato({
+            opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
+            valore: sel.tipi[g] ?? 'OFF', etichetta: `Tipo di giorno, ${NOMI_GIORNI[i]}`,
+            onCambio: (v) => aggiornaSel((s) => ({ ...s, tipi: { ...s.tipi, [g]: v } })),
+          }),
+          h('button', {
+            class: 'md-chip' + (intero ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(intero),
+            onClick: () => {
+              aggiornaSel((s) => {
+                const resto = s.pasti.filter((p) => p.giorno !== g);
+                s.pasti = intero ? resto : [...resto, ...pastiDiGiorniInteri(cat(), [g], 0)];
+                return s;
+              });
+              disegnaCorpo();
+            },
+          }, 'Giorno intero')),
+        h('div', { class: 'sp__pasti' },
+          h('span', { class: 'sp__etichetta' }, 'Pranzo'), h('div', { class: 'sp__ab-gruppo' }, bottoniAB('pranzo')),
+          h('span', { class: 'sp__etichetta' }, 'Cena'), h('div', { class: 'sp__ab-gruppo' }, bottoniAB('cena'))),
+        (pr || ce) && h('p', { class: 'sp__nomi' },
+          [pr, ce].filter(Boolean).map((p) => cat().ricette.get(p.ricettaId)?.nome ?? p.ricettaId).join(' · ')));
+    });
+
+    const principale = persone.find((p) => p.principale);
+    const check = (testo, attivo, onCambio, extra) => h('label', { class: 'sp__check' },
+      h('input', { type: 'checkbox', checked: attivo, onChange: (e) => onCambio(e.target.checked) }), h('span', {}, testo), extra);
+    const dolci = cat().piano?.dolci ?? [];
+    const selDolce = h('select', {
+      class: 'md-campo sp__dolce', 'aria-label': 'Dolce', disabled: !sel.includiDolce,
+      onChange: (e) => aggiornaSel((s) => ({ ...s, dolceId: e.target.value })),
+    }, dolci.map((d) => h('option', { value: d.id, selected: d.id === sel.dolceId }, d.nome)));
+
+    return h('div', { class: 'sp__sezione' },
+      ...righe,
+      h('div', { class: 'md-card sp__opzioni' },
+        check(`Pasti fissi di ${principale?.nome ?? 'chi segue il piano'} (colazione, shake, caffè)`, sel.includiFissi,
+          (v) => aggiornaSel((s) => ({ ...s, includiFissi: v }))),
+        h('div', { class: 'sp__riga' },
+          check('Dolce', sel.includiDolce, (v) => { aggiornaSel((s) => ({ ...s, includiDolce: v })); selDolce.disabled = !v; }),
+          selDolce),
+        h('div', { class: 'sp__persone' },
+          h('span', { class: 'sp__etichetta' }, 'Persone'),
+          persone.map((p) => check(p.nome, sel.persone.includes(p.id), (v) => aggiornaSel((s) => ({
+            ...s, persone: v ? [...new Set([...s.persone, p.id])] : s.persone.filter((x) => x !== p.id),
+          })))))),
+      h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: genera }, 'Genera lista'));
+  }
+
+  function richiestaCorrente() {
+    const sel = leggiSpesa(store).selezione;
+    const persone = leggiPersone(store).filter((p) => sel.persone.includes(p.id));
+    return {
+      pasti: sel.pasti.filter((p) => cat().ricette.has(p.ricettaId)), tipi: sel.tipi, persone,
+      includiFissi: sel.includiFissi, includiDolce: sel.includiDolce, dolceId: sel.dolceId,
+      dispensa: leggiDispensa(store),
+    };
+  }
+
+  function genera() {
+    const r = richiestaCorrente();
+    if (!r.pasti.length) { toast('Scegli almeno un pasto.', { tipo: 'attenzione' }); return; }
+    if (!r.persone.length) { toast('Scegli almeno una persona.', { tipo: 'attenzione' }); return; }
+    const lista = generaSpesa(cat(), r);
+    const ids = new Set(lista.reparti.flatMap((x) => x.voci.map((v) => v.alimentoId)));
+    aggiornaSpesa((s) => ({ ...s, spuntati: s.spuntati.filter((id) => ids.has(id) || s.vociManuali.some((m) => m.id === id)) }));
+    scheda = 'lista';
+    radice.replaceChildren(disegnaSchede(), corpo);
+    disegnaCorpo();
+  }
+
+  /* ---------- Lista ---------- */
+  function titoloLista(r) {
+    const giorni = GIORNI.filter((g) => r.pasti.some((p) => p.giorno === g));
+    const nomi = giorni.map((g) => g.charAt(0).toUpperCase() + g.slice(1)).join(', ');
+    return `${nomi} · ${r.persone.length} ${r.persone.length === 1 ? 'persona' : 'persone'}`;
+  }
+
+  function dettaglioVoce(v) {
+    if (v.qb) return h('span', {}, 'q.b.');
+    const ml = !!cat().alimenti.get(v.alimentoId)?.ml;
+    if (v.grammiDispensa > 0 && !v.inDispensa) {
+      return h('span', {}, h('s', { class: 'sp__lordi' }, formattaQuantita(v.grammiLordi, { ml })), ' ',
+        descrizioneVoce(v, ml));
+    }
+    return h('span', {}, descrizioneVoce(v, ml));
+  }
+
+  function schedaLista() {
+    const spesa = leggiSpesa(store);
+    const r = richiestaCorrente();
+    const manuali = spesa.vociManuali;
+    const spuntati = new Set(spesa.spuntati);
+    const alternaSpunta = (id) => {
+      aggiornaSpesa((s) => ({ ...s, spuntati: s.spuntati.includes(id) ? s.spuntati.filter((x) => x !== id) : [...s.spuntati, id] }));
+      disegnaCorpo();
+    };
+    const riga = (id, nome, dettaglio, { dispensa = false, elimina = null } = {}) => {
+      const fatta = spuntati.has(id);
+      return h('li', { class: 'md-voce sp__voce' + (fatta ? ' md-voce--fatta' : '') + (dispensa ? ' sp__voce--dispensa' : '') },
+        dispensa
+          ? h('span', { class: 'sp__casa', 'aria-hidden': 'true' }, icona('info'))
+          : h('button', {
+            class: 'md-spunta', type: 'button', role: 'checkbox', 'aria-checked': String(fatta), 'aria-label': `${nome}: acquistato`,
+            onClick: () => alternaSpunta(id),
+          }, icona('spunta')),
+        h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, nome),
+          dettaglio ? h('div', { class: 'md-voce__dettaglio sp__quantita' }, dettaglio) : null),
+        elimina && h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Elimina ${nome}`, onClick: elimina }, icona('elimina')));
+    };
+
+    const vediManuali = () => manuali.length
+      ? h('section', { class: 'sp__reparto' }, h('h3', { class: 'sp__reparto-titolo' }, 'Da aggiungere'),
+        h('ul', { class: 'md-lista' }, manuali.map((m) => riga(m.id, m.testo, '', {
+          elimina: () => { aggiornaSpesa((s) => ({ ...s, vociManuali: s.vociManuali.filter((x) => x.id !== m.id), spuntati: s.spuntati.filter((x) => x !== m.id) })); disegnaCorpo(); },
+        }))))
+      : null;
+
+    const azioni = h('div', { class: 'sp__azioni' },
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: aggiungiManuale }, icona('aggiungi'), ' Voce a mano'),
+      h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: condividi }, icona('condividi'), ' Condividi su WhatsApp'));
+
+    let lista = null;
+    if (r.pasti.length && r.persone.length) {
+      try { lista = generaSpesa(cat(), r); } catch (e) { console.error(e); }
+    }
+    if (!lista || !lista.totaleVoci) {
+      return h('div', { class: 'sp__sezione' },
+        vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista.', azione: { etichetta: 'Vai a Seleziona', onClick: () => { scheda = 'seleziona'; radice.replaceChildren(disegnaSchede(), corpo); disegnaCorpo(); } } }),
+        vediManuali(), azioni);
+    }
+    const daComprare = lista.reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa);
+    const fatti = daComprare.filter((v) => spuntati.has(v.alimentoId)).length;
+    return h('div', { class: 'sp__sezione' },
+      h('p', { class: 'sp__riepilogo' }, `${titoloLista(r)} · ${fatti}/${daComprare.length} acquistati`),
+      lista.reparti.map((rep) => {
+        const ordinate = [...rep.voci.filter((v) => !v.inDispensa), ...rep.voci.filter((v) => v.inDispensa)];
+        return h('section', { class: 'sp__reparto' },
+          h('h3', { class: 'sp__reparto-titolo' }, rep.nome),
+          h('ul', { class: 'md-lista' }, ordinate.map((v) => v.inDispensa
+            ? riga(v.alimentoId, v.nome, 'già in dispensa', { dispensa: true })
+            : riga(v.alimentoId, v.nome, dettaglioVoce(v)))));
+      }),
+      vediManuali(), azioni);
+  }
+
+  function aggiungiManuale() {
+    const campo = h('input', { class: 'md-campo', type: 'text', placeholder: 'Es. Detersivo piatti', 'aria-label': 'Voce a mano', autofocus: true, maxlength: '80' });
+    const salva = () => {
+      const testo = campo.value.trim();
+      if (!testo) return;
+      const id = 'm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      aggiornaSpesa((s) => ({ ...s, vociManuali: [...s.vociManuali, { id, testo, reparto: 'altro' }] }));
+      f.chiudi();
+      disegnaCorpo();
+    };
+    campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') salva(); });
+    const f = apriFoglio({
+      titolo: 'Voce a mano',
+      contenuto: h('div', { class: 'sp__foglio' }, campo,
+        h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: salva }, 'Aggiungi'))),
+    });
+  }
+
+  async function condividi() {
+    const r = richiestaCorrente();
+    if (!r.pasti.length || !r.persone.length) { toast('Genera prima una lista.', { tipo: 'attenzione' }); return; }
+    const lista = generaSpesa(cat(), r);
+    const testo = testoWhatsApp(lista, { titolo: titoloLista(r), vociManuali: leggiSpesa(store).vociManuali, alimenti: cat().alimenti });
+    if (typeof navigator !== 'undefined' && navigator.share) {
+      try { await navigator.share({ text: testo }); return; } catch (e) { if (e?.name === 'AbortError') return; }
+    }
+    window.open(linkWhatsApp(testo), '_blank', 'noopener');
+  }
+
+  /* ---------- Dispensa ---------- */
+  function schedaDispensa() {
+    const disp = leggiDispensa(store);
+    const salva = (nuova) => { store.scrivi('dispensa', nuova); disegnaCorpo(); };
+    const aggiungi = () => {
+      const f = apriFoglio({
+        titolo: 'Aggiungi alla dispensa',
+        contenuto: selettoreAlimento({
+          catalogo: cat(),
+          onScelta: (a) => {
+            f.chiudi();
+            if (leggiDispensa(store).some((d) => d.alimentoId === a.id)) { toast('È già in dispensa.', { tipo: 'info' }); return; }
+            salva([...leggiDispensa(store), { alimentoId: a.id, grammi: a.base ? 500 : 100 }]);
+          },
+        }),
+      });
+    };
+    return h('div', { class: 'sp__sezione' },
+      h('p', { class: 'sp__nota' }, 'Quello che hai già in casa viene sottratto dalla lista della spesa.'),
+      disp.length
+        ? h('ul', { class: 'md-lista' }, disp.map((d) => {
+          const a = cat().alimenti.get(d.alimentoId);
+          return h('li', { class: 'md-voce sp__voce' },
+            h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, a?.nome ?? d.alimentoId)),
+            campoGrammi({
+              valore: d.grammi, passo: 50, ml: !!a?.ml,
+              onCambio: (g) => store.scrivi('dispensa', leggiDispensa(store).map((x) => (x.alimentoId === d.alimentoId ? { ...x, grammi: g } : x))),
+            }),
+            h('button', {
+              class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${a?.nome ?? d.alimentoId}`,
+              onClick: () => salva(leggiDispensa(store).filter((x) => x.alimentoId !== d.alimentoId)),
+            }, icona('elimina')));
+        }))
+        : vuoto({ icona: 'frigo', testo: 'La dispensa è vuota.' }),
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: aggiungi }, icona('aggiungi'), ' Aggiungi alimento'));
+  }
+
+  /* ---------- Persone ---------- */
+  function schedaPersone() {
+    const persone = leggiPersone(store);
+    const salva = (nuove) => {
+      store.scrivi('persone', nuove);
+      aggiornaSel((s) => ({ ...s, persone: s.persone.filter((id) => nuove.some((p) => p.id === id)) }));
+      disegnaCorpo();
+    };
+    const nomeFoglio = (titoloF, iniziale, onOk) => {
+      const campo = h('input', { class: 'md-campo', type: 'text', value: iniziale, 'aria-label': 'Nome', autofocus: true, maxlength: '40' });
+      const ok = () => { const n = campo.value.trim(); if (!n) return; f.chiudi(); onOk(n); };
+      campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') ok(); });
+      const f = apriFoglio({
+        titolo: titoloF,
+        contenuto: h('div', { class: 'sp__foglio' }, campo,
+          h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: ok }, 'Salva'))),
+      });
+    };
+    const idNuovo = (nome) => {
+      const base = nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'persona';
+      let id = base; let i = 2;
+      while (persone.some((p) => p.id === id)) id = `${base}-${i++}`;
+      return id;
+    };
+    return h('div', { class: 'sp__sezione' },
+      h('p', { class: 'sp__nota' }, 'Tutte le persone selezionate mangiano pranzi e cene. Pasti fissi e dolce sono solo della persona principale.'),
+      h('ul', { class: 'md-lista' }, persone.map((p) => h('li', { class: 'md-voce sp__voce' },
+        h('button', {
+          class: 'md-spunta', type: 'button', role: 'radio', 'aria-checked': String(p.principale), 'aria-label': `${p.nome}: persona principale`,
+          onClick: () => salva(persone.map((x) => ({ ...x, principale: x.id === p.id }))),
+        }, icona('spunta')),
+        h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, p.nome),
+          p.principale && h('div', { class: 'md-voce__dettaglio' }, 'Principale')),
+        h('button', {
+          class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rinomina ${p.nome}`,
+          onClick: () => nomeFoglio('Rinomina', p.nome, (n) => salva(persone.map((x) => (x.id === p.id ? { ...x, nome: n } : x)))),
+        }, icona('modifica')),
+        !p.principale && h('button', {
+          class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${p.nome}`,
+          onClick: async () => { if (await conferma(`Rimuovere ${p.nome}?`, { ok: 'Rimuovi', pericolo: true })) salva(persone.filter((x) => x.id !== p.id)); },
+        }, icona('elimina'))))),
+      h('button', {
+        class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button',
+        onClick: () => nomeFoglio('Nuova persona', '', (n) => {
+          const nuova = { id: idNuovo(n), nome: n, principale: false };
+          salva([...persone, nuova]);
+          aggiornaSel((s) => ({ ...s, persone: [...s.persone, nuova.id] }));
+        }),
+      }, icona('aggiungi'), ' Aggiungi persona'));
+  }
+
+  radice.append(disegnaSchede(), corpo);
+  disegnaCorpo();
+  return () => {};
 }

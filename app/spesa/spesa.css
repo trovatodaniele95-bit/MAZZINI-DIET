@@ -1,0 +1,28 @@
+/* Schermata Spesa (SPEC §6.4). Solo token del design system. */
+.sp { display: flex; flex-direction: column; gap: var(--md-s4); }
+.sp__corpo, .sp__sezione { display: flex; flex-direction: column; gap: var(--md-s3); }
+.sp__giorno { display: flex; flex-direction: column; gap: var(--md-s2); padding: var(--md-s3); }
+.sp__giorno-testa { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); flex-wrap: wrap; }
+.sp__pasti { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--md-s2) var(--md-s3); }
+.sp__ab-gruppo { display: flex; gap: var(--md-s2); }
+.sp__ab { min-width: 44px; min-height: 44px; justify-content: center; }
+.sp__etichetta { font-size: 14px; color: var(--md-testo-2); }
+.sp__nomi { font-size: 14px; color: var(--md-testo-2); }
+.sp__opzioni { display: flex; flex-direction: column; gap: var(--md-s3); padding: var(--md-s3); }
+.sp__riga { display: flex; align-items: center; gap: var(--md-s3); }
+.sp__riga .sp__dolce { flex: 1; min-width: 0; }
+.sp__persone { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2) var(--md-s4); }
+.sp__check { display: inline-flex; align-items: center; gap: var(--md-s2); min-height: 44px; }
+.sp__check input { width: 22px; height: 22px; accent-color: var(--md-accento); flex: none; }
+.sp__riepilogo, .sp__nota { font-size: 14px; color: var(--md-testo-2); }
+.sp__reparto { display: flex; flex-direction: column; gap: var(--md-s2); }
+.sp__reparto-titolo { font-size: 13px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--md-testo-2); margin: 0; }
+.sp__quantita { font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
+.sp .md-seg__opt { padding-left: var(--md-s2); padding-right: var(--md-s2); font-size: 14px; }
+.sp__voce--dispensa { opacity: .55; }
+.sp__casa { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; color: var(--md-testo-2); }
+.sp__casa svg { width: 20px; height: 20px; }
+.sp__lordi { color: var(--md-testo-2); }
+.sp__azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
+.sp__azioni .md-btn { flex: 1 1 160px; }
+.sp__foglio { display: flex; flex-direction: column; gap: var(--md-s3); }
