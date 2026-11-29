@@ -1,6 +1,194 @@
-// Segnaposto della Tappa 3: la tappa competente sostituisce questo file mantenendo il contratto (SPEC §3.3).
+// Schermata Costruttore di piatti (SPEC §6.2).
+import { componiPiatto, TESTI_AVVISI } from './regole.js';
+import { conVociPasto } from '../oggi/diario.js';
+import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
+import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
+import { impostaBozza } from '../ricette/editor.js';
+
 export const titolo = 'Costruttore';
 
+const NOMI_GRUPPO_B = {
+  'carne-bianca': 'Carne bianca', 'carne-rossa': 'Carne rossa', 'pesce-magro': 'Pesce magro', 'pesce-grasso': 'Pesce grasso',
+  'pesce-scatola': 'Pesce in scatola', uova: 'Uova', latticini: 'Latticini', vegetale: 'Proteine vegetali', legumi: 'Legumi',
+};
+
 export async function monta(contenitore, ctx) {
-  contenitore.append(ctx.ui.vuoto({ icona: 'info', testo: 'In costruzione' }));
+  ctx.caricaStile(new URL('./costruttore.css', import.meta.url));
+  const { h, icona, toast, segmentato, campoGrammi, avviso } = ctx.ui;
+  const cat = ctx.catalogo;
+  const t = cat.piano.tabelle;
+  const alimento = (id) => cat.alimenti.get(id);
+  const nome = (id) => alimento(id)?.nome ?? id;
+  const oggi = ctx.oggiISO();
+  const tipoOggi = ctx.store.leggi('diario', {})[oggi]?.tipo ?? 'OFF';
+
+  if (!t) {
+    contenitore.append(avviso('errore', 'Piano non disponibile.'));
+    return;
+  }
+
+  const verdure = [...cat.alimenti.values()].filter((a) => a.categoria === 'C').sort((x, y) => x.nome.localeCompare(y.nome, 'it'));
+  const primaVerdura = verdure.find((a) => a.id === 'zucchine') ?? verdure[0];
+  const stato = {
+    pasto: 'pranzo', tipo: tipoOggi,
+    a: t.A[0]?.alimentoId ?? null,
+    b: t.B[0]?.alimentoId ?? null,
+    c: primaVerdura ? [{ alimentoId: primaVerdura.id, grammi: 250 }] : [],
+    d: t.D.find((x) => x.alimentoId === 'olio-evo')?.alimentoId ?? t.D[0]?.alimentoId ?? null,
+    parmigiano: false,
+  };
+
+  const radice = h('div', { class: 'cos md-pila' });
+  contenitore.append(radice);
+  const zonaA = h('div', {});
+  const zonaB = h('div', {});
+  const zonaC = h('div', {});
+  const zonaD = h('div', {});
+  const zonaParm = h('div', {});
+  const zonaRisultato = h('div', {});
+  const grammiA = h('span', { class: 'cos-riga__g md-num' });
+  const grammiB = h('span', { class: 'cos-riga__g md-num' });
+  const grammiD = h('span', { class: 'cos-riga__g md-num' });
+
+  const selettore = (etichetta, opzioni, valore, onCambio, { vuoto = null, disattivato = false } = {}) => {
+    const s = h('select', { class: 'md-campo', 'aria-label': etichetta, disabled: disattivato });
+    if (vuoto) s.append(h('option', { value: '' }, vuoto));
+    for (const o of opzioni) {
+      if (o.gruppo) s.append(h('optgroup', { label: o.gruppo }, o.voci.map((x) => h('option', { value: x.valore, selected: x.valore === valore }, x.etichetta))));
+      else s.append(h('option', { value: o.valore, selected: o.valore === valore }, o.etichetta));
+    }
+    s.value = valore ?? '';
+    s.addEventListener('change', () => onCambio(s.value || null));
+    return s;
+  };
+
+  const riga = (lettera, etichetta, ...figli) => h('div', { class: 'cos-riga' },
+    h('div', { class: 'cos-riga__testa' }, h('span', { class: 'cos-riga__lettera' }, lettera), h('span', { class: 'md-etichetta' }, etichetta)),
+    ...figli);
+
+  function disegnaScelte() {
+    // A
+    zonaA.replaceChildren(riga('A', 'Carboidrato', h('div', { class: 'cos-riga__scelta' },
+      selettore('Carboidrato', t.A.map((x) => ({ valore: x.alimentoId, etichetta: nome(x.alimentoId) })), stato.a, (v) => { stato.a = v; ricalcola(); }), grammiA)));
+    // B raggruppate per gruppo
+    const gruppi = new Map();
+    for (const x of t.B) {
+      const g = alimento(x.alimentoId)?.gruppoB ?? 'altro';
+      if (!gruppi.has(g)) gruppi.set(g, []);
+      gruppi.get(g).push(x);
+    }
+    const opzioniB = [...gruppi].map(([g, voci]) => ({
+      gruppo: NOMI_GRUPPO_B[g] ?? 'Altro',
+      voci: voci.map((x) => ({ valore: x.alimentoId, etichetta: nome(x.alimentoId) + (alimento(x.alimentoId)?.senzaD ? ' (senza D)' : '') })),
+    }));
+    zonaB.replaceChildren(riga('B', 'Proteina', h('div', { class: 'cos-riga__scelta' },
+      selettore('Proteina', opzioniB, stato.b, (v) => { stato.b = v; disegnaD(); disegnaParmigiano(); ricalcola(); }), grammiB)));
+    disegnaC();
+    disegnaD();
+    disegnaParmigiano();
+  }
+
+  function disegnaC() {
+    zonaC.replaceChildren(riga('C', 'Verdure', ...stato.c.map((x, i) => h('div', { class: 'cos-riga__scelta cos-riga__scelta--verdura' },
+      selettore('Verdura', verdure.map((a) => ({ valore: a.id, etichetta: a.nome })), x.alimentoId, (v) => { stato.c[i].alimentoId = v; ricalcola(); }),
+      campoGrammi({ valore: x.grammi, passo: 10, ml: !!alimento(x.alimentoId)?.ml, onCambio: (g) => { stato.c[i].grammi = g; ricalcola(); } }),
+      h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Togli verdura', onClick: () => { stato.c.splice(i, 1); disegnaC(); ricalcola(); } }, icona('elimina')))),
+    h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => {
+      const usate = new Set(stato.c.map((x) => x.alimentoId));
+      const prossima = verdure.find((a) => !usate.has(a.id)) ?? verdure[0];
+      stato.c.push({ alimentoId: prossima.id, grammi: 100 });
+      disegnaC(); ricalcola();
+    } }, icona('aggiungi'), 'Aggiungi verdura')));
+  }
+
+  const bSenzaD = () => !!alimento(stato.b)?.senzaD;
+  const bLegumi = () => alimento(stato.b)?.gruppoB === 'legumi';
+
+  function disegnaD() {
+    zonaD.replaceChildren(riga('D', 'Grasso', h('div', { class: 'cos-riga__scelta' },
+      selettore('Grasso', t.D.map((x) => ({ valore: x.alimentoId, etichetta: nome(x.alimentoId) })), stato.d, (v) => { stato.d = v; ricalcola(); },
+        { vuoto: 'Nessuno', disattivato: bSenzaD() }), grammiD)));
+  }
+
+  function disegnaParmigiano() {
+    const p = cat.piano.regole.parmigianoPrimo;
+    const forzato = bLegumi();
+    const attivo = forzato || stato.parmigiano;
+    zonaParm.replaceChildren(h('button', {
+      class: 'cos-parm', type: 'button', role: 'checkbox', 'aria-checked': String(attivo), disabled: forzato,
+      onClick: () => { stato.parmigiano = !stato.parmigiano; disegnaParmigiano(); ricalcola(); },
+    }, h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')),
+    `${nome(p.alimentoId)} sul primo (${formattaQuantita(p.grammi)})`, forzato && h('span', { class: 'md-secondario' }, ' · sempre con i legumi')));
+  }
+
+  function calcola() {
+    return componiPiatto(cat, {
+      a: stato.a, b: stato.b, c: stato.c.filter((x) => x.grammi > 0), d: stato.d, tipo: stato.tipo, pasto: stato.pasto, parmigiano: stato.parmigiano,
+    });
+  }
+
+  function ricalcola() {
+    let r;
+    try { r = calcola(); } catch (e) { zonaRisultato.replaceChildren(avviso('errore', e.message)); return; }
+    const voce = (ruolo) => r.voci.find((v) => v.ruolo === ruolo && !v.aggiuntaON);
+    const mostra = (el, v) => { el.textContent = v ? formattaQuantita(v.grammi, { ml: !!alimento(v.alimentoId)?.ml }) : '—'; };
+    mostra(grammiA, voce('A'));
+    mostra(grammiB, voce('B'));
+    mostra(grammiD, voce('D'));
+
+    const T = arrotondaNutrienti(r.totali);
+    const [kmin, kmax] = cat.piano.regole.pranzoCenaKcal;
+    const [pmin, pmax] = cat.piano.regole.pranzoCenaProteine;
+    const kcalOk = T.kcal >= kmin && T.kcal <= kmax;
+    const protOk = T.proteine >= pmin && T.proteine <= pmax;
+    zonaRisultato.replaceChildren(
+      h('section', { class: `md-card cos-risultato${kcalOk ? ' md-card--attiva' : ''}`, 'aria-live': 'polite' },
+        h('div', { class: 'cos-risultato__kcal' },
+          h('span', { class: 'cos-risultato__numero md-num', style: `color:${kcalOk ? 'var(--md-ok)' : 'var(--md-attenzione)'}` }, formattaNumero(T.kcal)),
+          h('span', { class: 'md-secondario' }, ` kcal (${kmin}–${kmax}) ${kcalOk ? '✓' : ''}`)),
+        h('div', { class: 'md-num cos-risultato__macro' },
+          h('span', { style: `color:${protOk ? 'var(--md-ok)' : 'var(--md-testo)'}` }, `P ${formattaMacro(T.proteine)} (${pmin}–${pmax})`),
+          ` · C ${formattaMacro(T.carboidrati)} · G ${formattaMacro(T.grassi)} · F ${formattaMacro(T.fibre)}`),
+        h('ul', { class: 'cos-voci' }, r.voci.map((v) => h('li', {},
+          h('span', {}, v.nome, v.aggiuntaON && h('span', { class: 'md-badge md-badge--on cos-voci__on' }, 'ON')),
+          h('span', { class: 'md-num md-secondario' }, formattaQuantita(v.grammi, { ml: !!alimento(v.alimentoId)?.ml }))))),
+        r.avvisi.map((a) => avviso('attenzione', TESTI_AVVISI[a] ?? a))),
+      h('div', { class: 'cos-azioni' },
+        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usa('pranzo') }, 'Usa a pranzo oggi'),
+        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usa('cena') }, 'Usa a cena oggi'),
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: salvaRicetta }, icona('aggiungi'), 'Salva come ricetta')),
+    );
+  }
+
+  function usa(slot) {
+    try {
+      // Le voci dipendono dal pasto di destinazione (ON a pranzo ≠ ON a cena): si ricalcola per lo slot scelto.
+      const r = componiPiatto(cat, { a: stato.a, b: stato.b, c: stato.c.filter((x) => x.grammi > 0), d: stato.d, tipo: stato.tipo, pasto: slot, parmigiano: stato.parmigiano });
+      ctx.store.scrivi('diario', conVociPasto(ctx.store.leggi('diario', {}), oggi, slot, r.voci, 'costruttore'));
+      toast(`Piatto usato a ${slot} di oggi`, { tipo: 'ok', azione: { etichetta: 'Vedi', onClick: () => ctx.naviga('oggi') } });
+    } catch (e) { toast(e.message, { tipo: 'errore' }); }
+  }
+
+  function salvaRicetta() {
+    try {
+      const r = componiPiatto(cat, { a: stato.a, b: stato.b, c: stato.c.filter((x) => x.grammi > 0), d: stato.d, tipo: 'OFF', pasto: stato.pasto, parmigiano: stato.parmigiano });
+      const legumi = bLegumi();
+      impostaBozza({
+        nome: '', categoria: legumi ? 'legumi' : 'primi', pasti: [stato.pasto], cucina: 'italiana', tempoMin: 20, procedimento: '', tag: [],
+        ingredienti: r.voci.filter((v) => !v.aggiuntaON).map((v) => ({ alimentoId: v.alimentoId, grammi: v.grammi, ruolo: v.ruolo })),
+      });
+      ctx.naviga('ricette/nuova');
+    } catch (e) { toast(e.message, { tipo: 'errore' }); }
+  }
+
+  radice.append(
+    h('div', { class: 'md-riga md-riga--spazio cos-testa' },
+      segmentato({ etichetta: 'Pasto', valore: stato.pasto, opzioni: [{ valore: 'pranzo', etichetta: 'Pranzo', tono: 'neutro' }, { valore: 'cena', etichetta: 'Cena', tono: 'neutro' }],
+        onCambio: (v) => { stato.pasto = v; ricalcola(); } }),
+      segmentato({ etichetta: 'Tipo di giorno', valore: stato.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
+        onCambio: (v) => { stato.tipo = v; ricalcola(); } })),
+    zonaA, zonaB, zonaC, zonaD, zonaParm, zonaRisultato,
+  );
+  disegnaScelte();
+  ricalcola();
 }

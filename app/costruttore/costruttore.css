@@ -1,0 +1,35 @@
+/* Schermata Costruttore (prefisso cos-) */
+.cos { gap: var(--md-s3); }
+.cos-testa { flex-wrap: wrap; }
+
+.cos-riga { display: flex; flex-direction: column; gap: var(--md-s2); padding: var(--md-s3); background: var(--md-superficie); border: 1px solid var(--md-bordo); border-radius: var(--md-raggio); }
+.cos-riga__testa { display: flex; align-items: center; gap: var(--md-s2); }
+.cos-riga__lettera {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
+  background: color-mix(in srgb, var(--md-accento) 15%, transparent); color: var(--md-accento); font-weight: 700; font-size: 13px;
+}
+.cos-riga__scelta { display: flex; align-items: center; gap: var(--md-s2); }
+.cos-riga__scelta .md-campo { flex: 1; min-width: 0; }
+.cos-riga__scelta--verdura { flex-wrap: wrap; }
+.cos-riga__scelta--verdura .md-campo { flex: 1 1 100%; }
+.cos-riga__g { min-width: 64px; text-align: right; font-weight: 600; }
+
+.cos-parm {
+  display: flex; align-items: center; gap: var(--md-s2); min-height: 44px; width: 100%; text-align: left;
+  background: none; border: 0; color: var(--md-testo); font-weight: 500; padding: 0 var(--md-s1);
+}
+.cos-parm .md-spunta { width: 28px; height: 28px; border: 2px solid var(--md-bordo); border-radius: 8px; display: inline-grid; place-items: center; color: var(--md-su-accento); flex: none; }
+.cos-parm .md-spunta svg { width: 18px; height: 18px; opacity: 0; stroke-width: 3; }
+.cos-parm[aria-checked="true"] .md-spunta { background: var(--md-accento); border-color: var(--md-accento); }
+.cos-parm[aria-checked="true"] .md-spunta svg { opacity: 1; }
+.cos-parm:disabled { opacity: .7; }
+
+.cos-risultato { display: flex; flex-direction: column; gap: var(--md-s2); }
+.cos-risultato__numero { font-size: 40px; font-weight: 700; line-height: 1; }
+.cos-risultato__macro { font-size: 14px; }
+.cos-voci { list-style: none; margin: var(--md-s1) 0 0; padding: 0; }
+.cos-voci li { display: flex; justify-content: space-between; gap: var(--md-s3); padding: 5px 0; border-top: 1px solid var(--md-bordo); font-size: 14px; }
+.cos-voci__on { margin-left: var(--md-s2); }
+.cos-azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); margin-top: var(--md-s3); }
+.cos-azioni .md-btn { flex: 1 1 140px; }
+.cos-risultato .md-avviso { margin-top: var(--md-s1); }

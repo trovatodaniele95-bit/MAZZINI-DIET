@@ -1,0 +1,51 @@
+/* Schermata Oggi (prefisso oggi-) */
+.oggi { gap: var(--md-s3); }
+.oggi .md-card + .md-card { margin-top: 0; }
+
+.oggi-data { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); }
+.oggi-data__testo { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.oggi-data__titolo { font-size: 20px; font-weight: 700; line-height: 1.2; }
+.oggi-data__torna { min-height: 32px; padding: 0 var(--md-s2); font-size: 14px; }
+
+.oggi-pizza {
+  display: inline-flex; align-items: center; gap: var(--md-s2); min-height: 44px; padding: 0 var(--md-s2);
+  background: none; border: 0; color: var(--md-testo); font-weight: 500;
+}
+.oggi-pizza .md-spunta { width: 28px; height: 28px; border: 2px solid var(--md-bordo); border-radius: 8px; display: inline-grid; place-items: center; color: var(--md-su-accento); }
+.oggi-pizza .md-spunta svg { width: 18px; height: 18px; opacity: 0; stroke-width: 3; }
+.oggi-pizza[aria-checked="true"] .md-spunta { background: var(--md-accento); border-color: var(--md-accento); }
+.oggi-pizza[aria-checked="true"] .md-spunta svg { opacity: 1; }
+
+.oggi-riepilogo__kcal { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--md-s1); margin-bottom: var(--md-s3); }
+.oggi-riepilogo__numero { font-size: 40px; font-weight: 700; line-height: 1; }
+.oggi-riepilogo__barre { gap: var(--md-s3); }
+.oggi-riepilogo__mangiato { margin-top: var(--md-s3); }
+
+.oggi-pasto { display: flex; flex-direction: column; gap: var(--md-s2); }
+.oggi-pasto__testa { display: flex; align-items: baseline; justify-content: space-between; gap: var(--md-s3); }
+.oggi-pasto__titolo { font-size: 17px; font-weight: 650; min-width: 0; }
+.oggi-pasto__kcal { white-space: nowrap; color: var(--md-accento); font-weight: 600; }
+.oggi-pasto--mangiato { border-color: color-mix(in srgb, var(--md-ok) 55%, var(--md-bordo)); }
+.oggi-pasto--saltato { opacity: .65; }
+.oggi-pasto--saltato .oggi-pasto__titolo { text-decoration: line-through; }
+.oggi-pasto .md-seg { align-self: flex-start; max-width: 100%; }
+.oggi-pasto .md-seg__opt { min-width: 48px; }
+.oggi-modificato { margin-left: var(--md-s3); color: var(--md-attenzione); font-family: var(--md-font); font-weight: 600; }
+
+.oggi-dettaglio summary { cursor: pointer; color: var(--md-testo-2); font-size: 14px; min-height: 32px; display: flex; align-items: center; }
+.oggi-voci { list-style: none; margin: var(--md-s1) 0 0; padding: 0; }
+.oggi-voce { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--md-s3); padding: 6px 0; border-top: 1px solid var(--md-bordo); font-size: 14px; }
+.oggi-voce__nome { min-width: 0; overflow-wrap: anywhere; }
+.oggi-voce__q { color: var(--md-testo-2); text-align: right; }
+.oggi-voce__kcal { min-width: 36px; text-align: right; }
+.oggi-voce__on { margin-left: var(--md-s2); }
+.oggi-extra .oggi-voce { grid-template-columns: 1fr auto auto; }
+
+.oggi-azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
+.oggi-azioni .md-btn { flex: 1 1 auto; padding: 0 var(--md-s3); }
+
+.oggi-frutta { align-items: center; flex-wrap: wrap; }
+.oggi-frutta__testo { flex: 1; min-width: 160px; }
+
+.oggi-modifica__riga { display: flex; align-items: center; gap: var(--md-s2); justify-content: space-between; flex-wrap: wrap; }
+.oggi-modifica__nome { flex: 1 1 140px; min-width: 0; font-weight: 500; }
