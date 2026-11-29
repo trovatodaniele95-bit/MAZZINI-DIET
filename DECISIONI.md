@@ -21,3 +21,5 @@
 16. **Soglie dell'aggiustamento**: calo veloce < −0,5 kg/sett, lento fino a −0,1, stabile ±0,1, vita in calo se −0,5 cm in 3 settimane; casi non coperti → `continua` o `dati-insufficienti`; forza inserita a mano.
 17. **Prompt per Claude a livelli di dettaglio** con limite misurato sull'URL codificato (14.000 caratteri); domanda troncata solo come ultima risorsa.
 18. **Fixture con valori corporei lontani da quelli reali**: nessun dato personale, nemmeno approssimato, nel repository pubblico.
+19. **Ricettario anticipato** (coordinatore): le prime due categorie della Tappa 2a partono appena unita la Tappa 1 (non dipendono dalla struttura dell'app), per sfruttare i posti liberi tra i sotto-agenti.
+20. **Rigenerazione del precache**: `app/sw.js` lo rigenera solo il coordinatore dopo ogni unione; i sotto-agenti non lo committano.
