@@ -2,11 +2,16 @@
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
-const VERSIONE = 'v-068ad1c11b';
+const VERSIONE = 'v-99b2af8496';
 const ELENCO = [
   './',
   './claude/pulsante.js',
   './costruttore/schermata.js',
+  './dati/alimenti.json',
+  './dati/menu.json',
+  './dati/piano.json',
+  './dati/reparti.json',
+  './dati/ricette/menu.json',
   './icone/icona-180.png',
   './icone/icona-192.png',
   './icone/icona-512.png',
@@ -25,6 +30,10 @@ const ELENCO = [
   './nucleo/router.js',
   './nucleo/store.js',
   './nucleo/ui.js',
+  './nutrizione/calcolo.js',
+  './nutrizione/giornata.js',
+  './nutrizione/obiettivi.js',
+  './nutrizione/pasti.js',
   './oggi/schermata.js',
   './progressi/schermata.js',
   './ricette/schermata.js',
