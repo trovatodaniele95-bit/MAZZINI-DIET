@@ -1,0 +1,84 @@
+/* Base: reset, tipografia, guscio dell'app (header, vista, tab bar) — SPEC §6 e §7.2 */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--md-sfondo);
+  color: var(--md-testo);
+  font: 16px/1.45 var(--md-font);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--md-accento); }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 20px; line-height: 1.25; font-weight: 650; }
+h3 { font-size: 16px; font-weight: 650; }
+img, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+
+.md-num { font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
+.md-etichetta { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--md-testo-2); font-weight: 600; }
+.md-secondario { font-size: 14px; color: var(--md-testo-2); }
+.md-solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Guscio */
+.md-header {
+  position: fixed; inset: 0 0 auto 0; z-index: 20;
+  display: flex; align-items: center; gap: var(--md-s2);
+  height: calc(var(--md-alt-header) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) calc(var(--md-s2) + env(safe-area-inset-right)) 0 calc(var(--md-s4) + env(safe-area-inset-left));
+  background: color-mix(in srgb, var(--md-sfondo) 88%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--md-bordo);
+}
+.md-header__titolo { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-header__azioni { display: flex; gap: var(--md-s1); }
+
+#md-vista {
+  min-height: 100dvh;
+  padding:
+    calc(var(--md-alt-header) + env(safe-area-inset-top) + var(--md-s4))
+    calc(var(--md-s4) + env(safe-area-inset-right))
+    calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom) + var(--md-s5))
+    calc(var(--md-s4) + env(safe-area-inset-left));
+  max-width: 720px; margin: 0 auto;
+}
+.md-vista__titolo { margin-bottom: var(--md-s4); }
+
+.md-tabbar {
+  position: fixed; inset: auto 0 0 0; z-index: 20;
+  display: flex; justify-content: space-around;
+  height: calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom));
+  padding: var(--md-s1) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: color-mix(in srgb, var(--md-superficie) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  border-top: 1px solid var(--md-bordo);
+}
+.md-tabbar__voce {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-width: 44px; min-height: 44px; border: 0; background: none; text-decoration: none;
+  color: var(--md-testo-2); font-size: 11px; font-weight: 600; border-radius: var(--md-raggio-s);
+}
+.md-tabbar__voce svg { width: 24px; height: 24px; }
+.md-tabbar__voce[aria-current="page"] { color: var(--md-accento); }
+.md-tabbar__voce:active { transform: scale(.96); }
+
+.md-icona { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+:focus-visible { outline: 2px solid var(--md-accento); outline-offset: 2px; }
+
+/* Scheletro di caricamento */
+.md-scheletro {
+  border-radius: var(--md-raggio); min-height: 72px;
+  background: linear-gradient(90deg, var(--md-superficie) 25%, var(--md-superficie-2) 50%, var(--md-superficie) 75%);
+  background-size: 200% 100%; animation: md-scheletro 1.4s linear infinite;
+}
+@keyframes md-scheletro { to { background-position: -200% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}

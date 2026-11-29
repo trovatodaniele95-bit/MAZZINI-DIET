@@ -1,0 +1,88 @@
+/* Token del design system "tech" (SPEC §7.1). :root = chiaro; scuro se il sistema lo chiede
+   (salvo impostazione manuale "chiaro") oppure se l'impostazione manuale è "scuro". */
+:root {
+  color-scheme: light;
+  --md-sfondo: #F4F6FA;
+  --md-superficie: #FFFFFF;
+  --md-superficie-2: #EDF1F7;
+  --md-bordo: #D5DCE6;
+  --md-testo: #0E1726;
+  --md-testo-2: #55657A;
+  --md-accento: #0E7490;
+  --md-su-accento: #FFFFFF;
+  --md-on: #4D7C0F;
+  --md-off: #6D28D9;
+  --md-ok: #047857;
+  --md-attenzione: #B45309;
+  --md-errore: #B91C1C;
+  --md-p: #0369A1;
+  --md-c: #B45309;
+  --md-g: #BE185D;
+  --md-fibre: #4D7C0F;
+  --md-ombra: 0 4px 16px rgb(15 23 42 / .08);
+  --md-premuto: #E4E9F1;
+
+  --md-raggio: 14px;
+  --md-raggio-s: 8px;
+  --md-s1: 4px;
+  --md-s2: 8px;
+  --md-s3: 12px;
+  --md-s4: 16px;
+  --md-s5: 24px;
+  --md-s6: 32px;
+  --md-bagliore: 0 0 0 1px var(--md-accento), 0 0 18px color-mix(in srgb, var(--md-accento) 35%, transparent);
+
+  --md-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
+  --md-font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --md-alt-header: 52px;
+  --md-alt-tabbar: 58px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="chiaro"]) {
+    color-scheme: dark;
+    --md-sfondo: #0A0E14;
+    --md-superficie: #111823;
+    --md-superficie-2: #17212F;
+    --md-bordo: #243244;
+    --md-testo: #E6EDF5;
+    --md-testo-2: #8A9BB0;
+    --md-accento: #22D3EE;
+    --md-su-accento: #04212A;
+    --md-on: #A3E635;
+    --md-off: #A78BFA;
+    --md-ok: #34D399;
+    --md-attenzione: #FBBF24;
+    --md-errore: #F87171;
+    --md-p: #38BDF8;
+    --md-c: #FBBF24;
+    --md-g: #F472B6;
+    --md-fibre: #A3E635;
+    --md-ombra: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .25);
+    --md-premuto: #1E2B3D;
+  }
+}
+
+:root[data-tema="scuro"] {
+  color-scheme: dark;
+  --md-sfondo: #0A0E14;
+  --md-superficie: #111823;
+  --md-superficie-2: #17212F;
+  --md-bordo: #243244;
+  --md-testo: #E6EDF5;
+  --md-testo-2: #8A9BB0;
+  --md-accento: #22D3EE;
+  --md-su-accento: #04212A;
+  --md-on: #A3E635;
+  --md-off: #A78BFA;
+  --md-ok: #34D399;
+  --md-attenzione: #FBBF24;
+  --md-errore: #F87171;
+  --md-p: #38BDF8;
+  --md-c: #FBBF24;
+  --md-g: #F472B6;
+  --md-fibre: #A3E635;
+  --md-ombra: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .25);
+  --md-premuto: #1E2B3D;
+}

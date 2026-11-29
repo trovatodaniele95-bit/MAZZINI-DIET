@@ -1,0 +1,87 @@
+// Service worker di Mazzini Diet (SPEC §7.5): precache completa, cache prima della rete, avvio offline.
+// La sezione delimitata sotto è generata da tools/genera-precache.mjs.
+
+// <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
+const VERSIONE = 'v-068ad1c11b';
+const ELENCO = [
+  './',
+  './claude/pulsante.js',
+  './costruttore/schermata.js',
+  './icone/icona-180.png',
+  './icone/icona-192.png',
+  './icone/icona-512.png',
+  './icone/icona-maskable-512.png',
+  './impostazioni/componenti.js',
+  './impostazioni/impostazioni.css',
+  './impostazioni/schermata.js',
+  './index.html',
+  './manifest.webmanifest',
+  './nucleo/date.js',
+  './nucleo/dati.js',
+  './nucleo/icone.js',
+  './nucleo/main.js',
+  './nucleo/numeri.js',
+  './nucleo/registro.js',
+  './nucleo/router.js',
+  './nucleo/store.js',
+  './nucleo/ui.js',
+  './oggi/schermata.js',
+  './progressi/schermata.js',
+  './ricette/schermata.js',
+  './salute/schermata-importa.js',
+  './spesa/schermata.js',
+  './stile/base.css',
+  './stile/componenti.css',
+  './stile/token.css',
+];
+// </elenco-precache>
+
+const NOME_CACHE = 'md-' + VERSIONE;
+
+self.addEventListener('install', (evento) => {
+  evento.waitUntil(
+    caches.open(NOME_CACHE).then((cache) => cache.addAll(ELENCO.map((u) => new Request(u, { cache: 'reload' })))),
+  );
+});
+
+self.addEventListener('activate', (evento) => {
+  evento.waitUntil(
+    caches.keys()
+      .then((nomi) => Promise.all(nomi.filter((n) => n.startsWith('md-') && n !== NOME_CACHE).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (evento) => {
+  const richiesta = evento.request;
+  if (richiesta.method !== 'GET') return;
+  const url = new URL(richiesta.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (richiesta.mode === 'navigate') {
+    evento.respondWith(
+      caches.match('./index.html').then((r) => r || caches.match('./')).then((r) => r || fetch(richiesta)),
+    );
+    return;
+  }
+  evento.respondWith(
+    caches.match(richiesta).then((r) => r || fetch(richiesta).then((risposta) => {
+      // Cache dinamica solo per file dell'app non in elenco (es. dati aggiunti dopo): non blocca l'offline.
+      if (risposta.ok) {
+        const copia = risposta.clone();
+        caches.open(NOME_CACHE).then((cache) => cache.put(richiesta, copia));
+      }
+      return risposta;
+    })),
+  );
+});
+
+self.addEventListener('message', (evento) => {
+  const dati = evento.data || {};
+  if (dati.tipo === 'salta-attesa') self.skipWaiting();
+  if (dati.tipo === 'versione') {
+    const risposta = { tipo: 'versione', versione: VERSIONE };
+    if (evento.ports && evento.ports[0]) evento.ports[0].postMessage(risposta);
+    else if (evento.source) evento.source.postMessage(risposta);
+  }
+});
