@@ -1,0 +1,23 @@
+/* Foglio "Chiedi a Claude" (SPEC §6.8). Colori solo tramite i token di app/stile/token.css. */
+.claude-riepilogo {
+  margin: 0;
+  color: var(--md-testo-2);
+  font-size: 0.9rem;
+}
+
+.claude-etichetta {
+  font-weight: 600;
+  color: var(--md-testo);
+}
+
+.claude-domanda {
+  min-height: 7rem;
+  resize: vertical;
+  font: inherit;
+}
+
+.claude-contatore {
+  margin: 0;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
