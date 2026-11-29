@@ -1,0 +1,1850 @@
+[
+  {
+    "id": "legumi-zuppa-farro-borlotti",
+    "nome": "Zuppa di farro e borlotti",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "farro",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "borlotti-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "soffritto",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "cavolo-nero",
+        "grammi": 200,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      }
+    ],
+    "procedimento": "Rosola il soffritto nell olio con il cavolo nero a listarelle. Aggiungi il farro e acqua calda e cuoci per 30 minuti. Unisci i borlotti sgocciolati, cuoci altri 5 minuti e servi con il parmigiano.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "zuppa",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "legumi-bowl-ceci-riso-yogurt",
+    "nome": "Bowl di ceci al forno, riso e yogurt",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "riso-basmati",
+        "grammi": 50,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "paprika",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "verdure-miste",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "yogurt-greco-0",
+        "grammi": 100,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "limone",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      }
+    ],
+    "procedimento": "Inforna i ceci sgocciolati con paprika e olio a 200 gradi per 20 minuti. Cuoci il riso basmati e prepara le verdure crude a julienne. Componi la bowl con riso, ceci, verdure e lo yogurt greco con una spruzzata di limone.",
+    "tag": [
+      "legumi",
+      "riso",
+      "forno",
+      "da-portare"
+    ],
+    "cucina": "altra",
+    "tempoMin": 35,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "legumi-chili-fagioli-manzo-riso",
+    "nome": "Chili di fagioli e manzo con riso",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "riso-bianco",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "borlotti-scatola",
+        "grammi": 150,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "macinato-manzo-5",
+        "grammi": 100,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "passata-pomodoro",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "peperoni",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 5,
+        "ruolo": "D"
+      }
+    ],
+    "procedimento": "Rosola il manzo macinato nell olio con i peperoni a dadini. Aggiungi la passata e cuoci 15 minuti a fuoco medio. Unisci i borlotti sgocciolati e servi con il riso cotto a parte.",
+    "tag": [
+      "legumi",
+      "riso",
+      "carne-rossa",
+      "umido"
+    ],
+    "cucina": "messicana",
+    "tempoMin": 40,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "legumi-minestra-lenticchie-orzo",
+    "nome": "Minestra di lenticchie e orzo",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "orzo-perlato",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "soffritto",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "passata-pomodoro",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      }
+    ],
+    "procedimento": "Soffriggi il soffritto nell olio per 5 minuti. Aggiungi l orzo, la passata e acqua calda e cuoci 30 minuti. Unisci le lenticchie sgocciolate, cuoci altri 5 minuti e spolvera con il parmigiano.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "zuppa",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "legumi-pasta-ceci-zucchine",
+    "nome": "Pasta integrale con ceci e zucchine",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pasta-integrale",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "fesa-tacchino",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "zucchine",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 5,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "prezzemolo",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci la pasta in acqua salata. Intanto rosola l aglio nell olio con la fesa di tacchino a striscioline e le zucchine a dadini per 8 minuti. Unisci i ceci sgocciolati, scola la pasta e mantecala con il parmigiano e il prezzemolo.",
+    "tag": [
+      "legumi",
+      "pasta",
+      "padella"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-pasta-fagioli-verza",
+    "nome": "Pasta e fagioli con verza",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pasta-semola",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "cannellini-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "petto-pollo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "verza",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "rosmarino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Fai appassire aglio e rosmarino nell olio con la verza a listarelle. Aggiungi il petto di pollo a cubetti e i cannellini sgocciolati con un bicchiere d acqua e cuoci 10 minuti. Unisci la pasta cruda, cuoci fino a cottura e spolvera con il parmigiano.",
+    "tag": [
+      "legumi",
+      "pasta",
+      "zuppa",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-risotto-borlotti-zucchine",
+    "nome": "Risotto con borlotti e zucchine",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "riso-bianco",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "borlotti-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "petto-pollo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "zucchine",
+        "grammi": 200,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "cipolla",
+        "grammi": 50,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 5,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      }
+    ],
+    "procedimento": "Soffriggi la cipolla tritata nell olio, poi tosta il riso per un minuto. Aggiungi il pollo a cubetti e le zucchine a rondelle, bagna con acqua calda e cuoci 15 minuti. Unisci i borlotti sgocciolati, manteca con il parmigiano e servi.",
+    "tag": [
+      "legumi",
+      "riso",
+      "carne-bianca",
+      "padella"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-insalata-farro-cannellini",
+    "nome": "Insalata di farro e cannellini",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "farro",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "cannellini-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "tonno-naturale",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "rucola",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "limone",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "origano",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci il farro in acqua salata e lascialo raffreddare. Mescola con i cannellini sgocciolati, il tonno sbriciolato e i pomodorini tagliati a metà. Condisci con olio, limone e origano e completa con la rucola.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "insalata",
+      "piatto-freddo",
+      "da-portare",
+      "veloce"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-orzotto-lenticchie-zucca",
+    "nome": "Orzotto con lenticchie e zucca",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "orzo-perlato",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "vitello",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "zucca",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "rosmarino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Rosola la zucca a cubetti nell olio con il rosmarino per 10 minuti. Aggiungi il vitello a striscioline e l orzo, bagna con acqua calda e cuoci 25 minuti. Unisci le lenticchie sgocciolate, manteca con il parmigiano e servi caldo.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "carne-rossa",
+      "zuppa",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-bulgur-ceci-gamberi",
+    "nome": "Bulgur con ceci, gamberi e pomodorini",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "bulgur",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "gamberi",
+        "grammi": 80,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "cetrioli",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "paprika",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "prezzemolo",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "limone",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci il bulgur nell acqua bollente per 12 minuti, scolalo e lascialo intiepidire. Salta i gamberi in padella con un filo d olio e la paprika per 3 minuti. Unisci i ceci, i pomodorini e i cetrioli a cubetti al bulgur e condisci con limone e prezzemolo.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "pesce-magro",
+      "veloce"
+    ],
+    "cucina": "mediorientale",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-couscous-ceci-pollo-curry",
+    "nome": "Couscous con ceci, pollo e curry",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "couscous",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "petto-pollo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "peperoni",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "zucchine",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 5,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "curry",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Versa acqua bollente sul couscous, coprilo e lascia gonfiare per 5 minuti. Rosola il pollo a cubetti con aglio e curry, poi aggiungi peperoni e zucchine a dadini per 8 minuti. Unisci i ceci sgocciolati e il couscous sgranato.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "carne-bianca",
+      "padella",
+      "veloce"
+    ],
+    "cucina": "altra",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-insalatona-quinoa-cannellini",
+    "nome": "Insalatona di quinoa e cannellini",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "quinoa",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "cannellini-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "fesa-tacchino",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "carote",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "rucola",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "avocado",
+        "grammi": 55,
+        "ruolo": "D"
+      }
+    ],
+    "procedimento": "Cuoci la quinoa in acqua salata per 15 minuti e lasciala raffreddare. Griglia la fesa di tacchino a striscioline e uniscila alla quinoa con i cannellini sgocciolati. Completa con le carote a julienne, la rucola e l avocado a cubetti.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "insalata",
+      "piatto-freddo",
+      "da-portare",
+      "veloce"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-polenta-borlotti-funghi",
+    "nome": "Polenta con borlotti e funghi",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "polenta-farina",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "borlotti-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "fesa-tacchino",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "funghi-champignon",
+        "grammi": 200,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "spinaci",
+        "grammi": 50,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "prezzemolo",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Prepara la polenta con acqua bollente e farina, mescolando per 15 minuti. Intanto fai saltare in padella aglio, funghi a fette e tacchino a dadini con l olio. Unisci i borlotti sgocciolati e gli spinaci e servi sopra la polenta con il prezzemolo.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "carne-bianca",
+      "padella",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-gnocchi-lenticchie-cime-rapa",
+    "nome": "Gnocchi con lenticchie e cime di rapa",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "gnocchi-patate",
+        "grammi": 120,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "alici",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "cime-rapa",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "peperoncino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Lessa le cime di rapa per 5 minuti e scolale. Cuoci gli gnocchi in acqua salata, scolali e tienili da parte. Rosola aglio e peperoncino nell olio con le alici, aggiungi cime di rapa e lenticchie sgocciolate e salta tutto con gli gnocchi.",
+    "tag": [
+      "legumi",
+      "gnocchi",
+      "pesce-grasso",
+      "padella"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-crostoni-cannellini-tonno",
+    "nome": "Crostoni di cannellini e tonno",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pane-integrale",
+        "grammi": 85,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "cannellini-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "tonno-naturale",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "pomodori",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "radicchio",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "origano",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Tosta le fette di pane integrale in padella o in forno. Schiaccia i cannellini con un filo d olio e spalmali sul pane. Completa con tonno sgocciolato, pomodori a dadini, radicchio a listarelle e origano.",
+    "tag": [
+      "legumi",
+      "pane",
+      "pesce-scatola",
+      "veloce"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 15,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-patate-dolci-ceci-forno",
+    "nome": "Patate dolci al forno con ceci e yogurt",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "patate-dolci",
+        "grammi": 230,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "petto-pollo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "peperoni",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "cipolla",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "yogurt-greco-0",
+        "grammi": 80,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 5,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "paprika",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "curcuma",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Inforna le patate dolci a cubetti con peperoni, cipolla e olio a 200 gradi per 30 minuti. Aggiungi i ceci sgocciolati e il pollo a dadini con paprika e curcuma e cuoci altri 15 minuti. Servi con lo yogurt greco.",
+    "tag": [
+      "legumi",
+      "patate",
+      "forno",
+      "carne-bianca"
+    ],
+    "cucina": "altra",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-basmati-lenticchie-zucca",
+    "nome": "Riso basmati con lenticchie e zucca",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "riso-basmati",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "petto-pollo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "zucca",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "spinaci",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "curcuma",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "zenzero",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "curry",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci il riso basmati in acqua salata. Intanto rosola zenzero e curcuma nell olio con la zucca a cubetti per 10 minuti. Aggiungi il pollo a dadini, gli spinaci e le lenticchie sgocciolate, e servi sopra il riso.",
+    "tag": [
+      "legumi",
+      "riso",
+      "carne-bianca",
+      "padella",
+      "inverno"
+    ],
+    "cucina": "indiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-riso-integrale-cannellini-broccoli",
+    "nome": "Riso integrale con cannellini, broccoli e merluzzo",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "riso-integrale",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "cannellini-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "merluzzo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "broccoli",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "peperoncino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci il riso integrale in acqua salata per 25 minuti. Rosola aglio e peperoncino nell olio, poi aggiungi il merluzzo a dadini e i broccoli a cimette per 8 minuti. Unisci i cannellini sgocciolati e il riso scolato e salta tutto in padella.",
+    "tag": [
+      "legumi",
+      "riso",
+      "pesce-magro",
+      "padella",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-pasta-lenticchie-tonno",
+    "nome": "Pasta alle lenticchie con tonno",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pasta-semola",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "tonno-naturale",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "zucchine",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "basilico",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci la pasta in acqua salata. Scalda in padella aglio e olio con pomodorini e zucchine a dadini per 6 minuti. Aggiungi lenticchie e tonno sgocciolati, mescola con la pasta scolata e finisci con il basilico.",
+    "tag": [
+      "legumi",
+      "pasta",
+      "pesce-scatola",
+      "veloce",
+      "padella"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-zuppa-farro-ceci-manzo",
+    "nome": "Zuppa di farro, ceci e manzo",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "farro",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "manzo-magro",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "carote",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "sedano",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 5,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "rosmarino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Soffriggi carote e sedano a cubetti nell olio con il rosmarino. Aggiungi il manzo a dadini e il farro, copri con acqua calda e cuoci 30 minuti. Unisci i ceci sgocciolati, cuoci altri 5 minuti e servi con il parmigiano.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "carne-rossa",
+      "zuppa",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-tagliatelle-ceci-gamberi",
+    "nome": "Tagliatelle all uovo con ceci e gamberi",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pasta-uovo",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "gamberi",
+        "grammi": 80,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "spinaci",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 5,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci le tagliatelle in acqua salata. Rosola aglio nell olio con i gamberi per 3 minuti, poi aggiungi pomodorini, spinaci e ceci sgocciolati. Scola la pasta, mantecala nel condimento e spolvera con il parmigiano.",
+    "tag": [
+      "legumi",
+      "pasta",
+      "pesce-magro",
+      "padella"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-pasta-integrale-pesto-borlotti",
+    "nome": "Pasta integrale al pesto con borlotti e pollo",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pasta-integrale",
+        "grammi": 60,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "borlotti-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "coscia-pollo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "fagiolini",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "pesto",
+        "grammi": 18,
+        "ruolo": "D"
+      }
+    ],
+    "procedimento": "Cuoci la pasta integrale con i fagiolini per 10 minuti. Rosola il pollo a dadini in padella con i pomodorini per 8 minuti e unisci i borlotti sgocciolati. Scola pasta e fagiolini, mescola con il pesto e con il condimento di pollo.",
+    "tag": [
+      "legumi",
+      "pasta",
+      "carne-bianca",
+      "padella"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-zuppa-cannellini-cavolo-nero",
+    "nome": "Zuppa di cannellini e cavolo nero",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pane-comune",
+        "grammi": 85,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "cannellini-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "vitello",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "cavolo-nero",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "carote",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "rosmarino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Rosola aglio e rosmarino nell olio con le carote a dadini. Aggiungi il vitello a dadini, il cavolo nero a listarelle e acqua calda, poi cuoci 20 minuti. Unisci i cannellini sgocciolati e il pane a pezzetti e lascia riposare un minuto.",
+    "tag": [
+      "legumi",
+      "pane",
+      "carne-rossa",
+      "zuppa",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-pasta-lenticchie-cavolfiore",
+    "nome": "Pasta con lenticchie e cavolfiore",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pasta-semola",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "fesa-tacchino",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "cavolfiore",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "peperoncino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci il cavolfiore a cimette nell acqua per 10 minuti e scolalo, tenendo l acqua. Rosola aglio e peperoncino nell olio con il tacchino a dadini e unisci le lenticchie sgocciolate. Cuoci la pasta nell acqua del cavolfiore, scolala e mantecala con il condimento e il parmigiano.",
+    "tag": [
+      "legumi",
+      "pasta",
+      "carne-bianca",
+      "padella",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-insalata-quinoa-lenticchie-gamberi",
+    "nome": "Insalata greca di quinoa, lenticchie e gamberi",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "quinoa",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "gamberi",
+        "grammi": 80,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "cetrioli",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "limone",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "origano",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Cuoci la quinoa per 15 minuti e lasciala intiepidire. Salta i gamberi in padella con olio e origano per 3 minuti. Mescola quinoa, lenticchie sgocciolate, gamberi, pomodorini e cetrioli a cubetti e condisci con limone.",
+    "tag": [
+      "legumi",
+      "cereali",
+      "pesce-magro",
+      "insalata",
+      "piatto-freddo",
+      "veloce"
+    ],
+    "cucina": "greca",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-riso-borlotti-manzo-forno",
+    "nome": "Riso gratinato con borlotti, manzo e peperoni",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "riso-bianco",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "borlotti-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "manzo-magro",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "peperoni",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "pomodori",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      },
+      {
+        "alimentoId": "origano",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Rosola il manzo a dadini in padella con olio e origano. Aggiungi peperoni e pomodori a cubetti, cuoci 10 minuti e unisci i borlotti sgocciolati. Mescola con il riso cotto e il parmigiano, poi gratina in forno a 180 gradi per 10 minuti.",
+    "tag": [
+      "legumi",
+      "riso",
+      "carne-rossa",
+      "forno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-hummus-ceci-tacchino",
+    "nome": "Hummus di ceci con tacchino alla griglia",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pane-integrale",
+        "grammi": 85,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "fesa-tacchino",
+        "grammi": 80,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "cetrioli",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "limone",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Frulla i ceci sgocciolati con olio, limone, aglio e poca acqua fino a ottenere una crema. Griglia la fesa di tacchino a fette e tosta il pane integrale. Servi la crema con il tacchino, il pane, cetrioli e pomodorini a parte.",
+    "tag": [
+      "legumi",
+      "pane",
+      "carne-bianca",
+      "griglia",
+      "da-portare",
+      "veloce"
+    ],
+    "cucina": "mediorientale",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-vellutata-zucca-cannellini-merluzzo",
+    "nome": "Vellutata di zucca, cannellini e merluzzo",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pane-comune",
+        "grammi": 75,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "cannellini-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "merluzzo",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "zucca",
+        "grammi": 250,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "rosmarino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "aglio",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Rosola aglio e rosmarino nell olio con la zucca a cubetti per 5 minuti. Aggiungi acqua calda e il merluzzo a dadini, cuoci 15 minuti e frulla. Unisci i cannellini sgocciolati e servi con il pane comune tostato a fette.",
+    "tag": [
+      "legumi",
+      "pane",
+      "pesce-magro",
+      "zuppa",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-gallette-ceci-tonno-avocado",
+    "nome": "Gallette con ceci, tonno e avocado",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "gallette-riso",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "ceci-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "tonno-naturale",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "pomodorini",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "lattuga",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "avocado",
+        "grammi": 55,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "limone",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      },
+      {
+        "alimentoId": "peperoncino",
+        "grammi": 0,
+        "ruolo": "extra",
+        "qb": true
+      }
+    ],
+    "procedimento": "Schiaccia i ceci sgocciolati con il limone e il peperoncino. Sbriciola il tonno sgocciolato e taglia l avocado a cubetti. Farcisci le gallette con ceci, tonno, avocado, pomodorini e lattuga.",
+    "tag": [
+      "legumi",
+      "pane",
+      "pesce-scatola",
+      "piatto-freddo",
+      "da-portare",
+      "veloce"
+    ],
+    "cucina": "altra",
+    "tempoMin": 10,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "legumi-tagliatelle-lenticchie-radicchio",
+    "nome": "Tagliatelle con lenticchie, radicchio e tacchino",
+    "categoria": "legumi",
+    "pasti": [
+      "pranzo",
+      "cena"
+    ],
+    "ingredienti": [
+      {
+        "alimentoId": "pasta-uovo",
+        "grammi": 55,
+        "ruolo": "A"
+      },
+      {
+        "alimentoId": "lenticchie-scatola",
+        "grammi": 220,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "fesa-tacchino",
+        "grammi": 60,
+        "ruolo": "B"
+      },
+      {
+        "alimentoId": "cipolla",
+        "grammi": 100,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "radicchio",
+        "grammi": 150,
+        "ruolo": "C"
+      },
+      {
+        "alimentoId": "olio-evo",
+        "grammi": 10,
+        "ruolo": "D"
+      },
+      {
+        "alimentoId": "parmigiano",
+        "grammi": 10,
+        "ruolo": "extra"
+      }
+    ],
+    "procedimento": "Cuoci le tagliatelle all uovo in acqua salata. Rosola cipolla e radicchio a listarelle nell olio con il tacchino a dadini. Unisci le lenticchie sgocciolate, mescola con la pasta scolata e spolvera con il parmigiano.",
+    "tag": [
+      "legumi",
+      "pasta",
+      "carne-bianca",
+      "padella",
+      "inverno"
+    ],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  }
+]
