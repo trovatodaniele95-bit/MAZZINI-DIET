@@ -2,7 +2,7 @@
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
-const VERSIONE = 'v-ed14964bf4';
+const VERSIONE = 'v-9d50564f97';
 const ELENCO = [
   './',
   './claude/pulsante.js',
