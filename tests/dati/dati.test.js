@@ -26,7 +26,7 @@ test('controlla-ricette.mjs --json produce JSON valido con 30 ricette del menù'
   const r = esegui('tools/controlla-ricette.mjs', '--json');
   assert.equal(r.status, 0, r.stderr);
   const j = JSON.parse(r.stdout);
-  assert.equal(j.ricette.length, 30);
+  assert.equal(j.ricette.filter((x) => x.categoria === 'menu').length, 30);
   assert.equal(j.errori.length, 0);
 });
 
