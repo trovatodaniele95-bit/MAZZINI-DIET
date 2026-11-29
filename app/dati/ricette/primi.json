@@ -1,0 +1,596 @@
+[
+  {
+    "id": "primi-pasta-zucchine-gamberi",
+    "nome": "Pasta zucchine e gamberi",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "gamberi", "grammi": 200, "ruolo": "B"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci la pasta in acqua salata. Intanto salta in padella aglio, zucchine a rondelle e gamberi con l'olio per 5 minuti. Scola la pasta al dente e mantecala nel condimento con il prezzemolo.",
+    "tag": ["pasta", "pesce-magro", "veloce", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-spaghetti-integrali-tonno-pomodoro-capperi",
+    "nome": "Spaghetti integrali con tonno, pomodoro e capperi",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-integrale", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "passata-pomodoro", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "capperi", "grammi": 10, "ruolo": "extra"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Cuoci gli spaghetti integrali in acqua salata. Scalda la passata con i capperi per qualche minuto. Aggiungi il tonno sgocciolato e sfaldalo nel sugo, poi condisci la pasta scolata con l'olio a crudo.",
+    "tag": ["pasta", "pesce-scatola", "veloce", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-orecchiette-cime-rapa-alici",
+    "nome": "Orecchiette con cime di rapa e alici",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "cime-rapa", "grammi": 300, "ruolo": "C"},
+      {"alimentoId": "alici", "grammi": 190, "ruolo": "B"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "peperoncino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Lessa le cime di rapa in acqua salata per circa 8 minuti, poi scolale e tienile da parte. Cuoci le orecchiette nella stessa acqua. Rosola le alici con olio e peperoncino finché si disfano, poi unisci le cime e la pasta scolata.",
+    "tag": ["pasta", "pesce-grasso", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-pasta-ragu-bianco-tacchino",
+    "nome": "Pasta al ragù bianco di tacchino",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "macinato-tacchino", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "soffritto", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "parmigiano", "grammi": 10, "ruolo": "extra"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Rosola il soffritto con l'olio in un tegame. Aggiungi il macinato di tacchino e cuocilo a fuoco medio, sfumando con un po' d'acqua, senza pomodoro. Cuoci la pasta, scolala e condiscila con il ragù e il parmigiano.",
+    "tag": ["pasta", "carne-bianca", "umido"],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-risotto-zucca-gamberi",
+    "nome": "Risotto zucca e gamberi",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "riso-bianco", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "zucca", "grammi": 300, "ruolo": "C"},
+      {"alimentoId": "gamberi", "grammi": 200, "ruolo": "B"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Fai soffriggere la zucca a dadini con un filo d'olio, poi tosta il riso. Porta a cottura il riso aggiungendo acqua calda poco alla volta. Nel finale unisci i gamberi per 3 minuti e manteca con il resto dell'olio.",
+    "tag": ["riso", "pesce-magro", "inverno"],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-pasta-salmone-zucchine",
+    "nome": "Pasta salmone e zucchine",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "salmone", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Cuoci la pasta in acqua salata. Scotta le zucchine a rondelle in padella con un filo d'olio, poi aggiungi il salmone a cubetti per pochi minuti. Scola la pasta e saltala nel condimento.",
+    "tag": ["pasta", "pesce-grasso", "veloce", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-gnocchi-pomodoro-mozzarella-light",
+    "nome": "Gnocchi al pomodoro con mozzarella light",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "gnocchi-patate", "grammi": 180, "ruolo": "A"},
+      {"alimentoId": "passata-pomodoro", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "mozzarella-light", "grammi": 125, "ruolo": "B"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"},
+      {"alimentoId": "lattuga", "grammi": 100, "ruolo": "C"}
+    ],
+    "procedimento": "Cuoci gli gnocchi in acqua salata e scolali appena vengono a galla. Scalda la passata con il basilico e l'olio, poi unisci gli gnocchi e la mozzarella a cubetti fino a farla sciogliere. Servi con la lattuga a parte.",
+    "tag": ["gnocchi", "latticini", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-farro-pollo-verdure-grigliate",
+    "nome": "Farro tiepido con pollo e verdure grigliate",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "farro", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "verdure-miste", "grammi": 300, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Cuoci il farro in acqua salata per circa 25 minuti e lascialo intiepidire. Griglia il pollo a fette e le verdure a rondelle su una piastra calda. Unisci tutto al farro e condisci con l'olio.",
+    "tag": ["cereali", "carne-bianca", "griglia", "piatto-freddo"],
+    "cucina": "mediterranea",
+    "tempoMin": 35,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-couscous-pollo-curry-peperoni",
+    "nome": "Couscous con pollo al curry e peperoni",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "couscous", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "peperoni", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "zucchine", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "curry", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Scalda l'olio e rosola il pollo a dadini con il curry. Aggiungi peperoni e zucchine a pezzetti e cuoci finché si ammorbidiscono. Versa il couscous preparato con acqua calda e mescola con il condimento.",
+    "tag": ["cereali", "carne-bianca", "padella"],
+    "cucina": "altra",
+    "tempoMin": 25,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "primi-penne-integrali-broccoli-pollo",
+    "nome": "Penne integrali con broccoli e pollo",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-integrale", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "broccoli", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "peperoncino", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "parmigiano", "grammi": 10, "ruolo": "extra"}
+    ],
+    "procedimento": "Cuoci le penne in acqua salata e, negli ultimi 6 minuti, aggiungi i broccoli a cimette. Rosola il pollo a dadini con aglio, peperoncino e un filo d'olio. Unisci pasta e broccoli al pollo in padella e spolvera di parmigiano.",
+    "tag": ["pasta", "carne-bianca", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-spaghetti-calamari-pomodorini",
+    "nome": "Spaghetti con calamari e pomodorini",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "calamari", "grammi": 250, "ruolo": "B"},
+      {"alimentoId": "pomodorini", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "peperoncino", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci gli spaghetti in acqua salata. Rosola aglio e peperoncino nell'olio, poi aggiungi i calamari a rondelle per 5 minuti. Unisci i pomodorini tagliati e il prezzemolo, poi manteca con la pasta scolata.",
+    "tag": ["pasta", "pesce-magro", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-pasta-melanzane-tonno",
+    "nome": "Pasta con melanzane e tonno",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-integrale", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "melanzane", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "passata-pomodoro", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Taglia le melanzane a cubetti e falle dorare in padella con l'olio. Aggiungi la passata e il tonno sgocciolato e cuoci per 10 minuti. Scola la pasta integrale e condisci con il sugo e il basilico.",
+    "tag": ["pasta", "pesce-scatola", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-orzo-zucca-tacchino",
+    "nome": "Orzo con zucca e fesa di tacchino",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "orzo-perlato", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "fesa-tacchino", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "zucca", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "cipolla", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "parmigiano", "grammi": 10, "ruolo": "extra"}
+    ],
+    "procedimento": "Fai appassire la cipolla a fettine in una casseruola con l'olio. Aggiungi la zucca a cubetti e il tacchino a striscioline e cuoci per 10 minuti. Versa l'orzo con acqua calda, cuoci finché è morbido e manteca con il parmigiano.",
+    "tag": ["cereali", "carne-bianca", "umido", "inverno"],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-risotto-funghi-merluzzo",
+    "nome": "Risotto ai funghi e merluzzo",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "riso-integrale", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "merluzzo", "grammi": 180, "ruolo": "B"},
+      {"alimentoId": "funghi-champignon", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Tosta il riso integrale con un filo d'olio, poi bagnalo poco alla volta con acqua calda. A metà cottura unisci i funghi a fettine e il merluzzo a cubetti. Manteca a fine cottura con il prezzemolo tritato.",
+    "tag": ["riso", "pesce-magro", "umido"],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-riso-basmati-gamberi-curry",
+    "nome": "Riso basmati con gamberi al curry",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "gamberi", "grammi": 200, "ruolo": "B"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "curry", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "zenzero", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci il riso basmati in acqua salata e scolalo. Scalda l'olio con zenzero e curry, poi rosola i gamberi per 3 minuti. Aggiungi gli spinaci e falli appassire, poi servi con il riso e una spruzzata di limone.",
+    "tag": ["riso", "pesce-magro", "padella", "piccante"],
+    "cucina": "indiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-gnocchi-pesto-pollo-fagiolini",
+    "nome": "Gnocchi al pesto con pollo e fagiolini",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "gnocchi-patate", "grammi": 180, "ruolo": "A"},
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "fagiolini", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "pesto", "grammi": 18, "ruolo": "D"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "extra"}
+    ],
+    "procedimento": "Cuoci i fagiolini in acqua bollente salata per 8 minuti. Cuoci gli gnocchi e saltali in padella con il pollo a dadini già rosolato. Spegni il fuoco, unisci il pesto e i fagiolini e mescola.",
+    "tag": ["gnocchi", "carne-bianca", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-bowl-quinoa-salmone",
+    "nome": "Bowl di quinoa con salmone e cetrioli",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "quinoa", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "salmone", "grammi": 160, "ruolo": "B"},
+      {"alimentoId": "cetrioli", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "pomodorini", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci la quinoa in acqua salata per 15 minuti e lasciala intiepidire. Cuoci il salmone in padella antiaderente o al forno, poi sfoglialo. Componi la bowl con quinoa, salmone, cetrioli e pomodorini tagliati, condita con limone e prezzemolo.",
+    "tag": ["cereali", "pesce-grasso", "piatto-freddo", "da-portare"],
+    "cucina": "altra",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-farro-cavolo-nero-tofu",
+    "nome": "Farro con cavolo nero e tofu",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "farro", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "cavolo-nero", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "peperoncino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci il farro in acqua salata per circa 25 minuti, poi scolalo. Fai dorare il tofu a cubetti in padella con aglio, peperoncino e l'olio. Cuoci il cavolo nero a striscioline e uniscilo al farro insieme al tofu.",
+    "tag": ["cereali", "vegetale", "padella"],
+    "cucina": "mediterranea",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-spaghetti-integrali-pollo-pomodorini-rucola",
+    "nome": "Spaghetti integrali con pollo, pomodorini e rucola",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-integrale", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "pomodorini", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "rucola", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci gli spaghetti in acqua salata. Rosola il pollo a dadini con aglio e olio, poi aggiungi i pomodorini tagliati a metà. Scola la pasta, mantecala con il sugo e chiudi con la rucola fresca.",
+    "tag": ["pasta", "carne-bianca", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-tagliolini-seppie-spinaci",
+    "nome": "Tagliolini all'uovo con seppie e spinaci",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-uovo", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "seppie", "grammi": 250, "ruolo": "B"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "peperoncino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Pulisci le seppie e tagliale a listarelle. Falle stufare in padella con aglio, peperoncino e olio per circa 15 minuti, poi unisci gli spinaci. Cuoci i tagliolini e condiscili con il sugo.",
+    "tag": ["pasta", "pesce-magro", "umido"],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-pasta-integrale-sgombro-finocchi",
+    "nome": "Pasta integrale con sgombro e finocchi",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-integrale", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "sgombro-naturale", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "finocchi", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "pomodorini", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "extra"},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Affetta i finocchi e falli cuocere in padella con un filo d'olio e i pomodorini per 10 minuti. Scola lo sgombro dall'olio e sfogliatelo nel condimento. Cuoci la pasta integrale, scolala e mantecala con il sugo, chiudendo con prezzemolo.",
+    "tag": ["pasta", "pesce-scatola", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-penne-broccoli-sardine",
+    "nome": "Penne con broccoli e sardine",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "sardine", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "broccoli", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci i broccoli a pezzi con la pasta nella stessa pentola per gli ultimi 8 minuti. Rosola aglio e sardine a pezzetti nell'olio per pochi minuti. Scola pasta e broccoli e condisci con le sardine e una spruzzata di limone.",
+    "tag": ["pasta", "pesce-grasso", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-zuppa-quinoa-tacchino-verdure",
+    "nome": "Zuppa di quinoa con tacchino e verdure",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "quinoa", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "fesa-tacchino", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "zucchine", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "carote", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "cipolla", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Fai soffriggere la cipolla con l'olio in una casseruola. Aggiungi il tacchino a dadini, le carote e le zucchine a cubetti, coprendo con acqua. Cuoci per 15 minuti, poi unisci la quinoa e completa la cottura per altri 15 minuti.",
+    "tag": ["cereali", "carne-bianca", "zuppa", "inverno"],
+    "cucina": "altra",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-pappardelle-ragu-manzo-funghi",
+    "nome": "Pappardelle al ragù di manzo e funghi",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-uovo", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "macinato-manzo-5", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "funghi-champignon", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "passata-pomodoro", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Rosola il macinato di manzo con l'olio e un trito di aglio. Aggiungi i funghi a fettine e la passata, poi cuoci a fuoco basso per 20 minuti. Cuoci le pappardelle, scolale e condiscile con il ragù.",
+    "tag": ["pasta", "carne-rossa", "umido", "inverno"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-polenta-merluzzo-pomodorini",
+    "nome": "Polenta con merluzzo e pomodorini",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "polenta-farina", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "merluzzo", "grammi": 180, "ruolo": "B"},
+      {"alimentoId": "pomodorini", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Prepara la polenta versando la farina nell'acqua salata e mescolando per 15 minuti. Nel frattempo rosola aglio e merluzzo a pezzi in padella con l'olio. Aggiungi i pomodorini tagliati, cuoci 5 minuti e servi sulla polenta con il prezzemolo.",
+    "tag": ["cereali", "pesce-magro", "umido"],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-couscous-gamberi-zucchine-limone",
+    "nome": "Couscous con gamberi, zucchine e limone",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "couscous", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "gamberi", "grammi": 200, "ruolo": "B"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Prepara il couscous versando acqua bollente e metà dell'olio, poi coprilo per 5 minuti. Salta in padella le zucchine a cubetti e i gamberi per 5 minuti. Sgrana il couscous, uniscilo alle verdure e al pesce e chiudi con limone e prezzemolo.",
+    "tag": ["cereali", "pesce-magro", "padella", "veloce", "estate"],
+    "cucina": "mediorientale",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-gnocchi-zucchine-macinato-tacchino",
+    "nome": "Gnocchi con zucchine e macinato di tacchino",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "gnocchi-patate", "grammi": 180, "ruolo": "A"},
+      {"alimentoId": "macinato-tacchino", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "parmigiano", "grammi": 10, "ruolo": "extra"}
+    ],
+    "procedimento": "Rosola il macinato di tacchino con aglio e olio in padella. Aggiungi le zucchine a rondelle e cuoci per 8 minuti. Cuoci gli gnocchi, scolali nel tegame e saltali con il condimento e il parmigiano.",
+    "tag": ["gnocchi", "carne-bianca", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-riso-integrale-pomodoro-tonno",
+    "nome": "Riso integrale al pomodoro e tonno",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "riso-integrale", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "passata-pomodoro", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "zucchine", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "cipolla", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Fai appassire la cipolla nell'olio, poi aggiungi le zucchine a dadini e la passata. Cuoci per 10 minuti, unisci il tonno sgocciolato e il basilico. Versa il sugo sul riso integrale cotto e mescola.",
+    "tag": ["riso", "pesce-scatola", "umido", "estate"],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-riso-pollo-curcuma-peperoni",
+    "nome": "Riso con pollo, curcuma e peperoni",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "peperoni", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "cipolla", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "curcuma", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "zenzero", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci il riso basmati in acqua salata. Rosola cipolla e pollo a dadini con olio, curcuma e zenzero. Aggiungi i peperoni a strisce e cuoci per 10 minuti, poi unisci al riso.",
+    "tag": ["riso", "carne-bianca", "padella"],
+    "cucina": "indiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "primi-pasta-tonno-fresco-pomodorini",
+    "nome": "Pasta con tonno fresco e pomodorini",
+    "categoria": "primi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "tonno-fresco", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "pomodorini", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "origano", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci la pasta in acqua salata. Scotta il tonno a cubetti in padella con aglio e olio per 2 minuti, così resta rosato. Aggiungi i pomodorini tagliati, condisci con origano e manteca con la pasta scolata.",
+    "tag": ["pasta", "pesce-magro", "padella", "veloce"],
+    "cucina": "italiana",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  }
+]
