@@ -63,7 +63,7 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "pane-integrale", "grammi": 120, "ruolo": "A"},
+      {"alimentoId": "pane-integrale", "grammi": 150, "ruolo": "A"},
       {"alimentoId": "bresaola", "grammi": 70, "ruolo": "B"},
       {"alimentoId": "grana-padano", "grammi": 15, "ruolo": "extra"},
       {"alimentoId": "rucola", "grammi": 50, "ruolo": "C"},
@@ -75,7 +75,7 @@
     "cucina": "italiana",
     "tempoMin": 10,
     "fonte": "piano",
-    "nota": ""
+    "nota": "Tappa 2b: pane integrale da 120 a 150 g per portare le kcal in 550-700."
   },
   {
     "id": "veloci-panino-integrale-tonno",
@@ -83,8 +83,8 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
-      {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 160, "ruolo": "A"},
+      {"alimentoId": "tonno-naturale", "grammi": 140, "ruolo": "B"},
       {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"},
       {"alimentoId": "lattuga", "grammi": 50, "ruolo": "C"},
       {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
@@ -94,7 +94,7 @@
     "cucina": "italiana",
     "tempoMin": 10,
     "fonte": "piano",
-    "nota": ""
+    "nota": "Tappa 2b: pane integrale da 125 a 160 g e tonno da 130 a 140 g per portare le kcal in 550-700."
   },
   {
     "id": "veloci-frittata-patate-zucchine",
@@ -102,8 +102,8 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
-      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "uovo", "grammi": 180, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 450, "ruolo": "A"},
       {"alimentoId": "zucchine", "grammi": 260, "ruolo": "C"},
       {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
     ],
@@ -173,7 +173,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "tonno-naturale", "grammi": 130, "ruolo": "B"},
-      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "pane-integrale", "grammi": 140, "ruolo": "A"},
       {"alimentoId": "lattuga", "grammi": 150, "ruolo": "C"},
       {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"},
       {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
@@ -192,7 +192,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "sgombro-naturale", "grammi": 150, "ruolo": "B"},
-      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "pane-integrale", "grammi": 140, "ruolo": "A"},
       {"alimentoId": "pomodori", "grammi": 250, "ruolo": "C"},
       {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
     ],
@@ -434,8 +434,8 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
-      {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "uovo", "grammi": 180, "ruolo": "B"},
+      {"alimentoId": "riso-basmati", "grammi": 95, "ruolo": "A"},
       {"alimentoId": "lattuga", "grammi": 150, "ruolo": "C"},
       {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"}
     ],
@@ -490,7 +490,7 @@
     "ingredienti": [
       {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
       {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
-      {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"}
+      {"alimentoId": "pane-comune", "grammi": 130, "ruolo": "A"}
     ],
     "procedimento": "Salta le zucchine a rondelle in padella antiaderente per 6 minuti. Rompi le uova sopra le zucchine, copri e cuoci finché il bianco si rapprende. Servi con il pane comune tostato.",
     "tag": ["uova", "pane", "padella", "veloce"],
@@ -506,7 +506,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "fiocchi-latte", "grammi": 270, "ruolo": "B"},
-      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "pane-integrale", "grammi": 140, "ruolo": "A"},
       {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"}
     ],
     "procedimento": "Salta le zucchine a dadini in padella antiaderente per 8 minuti. Tosta il pane integrale. Servi le zucchine calde con i fiocchi di latte sopra e il pane a fianco.",

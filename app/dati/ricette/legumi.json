@@ -178,7 +178,7 @@
       },
       {
         "alimentoId": "lenticchie-scatola",
-        "grammi": 220,
+        "grammi": 260,
         "ruolo": "B"
       },
       {
@@ -212,7 +212,7 @@
     "cucina": "italiana",
     "tempoMin": 45,
     "fonte": "piano",
-    "nota": ""
+    "nota": "Tappa 2b: lenticchie da 220 a 260 g per raggiungere 30 g di proteine."
   },
   {
     "id": "legumi-pasta-ceci-zucchine",
