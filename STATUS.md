@@ -1,13 +1,13 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-29 21:49 UTC
+Ultimo aggiornamento: 2026-11-29 21:51 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
 | 0 Progetto (SPEC.md) | completata | SPEC.md, docs/piano-sorgente.md, fixture di prova |
 | 1 Database alimenti | completata | 164 alimenti; valori CREA da memoria, "non verificati alla fonte" → controllo in T8 |
-| 2a Ricettario | in corso | primi, legumi, secondi unite (90 ricette + 30 menù); veloci in corso |
-| 2b Correzione ricette | da fare | |
+| 2a Ricettario | completata | 120 ricette + 30 menù, 0 errori strutturali, 11 fuori misura |
+| 2b Correzione ricette | in corso | Sonnet, branch tappa-2b-correzioni |
 | 3 Struttura app | completata | GitHub Pages attivo: https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/ |
 | 4 Oggi/Costruttore/Ricette | completata | anteprima notificata |
 | 5 Spesa | completata | casi C4, C5, C5b verdi |
@@ -16,4 +16,4 @@ Ultimo aggiornamento: 2026-11-29 21:49 UTC
 | 8 Verifica indipendente | da fare | |
 | 9 Rilascio | da fare | |
 
-Prossima azione: unire i branch finiti (npm test + genera-precache, push su main); coda: dopo T4, T6 e 2a veloci → T2b (Sonnet) e T7 (Haiku). Note per T2b: fuori misura legumi-minestra-lenticchie-orzo (P 28,1), secondi-insalata-tiepida-polpo-patate-ricetta (531 kcal), secondi-orata-cartoccio-patate-zucchine (537 kcal).
+Prossima azione: unire T6 e T2b quando finiscono (npm test + genera-precache, push su main); dopo T6 lanciare T7 (Haiku); poi T8 (Opus), T9 (Haiku).
