@@ -23,3 +23,5 @@
 18. **Fixture con valori corporei lontani da quelli reali**: nessun dato personale, nemmeno approssimato, nel repository pubblico.
 19. **Ricettario anticipato** (coordinatore): le prime due categorie della Tappa 2a partono appena unita la Tappa 1 (non dipendono dalla struttura dell'app), per sfruttare i posti liberi tra i sotto-agenti.
 20. **Rigenerazione del precache**: `app/sw.js` lo rigenera solo il coordinatore dopo ogni unione; i sotto-agenti non lo committano.
+21. **Tappa 7 anticipata**: parte mentre la Tappa 6 è ancora in corso; legge peso, vita e passi dallo store secondo lo schema di SPEC §4 senza dipendere dal codice di app/progressi, così non si attende inutilmente.
+22. **Ricette del menù fuori misura** (3 pranzi a 28–30 g di proteine, giovedì cena 725 kcal, pasti del giorno pizza): lasciate come nel documento originale; lo SPEC esenta la categoria menu dal controllo rigoroso.
