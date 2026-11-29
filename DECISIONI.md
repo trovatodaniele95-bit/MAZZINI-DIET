@@ -25,3 +25,4 @@
 20. **Rigenerazione del precache**: `app/sw.js` lo rigenera solo il coordinatore dopo ogni unione; i sotto-agenti non lo committano.
 21. **Tappa 7 anticipata**: parte mentre la Tappa 6 è ancora in corso; legge peso, vita e passi dallo store secondo lo schema di SPEC §4 senza dipendere dal codice di app/progressi, così non si attende inutilmente.
 22. **Ricette del menù fuori misura** (3 pranzi a 28–30 g di proteine, giovedì cena 725 kcal, pasti del giorno pizza): lasciate come nel documento originale; lo SPEC esenta la categoria menu dal controllo rigoroso.
+23. **Tappa 8 senza correzioni**: come da tua richiesta, il verificatore Opus non tocca il codice; scrive `docs/verifica.md` con problemi numerati e correzioni suggerite, e marca come `todo` i test di integrazione che falliscono. Le correzioni le fa poi un sotto-agente Sonnet (diverge dallo SPEC, che permetteva piccole correzioni al verificatore).
