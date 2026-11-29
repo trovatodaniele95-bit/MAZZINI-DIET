@@ -1,0 +1,13 @@
+{
+ "versione": 1,
+ "giorni": [
+  {"giorno":"lun","nome":"Lunedì","tema":"legumi e pesce","pranzo":["menu-lun-pranzo-a","menu-lun-pranzo-b"],"cena":["menu-lun-cena-a","menu-lun-cena-b"]},
+  {"giorno":"mar","nome":"Martedì","tema":"carne bianca e uova","pranzo":["menu-mar-pranzo-a","menu-mar-pranzo-b"],"cena":["menu-mar-cena-a","menu-mar-cena-b"]},
+  {"giorno":"mer","nome":"Mercoledì","tema":"legumi e carne rossa","pranzo":["menu-mer-pranzo-a","menu-mer-pranzo-b"],"cena":["menu-mer-cena-a","menu-mer-cena-b"]},
+  {"giorno":"gio","nome":"Giovedì","tema":"pesce e latticini","pranzo":["menu-gio-pranzo-a","menu-gio-pranzo-b"],"cena":["menu-gio-cena-a","menu-gio-cena-b"]},
+  {"giorno":"ven","nome":"Venerdì","tema":"legumi e pesce azzurro","pranzo":["menu-ven-pranzo-a","menu-ven-pranzo-b"],"cena":["menu-ven-cena-a","menu-ven-cena-b"]},
+  {"giorno":"sab","nome":"Sabato","tema":"carne bianca e pesce","pranzo":["menu-sab-pranzo-a","menu-sab-pranzo-b"],"cena":["menu-sab-cena-a","menu-sab-cena-b"]},
+  {"giorno":"dom","nome":"Domenica","tema":"carne rossa e legumi","pranzo":["menu-dom-pranzo-a","menu-dom-pranzo-b"],"cena":["menu-dom-cena-a","menu-dom-cena-b"]}
+ ],
+ "pizza": {"pranzo":"menu-pizza-pranzo","cena":"menu-pizza-cena","dolciAmmessi":["crema-proteica"]}
+}
