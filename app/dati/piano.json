@@ -1,0 +1,194 @@
+{
+  "versione": 1,
+  "obiettivi": {
+    "OFF": {
+      "kcal": [2250,2350],
+      "proteine": [170,190],
+      "carboidrati": 225,
+      "grassi": 70,
+      "fibreMin": 35
+    },
+    "ON": {
+      "kcal": [2550,2650],
+      "proteine": [170,190],
+      "carboidrati": 285,
+      "grassi": 70,
+      "fibreMin": 35
+    }
+  },
+  "pastiFissi": {
+    "colazione": {
+      "nome": "Colazione",
+      "ora": "09:00",
+      "voci": [
+        {"alimentoId":"muesli-cameo-high-protein","grammi":50},
+        {"alimentoId":"alpro-mandorla-senza-zuccheri","grammi":200},
+        {"alimentoId":"kiwi-giallo","grammi":90},
+        {"alimentoId":"kiwi-verde","grammi":80},
+        {"alimentoId":"mirtilli","grammi":60}
+      ],
+      "vociON": []
+    },
+    "shakeLeggero": {
+      "nome": "Shake leggero",
+      "ora": "11:30",
+      "voci": [
+        {"alimentoId":"alpro-mandorla-senza-zuccheri","grammi":200},
+        {"alimentoId":"watt-whey-90-fiordilatte","grammi":30},
+        {"alimentoId":"cacao-amaro","grammi":5}
+      ],
+      "vociON": []
+    },
+    "shakeClassico": {
+      "nome": "Shake classico",
+      "ora": "17:00",
+      "voci": [
+        {"alimentoId":"alpro-mandorla-senza-zuccheri","grammi":280},
+        {"alimentoId":"watt-whey-90-fiordilatte","grammi":30},
+        {"alimentoId":"cacao-amaro","grammi":5},
+        {"alimentoId":"pasta-nocciola","grammi":6},
+        {"alimentoId":"creatina","grammi":3.8}
+      ],
+      "vociON": [
+        {"alimentoId":"banana","grammi":120}
+      ]
+    },
+    "caffe": {
+      "nome": "3 caffè (½ bustina di zucchero ciascuno)",
+      "ora": null,
+      "voci": [
+        {"alimentoId":"zucchero","grammi":7.5}
+      ],
+      "vociON": []
+    }
+  },
+  "dolci": [
+    {"id":"crema-proteica","nome":"Crema proteica","predefinito":true,"voci":[{"alimentoId":"yogurt-greco-0","grammi":170},{"alimentoId":"cacao-amaro","grammi":5},{"alimentoId":"miele","grammi":8},{"alimentoId":"pasta-nocciola","grammi":5}]},
+    {"id":"tiramisu-veloce","nome":"\"Tiramisù\" veloce","predefinito":false,"voci":[{"alimentoId":"yogurt-greco-0","grammi":170},{"alimentoId":"cacao-amaro","grammi":5},{"alimentoId":"miele","grammi":8},{"alimentoId":"pasta-nocciola","grammi":5},{"alimentoId":"savoiardo","grammi":10},{"alimentoId":"caffe-espresso","grammi":0,"qb":true}]},
+    {"id":"skyr-frutti-bosco","nome":"Skyr e frutti di bosco caldi","predefinito":false,"voci":[{"alimentoId":"skyr","grammi":150},{"alimentoId":"frutti-di-bosco","grammi":100},{"alimentoId":"cioccolato-fondente-85","grammi":10}]},
+    {"id":"mela-cotta-ricotta","nome":"Mela cotta e ricotta","predefinito":false,"voci":[{"alimentoId":"mela","grammi":150},{"alimentoId":"ricotta-light","grammi":100},{"alimentoId":"miele","grammi":5},{"alimentoId":"cannella","grammi":0,"qb":true}]},
+    {"id":"budino-proteico","nome":"Budino o mousse proteica pronta","predefinito":false,"voci":[{"alimentoId":"budino-proteico","grammi":200}]},
+    {"id":"fondente-frutta","nome":"Fondente e frutta","predefinito":false,"voci":[{"alimentoId":"cioccolato-fondente-85","grammi":20},{"alimentoId":"kiwi-verde","grammi":80}]}
+  ],
+  "tabelle": {
+    "A": [
+      {"alimentoId":"pasta-semola","off":85,"on":115,"legumi":55},
+      {"alimentoId":"pasta-integrale","off":90,"on":120,"legumi":60},
+      {"alimentoId":"pasta-uovo","off":80,"on":110,"legumi":55},
+      {"alimentoId":"gnocchi-patate","off":180,"on":250,"legumi":120},
+      {"alimentoId":"riso-bianco","off":85,"on":115,"legumi":55},
+      {"alimentoId":"riso-basmati","off":85,"on":115,"legumi":55},
+      {"alimentoId":"riso-integrale","off":85,"on":115,"legumi":55},
+      {"alimentoId":"farro","off":90,"on":120,"legumi":60},
+      {"alimentoId":"orzo-perlato","off":90,"on":120,"legumi":60},
+      {"alimentoId":"bulgur","off":90,"on":120,"legumi":60},
+      {"alimentoId":"couscous","off":85,"on":115,"legumi":55},
+      {"alimentoId":"quinoa","off":80,"on":110,"legumi":55},
+      {"alimentoId":"polenta-farina","off":85,"on":110,"legumi":55},
+      {"alimentoId":"fiocchi-avena","off":80,"on":110,"legumi":55},
+      {"alimentoId":"pane-integrale","off":125,"on":170,"legumi":85},
+      {"alimentoId":"pane-comune","off":110,"on":150,"legumi":75},
+      {"alimentoId":"gallette-riso","off":80,"on":105,"legumi":55},
+      {"alimentoId":"gallette-mais","off":80,"on":105,"legumi":55},
+      {"alimentoId":"patate","off":380,"on":510,"legumi":250},
+      {"alimentoId":"patate-dolci","off":350,"on":470,"legumi":230}
+    ],
+    "B": [
+      {"alimentoId":"petto-pollo","grammi":140,"extra":[],"maxSettimana":null},
+      {"alimentoId":"fesa-tacchino","grammi":130,"extra":[],"maxSettimana":null},
+      {"alimentoId":"coscia-pollo","grammi":170,"extra":[],"maxSettimana":null},
+      {"alimentoId":"manzo-magro","grammi":150,"extra":[],"maxSettimana":null},
+      {"alimentoId":"vitello","grammi":150,"extra":[],"maxSettimana":null},
+      {"alimentoId":"macinato-manzo-5","grammi":150,"extra":[],"maxSettimana":null},
+      {"alimentoId":"lonza-maiale","grammi":150,"extra":[],"maxSettimana":null},
+      {"alimentoId":"bresaola","grammi":100,"extra":[],"maxSettimana":1},
+      {"alimentoId":"merluzzo","grammi":180,"extra":[],"maxSettimana":null},
+      {"alimentoId":"nasello","grammi":180,"extra":[],"maxSettimana":null},
+      {"alimentoId":"sogliola","grammi":190,"extra":[],"maxSettimana":null},
+      {"alimentoId":"platessa","grammi":190,"extra":[],"maxSettimana":null},
+      {"alimentoId":"orata","grammi":160,"extra":[],"maxSettimana":null},
+      {"alimentoId":"branzino","grammi":160,"extra":[],"maxSettimana":null},
+      {"alimentoId":"pesce-spada","grammi":190,"extra":[],"maxSettimana":null},
+      {"alimentoId":"tonno-fresco","grammi":130,"extra":[],"maxSettimana":null},
+      {"alimentoId":"gamberi","grammi":200,"extra":[],"maxSettimana":null},
+      {"alimentoId":"calamari","grammi":250,"extra":[],"maxSettimana":null},
+      {"alimentoId":"seppie","grammi":250,"extra":[],"maxSettimana":null},
+      {"alimentoId":"polpo","grammi":300,"extra":[],"maxSettimana":null},
+      {"alimentoId":"alici","grammi":190,"extra":[],"maxSettimana":null},
+      {"alimentoId":"sardine","grammi":150,"extra":[],"maxSettimana":null},
+      {"alimentoId":"salmone","grammi":160,"extra":[],"maxSettimana":null},
+      {"alimentoId":"sgombro","grammi":170,"extra":[],"maxSettimana":null},
+      {"alimentoId":"tonno-naturale","grammi":130,"extra":[],"maxSettimana":null},
+      {"alimentoId":"sgombro-naturale","grammi":150,"extra":[],"maxSettimana":null},
+      {"alimentoId":"salmone-affumicato","grammi":150,"extra":[],"maxSettimana":1},
+      {"alimentoId":"uovo","grammi":165,"extra":[{"alimentoId":"albume","grammi":60}],"maxSettimana":null},
+      {"alimentoId":"mozzarella-light","grammi":170,"extra":[],"maxSettimana":null},
+      {"alimentoId":"fiocchi-latte","grammi":270,"extra":[],"maxSettimana":null},
+      {"alimentoId":"ricotta-light","grammi":300,"extra":[],"maxSettimana":null},
+      {"alimentoId":"tofu","grammi":240,"extra":[],"maxSettimana":null},
+      {"alimentoId":"tempeh","grammi":150,"extra":[],"maxSettimana":null},
+      {"alimentoId":"edamame","grammi":290,"extra":[],"maxSettimana":null},
+      {"alimentoId":"lenticchie-scatola","grammi":220,"extra":[],"maxSettimana":null},
+      {"alimentoId":"ceci-scatola","grammi":220,"extra":[],"maxSettimana":null},
+      {"alimentoId":"borlotti-scatola","grammi":220,"extra":[],"maxSettimana":null},
+      {"alimentoId":"cannellini-scatola","grammi":220,"extra":[],"maxSettimana":null}
+    ],
+    "C": {
+      "minimoPasto": 250,
+      "massimi": [
+        {"alimentoId":"zucca","grammi":300},
+        {"alimentoId":"carote","grammi":300}
+      ]
+    },
+    "D": [
+      {"alimentoId":"olio-evo","grammi":10},
+      {"alimentoId":"avocado","grammi":55},
+      {"alimentoId":"noci","grammi":13},
+      {"alimentoId":"mandorle","grammi":15},
+      {"alimentoId":"nocciole","grammi":15},
+      {"alimentoId":"semi-zucca","grammi":15},
+      {"alimentoId":"semi-girasole","grammi":15},
+      {"alimentoId":"semi-sesamo","grammi":15},
+      {"alimentoId":"parmigiano","grammi":25},
+      {"alimentoId":"pesto","grammi":18},
+      {"alimentoId":"burro-arachidi","grammi":15}
+    ],
+    "E": [
+      {"alimentoId":"mela","grammi":150},
+      {"alimentoId":"pera","grammi":140},
+      {"alimentoId":"arancia","grammi":170},
+      {"alimentoId":"mandarini","grammi":150},
+      {"alimentoId":"kiwi-verde","grammi":140},
+      {"alimentoId":"banana","grammi":90},
+      {"alimentoId":"cachi","grammi":110},
+      {"alimentoId":"uva","grammi":120},
+      {"alimentoId":"ananas","grammi":160},
+      {"alimentoId":"fragole","grammi":250},
+      {"alimentoId":"frutti-di-bosco","grammi":180},
+      {"alimentoId":"melagrana","grammi":100}
+    ]
+  },
+  "regole": {
+    "pranzoCenaKcal": [600,650],
+    "pranzoCenaProteine": [40,50],
+    "paneCenaON": {
+      "alimentoId": "pane-integrale",
+      "grammi": 30
+    },
+    "parmigianoPrimo": {
+      "alimentoId": "parmigiano",
+      "grammi": 10
+    },
+    "fruttaSeEntrambiSotto": 600,
+    "frequenze": {
+      "legumi": 4,
+      "pesce": 3,
+      "pesceGrasso": 2,
+      "carneBianca": 2,
+      "carneRossa": 2,
+      "uova": [1,2],
+      "latticini": 1,
+      "pizza": 1
+    }
+  }
+}
