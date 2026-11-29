@@ -1,0 +1,51 @@
+[
+  {"id": "prova-pasta-pollo", "nome": "Pasta, pollo e zucchine", "categoria": "primi", "pasti": ["pranzo", "cena"], "ingredienti": [
+    {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
+    {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+    {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+    {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+    {"alimentoId": "parmigiano", "grammi": 10, "ruolo": "extra"},
+    {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true}
+  ], "procedimento": "Cuoci la pasta. Salta pollo e zucchine con l'olio.", "tag": ["pasta", "carne-bianca"], "cucina": "italiana", "tempoMin": 20, "fonte": "generata"},
+  {"id": "prova-riso-pollo", "nome": "Riso basmati e pollo", "categoria": "primi", "pasti": ["pranzo", "cena"], "ingredienti": [
+    {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+    {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+    {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+    {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+  ], "procedimento": "Cuoci il riso. Aggiungi pollo e zucchine saltati.", "tag": ["riso", "carne-bianca"], "cucina": "italiana", "tempoMin": 25, "fonte": "generata"},
+  {"id": "prova-ceci-pasta", "nome": "Pasta e ceci", "categoria": "legumi", "pasti": ["pranzo", "cena"], "ingredienti": [
+    {"alimentoId": "pasta-semola", "grammi": 55, "ruolo": "A"},
+    {"alimentoId": "ceci-scatola", "grammi": 220, "ruolo": "B"},
+    {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+    {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+    {"alimentoId": "parmigiano", "grammi": 10, "ruolo": "extra"},
+    {"alimentoId": "sale", "grammi": 0, "ruolo": "extra", "qb": true}
+  ], "procedimento": "Scalda i ceci. Unisci la pasta cotta e gli spinaci.", "tag": ["pasta", "legumi"], "cucina": "italiana", "tempoMin": 25, "fonte": "generata"},
+  {"id": "prova-salmone-patate", "nome": "Salmone, patate e spinaci", "categoria": "secondi", "pasti": ["pranzo", "cena"], "ingredienti": [
+    {"alimentoId": "salmone", "grammi": 160, "ruolo": "B"},
+    {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+    {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+    {"alimentoId": "sale", "grammi": 0, "ruolo": "extra", "qb": true}
+  ], "procedimento": "Cuoci salmone e patate al forno. Servi con gli spinaci.", "tag": ["pesce-grasso", "patate", "forno"], "cucina": "italiana", "tempoMin": 40, "fonte": "generata"},
+  {"id": "prova-merluzzo-pane", "nome": "Merluzzo, zucchine e pane", "categoria": "secondi", "pasti": ["pranzo", "cena"], "ingredienti": [
+    {"alimentoId": "merluzzo", "grammi": 180, "ruolo": "B"},
+    {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+    {"alimentoId": "zucchine", "grammi": 300, "ruolo": "C"},
+    {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+  ], "procedimento": "Cuoci il merluzzo in padella. Servi con zucchine e pane.", "tag": ["pesce-magro", "pane"], "cucina": "italiana", "tempoMin": 20, "fonte": "generata"},
+  {"id": "prova-frittata", "nome": "Frittata di spinaci e pane", "categoria": "veloci", "pasti": ["pranzo", "cena"], "ingredienti": [
+    {"alimentoId": "uovo", "grammi": 165, "ruolo": "B"},
+    {"alimentoId": "albume", "grammi": 60, "ruolo": "B"},
+    {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+    {"alimentoId": "pane-integrale", "grammi": 110, "ruolo": "A"}
+  ], "procedimento": "Sbatti uova e albume con gli spinaci. Cuoci in forno e servi con il pane.", "tag": ["uova", "pane", "forno"], "cucina": "italiana", "tempoMin": 25, "fonte": "generata"},
+  {"id": "prova-pizza-pranzo", "nome": "Pranzo leggero (giorno pizza)", "categoria": "menu", "pasti": ["pranzo"], "ingredienti": [
+    {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+    {"alimentoId": "zucchine", "grammi": 300, "ruolo": "C"},
+    {"alimentoId": "pane-integrale", "grammi": 60, "ruolo": "A"},
+    {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+  ], "procedimento": "Pollo alla piastra con verdure e pane.", "tag": ["carne-bianca", "pane"], "cucina": "italiana", "tempoMin": 15, "fonte": "piano"},
+  {"id": "prova-pizza-cena", "nome": "Pizza margherita", "categoria": "menu", "pasti": ["cena"], "ingredienti": [
+    {"alimentoId": "pizza-margherita", "grammi": 330, "ruolo": "extra"}
+  ], "procedimento": "In pizzeria: margherita o verdure con una proteina.", "tag": [], "cucina": "italiana", "tempoMin": 0, "fonte": "piano"}
+]

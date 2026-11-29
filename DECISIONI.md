@@ -4,3 +4,20 @@
 2. **Branch**: branch di integrazione `claude/peaceful-albattani-21wg97`; ogni tappa lavora su un branch/worktree proprio e viene unita lì solo con test `node --test` verdi; poi il coordinatore porta lo stesso stato su `main`.
 3. **Pubblicazione**: GitHub Pages dal branch `main` (repo già pubblico, nessun account o chiave aggiuntiva). Privacy: il repository contiene solo codice e dati generici (alimenti, ricette, piano); profilo, misure e diario restano sul dispositivo (localStorage/IndexedDB).
 4. **Dati personali**: nel repository niente peso, altezza, massa magra, informazioni mediche. Il nome "Daniele" compare solo come etichetta predefinita della persona principale, modificabile.
+
+## Decisioni della Tappa 0 (progetto, dettagli in SPEC.md §11)
+
+5. **App in `app/`, Pages dalla radice di `main`**: Pages accetta solo `/` o `/docs` (usata per i documenti); un `index.html` di radice reindirizza a `app/`, così service worker e precache coprono solo l'app.
+6. **Dati statici JSON + dati personali in `localStorage` dietro un modulo `store`**: nessuna dipendenza, testabile in Node con un backend in memoria.
+7. **Import da Salute principale via appunti** (frammento `#` solo alternativo): su iOS i link dei Comandi si aprono in Safari, che ha uno spazio dati separato dall'app installata.
+8. **Registro schermate completo e segnaposto creati dalla Tappa 3**, CSS caricato da ogni schermata: le tappe parallele non toccano file condivisi.
+9. **Elenco di precache in una sezione generata di `sw.js`**, rigenerata solo dal coordinatore e dalle Tappe 3 e 9: nessun conflitto tra branch paralleli.
+10. **Motore nutrizionale e menù nella Tappa 1**: servono a 2a (script di controllo), 4, 5 e 7; T1 non dipende da `nucleo/` perché è parallela a T3.
+11. **Quattro categorie del ricettario = sezioni del documento** (`primi`, `legumi`, `secondi`, `veloci`), con gruppi B distinti per le ricette nuove: nessuna sovrapposizione tra i 4 sotto-agenti Haiku.
+12. **Ruolo A/B/C/D/extra per ingrediente**: scalatura ON automatica (solo A a pranzo, rapporto ON/OFF della tabella A, grammi interi) e +30 g di pane a cena.
+13. **Arrotondamenti fissi** (kcal intere, macro a 0,1 g, spesa a grammi interi) e casi di prova su fixture inventate con risultati calcolati da `tests/fixtures/calcola-attesi.mjs`.
+14. **Pasti fissi e dolce in spesa solo per la persona principale**, una volta per giorno selezionato; le altre persone moltiplicano pranzi e cene; dispensa sottratta senza consumarla.
+15. **Valori convenzionali**: 1 ml = 1 g per Alpro; 1 banana = 120 g; mezza bustina di zucchero = 2,5 g; fibre di marca non indicate = 0 da verificare; pizza = alimento con unità da circa 900 kcal, esclusa dalla spesa.
+16. **Soglie dell'aggiustamento**: calo veloce < −0,5 kg/sett, lento fino a −0,1, stabile ±0,1, vita in calo se −0,5 cm in 3 settimane; casi non coperti → `continua` o `dati-insufficienti`; forza inserita a mano.
+17. **Prompt per Claude a livelli di dettaglio** con limite misurato sull'URL codificato (14.000 caratteri); domanda troncata solo come ultima risorsa.
+18. **Fixture con valori corporei lontani da quelli reali**: nessun dato personale, nemmeno approssimato, nel repository pubblico.

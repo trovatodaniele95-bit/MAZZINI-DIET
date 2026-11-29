@@ -1,0 +1,3601 @@
+{
+  "generatoDa": "tests/fixtures/calcola-attesi.mjs",
+  "regoleArrotondamento": "kcal intere; proteine, carboidrati, grassi, fibre a 0,1 g; spesa: grammi interi (0,1 g se < 10 g); peso a 0,01 kg; massa grassa a 0,1 %",
+  "casi": {
+    "C1_ricettaOFF": {
+      "input": {
+        "ricettaId": "prova-pasta-pollo",
+        "tipo": "OFF",
+        "pasto": "pranzo"
+      },
+      "voci": [
+        {
+          "alimentoId": "pasta-semola",
+          "grammi": 85,
+          "ruolo": "A",
+          "aggiuntaON": false
+        },
+        {
+          "alimentoId": "petto-pollo",
+          "grammi": 140,
+          "ruolo": "B",
+          "aggiuntaON": false
+        },
+        {
+          "alimentoId": "zucchine",
+          "grammi": 250,
+          "ruolo": "C",
+          "aggiuntaON": false
+        },
+        {
+          "alimentoId": "olio-evo",
+          "grammi": 10,
+          "ruolo": "D",
+          "aggiuntaON": false
+        },
+        {
+          "alimentoId": "parmigiano",
+          "grammi": 10,
+          "ruolo": "extra",
+          "aggiuntaON": false
+        },
+        {
+          "alimentoId": "aglio",
+          "grammi": 0,
+          "ruolo": "extra",
+          "aggiuntaON": false
+        }
+      ],
+      "perVoce": [
+        {
+          "alimentoId": "pasta-semola",
+          "nutrienti": {
+            "kcal": 300,
+            "proteine": 10.6,
+            "carboidrati": 61.7,
+            "grassi": 1.3,
+            "fibre": 2.3
+          }
+        },
+        {
+          "alimentoId": "petto-pollo",
+          "nutrienti": {
+            "kcal": 146,
+            "proteine": 32.6,
+            "carboidrati": 0,
+            "grassi": 1.1,
+            "fibre": 0
+          }
+        },
+        {
+          "alimentoId": "zucchine",
+          "nutrienti": {
+            "kcal": 35,
+            "proteine": 3.3,
+            "carboidrati": 3.5,
+            "grassi": 0.3,
+            "fibre": 2.9
+          }
+        },
+        {
+          "alimentoId": "olio-evo",
+          "nutrienti": {
+            "kcal": 90,
+            "proteine": 0,
+            "carboidrati": 0,
+            "grassi": 10,
+            "fibre": 0
+          }
+        },
+        {
+          "alimentoId": "parmigiano",
+          "nutrienti": {
+            "kcal": 39,
+            "proteine": 3.4,
+            "carboidrati": 0,
+            "grassi": 2.8,
+            "fibre": 0
+          }
+        },
+        {
+          "alimentoId": "aglio",
+          "nutrienti": {
+            "kcal": 0,
+            "proteine": 0,
+            "carboidrati": 0,
+            "grassi": 0,
+            "fibre": 0
+          }
+        }
+      ],
+      "totali": {
+        "kcal": 609,
+        "proteine": 49.8,
+        "carboidrati": 65.2,
+        "grassi": 15.5,
+        "fibre": 5.2
+      }
+    },
+    "C2_scalaturaON": [
+      {
+        "input": {
+          "ricettaId": "prova-pasta-pollo",
+          "tipo": "ON",
+          "pasto": "pranzo"
+        },
+        "voci": [
+          {
+            "alimentoId": "pasta-semola",
+            "grammi": 115,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "petto-pollo",
+            "grammi": 140,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "zucchine",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "olio-evo",
+            "grammi": 10,
+            "ruolo": "D",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "parmigiano",
+            "grammi": 10,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "aglio",
+            "grammi": 0,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 715,
+          "proteine": 53.5,
+          "carboidrati": 87,
+          "grassi": 15.9,
+          "fibre": 6
+        }
+      },
+      {
+        "input": {
+          "ricettaId": "prova-ceci-pasta",
+          "tipo": "ON",
+          "pasto": "pranzo"
+        },
+        "voci": [
+          {
+            "alimentoId": "pasta-semola",
+            "grammi": 74,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "ceci-scatola",
+            "grammi": 220,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "spinaci",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "olio-evo",
+            "grammi": 10,
+            "ruolo": "D",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "parmigiano",
+            "grammi": 10,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "sale",
+            "grammi": 0,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 725,
+          "proteine": 36.9,
+          "carboidrati": 94.6,
+          "grassi": 20.7,
+          "fibre": 20.7
+        }
+      },
+      {
+        "input": {
+          "ricettaId": "prova-salmone-patate",
+          "tipo": "ON",
+          "pasto": "pranzo"
+        },
+        "voci": [
+          {
+            "alimentoId": "salmone",
+            "grammi": 160,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "patate",
+            "grammi": 510,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "spinaci",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "sale",
+            "grammi": 0,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 787,
+          "proteine": 48.4,
+          "carboidrati": 100.1,
+          "grassi": 21.7,
+          "fibre": 13.9
+        }
+      },
+      {
+        "input": {
+          "ricettaId": "prova-salmone-patate",
+          "tipo": "ON",
+          "pasto": "cena"
+        },
+        "voci": [
+          {
+            "alimentoId": "salmone",
+            "grammi": 160,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "patate",
+            "grammi": 380,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "spinaci",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "sale",
+            "grammi": 0,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "pane-integrale",
+            "grammi": 30,
+            "ruolo": "A",
+            "aggiuntaON": true
+          }
+        ],
+        "totali": {
+          "kcal": 751,
+          "proteine": 48.3,
+          "carboidrati": 89.6,
+          "grassi": 22.3,
+          "fibre": 13.7
+        }
+      },
+      {
+        "input": {
+          "ricettaId": "prova-merluzzo-pane",
+          "tipo": "OFF",
+          "pasto": "cena"
+        },
+        "voci": [
+          {
+            "alimentoId": "merluzzo",
+            "grammi": 180,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "pane-integrale",
+            "grammi": 125,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "zucchine",
+            "grammi": 300,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "olio-evo",
+            "grammi": 10,
+            "ruolo": "D",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 551,
+          "proteine": 45,
+          "carboidrati": 57.1,
+          "grassi": 13.9,
+          "fibre": 11.7
+        }
+      }
+    ],
+    "C3_giornataON": {
+      "input": {
+        "giorno": "lun",
+        "tipo": "ON",
+        "pranzoId": "prova-pasta-pollo",
+        "cenaId": "prova-salmone-patate",
+        "dolceId": "crema-proteica",
+        "pizza": false
+      },
+      "pasti": [
+        {
+          "slot": "colazione",
+          "voci": [
+            {
+              "alimentoId": "muesli-cameo-high-protein",
+              "grammi": 50,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "alpro-mandorla-senza-zuccheri",
+              "grammi": 200,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "kiwi-giallo",
+              "grammi": 90,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "kiwi-verde",
+              "grammi": 80,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "mirtilli",
+              "grammi": 60,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 366,
+            "proteine": 18.3,
+            "carboidrati": 40.5,
+            "grassi": 12.6,
+            "fibre": 11.9
+          }
+        },
+        {
+          "slot": "shakeLeggero",
+          "voci": [
+            {
+              "alimentoId": "alpro-mandorla-senza-zuccheri",
+              "grammi": 200,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "watt-whey-90-fiordilatte",
+              "grammi": 30,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "cacao-amaro",
+              "grammi": 5,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 157,
+            "proteine": 29.6,
+            "carboidrati": 1.1,
+            "grassi": 4,
+            "fibre": 1.4
+          }
+        },
+        {
+          "slot": "pranzo",
+          "ricettaId": "prova-pasta-pollo",
+          "voci": [
+            {
+              "alimentoId": "pasta-semola",
+              "grammi": 115,
+              "ruolo": "A",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "petto-pollo",
+              "grammi": 140,
+              "ruolo": "B",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "zucchine",
+              "grammi": 250,
+              "ruolo": "C",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "olio-evo",
+              "grammi": 10,
+              "ruolo": "D",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "parmigiano",
+              "grammi": 10,
+              "ruolo": "extra",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "aglio",
+              "grammi": 0,
+              "ruolo": "extra",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 715,
+            "proteine": 53.5,
+            "carboidrati": 87,
+            "grassi": 15.9,
+            "fibre": 6
+          }
+        },
+        {
+          "slot": "shakeClassico",
+          "voci": [
+            {
+              "alimentoId": "alpro-mandorla-senza-zuccheri",
+              "grammi": 280,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "watt-whey-90-fiordilatte",
+              "grammi": 30,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "cacao-amaro",
+              "grammi": 5,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "pasta-nocciola",
+              "grammi": 6,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "creatina",
+              "grammi": 3.8,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "banana",
+              "grammi": 120,
+              "ruolo": "fisso",
+              "aggiuntaON": true
+            }
+          ],
+          "totali": {
+            "kcal": 285,
+            "proteine": 32.3,
+            "carboidrati": 19.9,
+            "grassi": 9.1,
+            "fibre": 4
+          }
+        },
+        {
+          "slot": "cena",
+          "ricettaId": "prova-salmone-patate",
+          "voci": [
+            {
+              "alimentoId": "salmone",
+              "grammi": 160,
+              "ruolo": "B",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "patate",
+              "grammi": 380,
+              "ruolo": "A",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "spinaci",
+              "grammi": 250,
+              "ruolo": "C",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "sale",
+              "grammi": 0,
+              "ruolo": "extra",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "pane-integrale",
+              "grammi": 30,
+              "ruolo": "A",
+              "aggiuntaON": true
+            }
+          ],
+          "totali": {
+            "kcal": 751,
+            "proteine": 48.3,
+            "carboidrati": 89.6,
+            "grassi": 22.3,
+            "fibre": 13.7
+          }
+        },
+        {
+          "slot": "dolce",
+          "voci": [
+            {
+              "alimentoId": "yogurt-greco-0",
+              "grammi": 170,
+              "ruolo": "dolce",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "cacao-amaro",
+              "grammi": 5,
+              "ruolo": "dolce",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "miele",
+              "grammi": 8,
+              "ruolo": "dolce",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "pasta-nocciola",
+              "grammi": 5,
+              "ruolo": "dolce",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 171,
+            "proteine": 19.3,
+            "carboidrati": 13.9,
+            "grassi": 4.8,
+            "fibre": 1.8
+          }
+        },
+        {
+          "slot": "caffe",
+          "voci": [
+            {
+              "alimentoId": "zucchero",
+              "grammi": 7.5,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 29,
+            "proteine": 0,
+            "carboidrati": 7.5,
+            "grassi": 0,
+            "fibre": 0
+          }
+        }
+      ],
+      "totali": {
+        "kcal": 2475,
+        "proteine": 201.3,
+        "carboidrati": 259.4,
+        "grassi": 68.7,
+        "fibre": 38.7
+      },
+      "obiettivi": {
+        "kcal": [
+          2550,
+          2650
+        ],
+        "proteine": [
+          170,
+          190
+        ],
+        "carboidrati": 285,
+        "grassi": 70,
+        "fibreMin": 35
+      },
+      "confronto": {
+        "kcal": "sotto",
+        "proteine": "sopra",
+        "carboidrati": "ok",
+        "grassi": "ok",
+        "fibre": "ok"
+      }
+    },
+    "C3b_giornataON_aggiustamento150": {
+      "input": {
+        "giorno": "lun",
+        "tipo": "ON",
+        "pranzoId": "prova-pasta-pollo",
+        "cenaId": "prova-salmone-patate",
+        "dolceId": "crema-proteica",
+        "pizza": false,
+        "aggiustamentoKcal": 150
+      },
+      "obiettivi": {
+        "kcal": [
+          2700,
+          2800
+        ],
+        "proteine": [
+          170,
+          190
+        ],
+        "carboidrati": 285,
+        "grassi": 70,
+        "fibreMin": 35
+      },
+      "confronto": {
+        "kcal": "sotto",
+        "proteine": "sopra",
+        "carboidrati": "ok",
+        "grassi": "ok",
+        "fibre": "ok"
+      }
+    },
+    "C3c_giornataPizzaOFF": {
+      "input": {
+        "giorno": "mar",
+        "tipo": "OFF",
+        "pranzoId": "prova-ceci-pasta",
+        "cenaId": "prova-merluzzo-pane",
+        "dolceId": null,
+        "pizza": true
+      },
+      "pasti": [
+        {
+          "slot": "colazione",
+          "voci": [
+            {
+              "alimentoId": "muesli-cameo-high-protein",
+              "grammi": 50,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "alpro-mandorla-senza-zuccheri",
+              "grammi": 200,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "kiwi-giallo",
+              "grammi": 90,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "kiwi-verde",
+              "grammi": 80,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "mirtilli",
+              "grammi": 60,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 366,
+            "proteine": 18.3,
+            "carboidrati": 40.5,
+            "grassi": 12.6,
+            "fibre": 11.9
+          }
+        },
+        {
+          "slot": "shakeLeggero",
+          "voci": [
+            {
+              "alimentoId": "alpro-mandorla-senza-zuccheri",
+              "grammi": 200,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "watt-whey-90-fiordilatte",
+              "grammi": 30,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "cacao-amaro",
+              "grammi": 5,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 157,
+            "proteine": 29.6,
+            "carboidrati": 1.1,
+            "grassi": 4,
+            "fibre": 1.4
+          }
+        },
+        {
+          "slot": "pranzo",
+          "ricettaId": "prova-pizza-pranzo",
+          "voci": [
+            {
+              "alimentoId": "petto-pollo",
+              "grammi": 140,
+              "ruolo": "B",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "zucchine",
+              "grammi": 300,
+              "ruolo": "C",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "pane-integrale",
+              "grammi": 60,
+              "ruolo": "A",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "olio-evo",
+              "grammi": 10,
+              "ruolo": "D",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 417,
+            "proteine": 41.5,
+            "carboidrati": 29.6,
+            "grassi": 12.9,
+            "fibre": 7.4
+          }
+        },
+        {
+          "slot": "shakeClassico",
+          "voci": [
+            {
+              "alimentoId": "alpro-mandorla-senza-zuccheri",
+              "grammi": 280,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "watt-whey-90-fiordilatte",
+              "grammi": 30,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "cacao-amaro",
+              "grammi": 5,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "pasta-nocciola",
+              "grammi": 6,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            },
+            {
+              "alimentoId": "creatina",
+              "grammi": 3.8,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 206,
+            "proteine": 30.8,
+            "carboidrati": 1.4,
+            "grassi": 8.7,
+            "fibre": 1.8
+          }
+        },
+        {
+          "slot": "cena",
+          "ricettaId": "prova-pizza-cena",
+          "voci": [
+            {
+              "alimentoId": "pizza-margherita",
+              "grammi": 330,
+              "ruolo": "extra",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 894,
+            "proteine": 37.3,
+            "carboidrati": 119.5,
+            "grassi": 29.4,
+            "fibre": 6.9
+          }
+        },
+        {
+          "slot": "caffe",
+          "voci": [
+            {
+              "alimentoId": "zucchero",
+              "grammi": 7.5,
+              "ruolo": "fisso",
+              "aggiuntaON": false
+            }
+          ],
+          "totali": {
+            "kcal": 29,
+            "proteine": 0,
+            "carboidrati": 7.5,
+            "grassi": 0,
+            "fibre": 0
+          }
+        }
+      ],
+      "totali": {
+        "kcal": 2070,
+        "proteine": 157.5,
+        "carboidrati": 199.5,
+        "grassi": 67.6,
+        "fibre": 29.4
+      },
+      "confronto": {
+        "kcal": "sotto",
+        "proteine": "sotto",
+        "carboidrati": "sotto",
+        "grassi": "ok",
+        "fibre": "sotto"
+      }
+    },
+    "C4_spesa3giorni2persone": {
+      "input": {
+        "pasti": [
+          {
+            "giorno": "lun",
+            "pasto": "pranzo",
+            "ricettaId": "prova-pasta-pollo"
+          },
+          {
+            "giorno": "lun",
+            "pasto": "cena",
+            "ricettaId": "prova-salmone-patate"
+          },
+          {
+            "giorno": "mar",
+            "pasto": "pranzo",
+            "ricettaId": "prova-ceci-pasta"
+          },
+          {
+            "giorno": "mar",
+            "pasto": "cena",
+            "ricettaId": "prova-merluzzo-pane"
+          },
+          {
+            "giorno": "mer",
+            "pasto": "pranzo",
+            "ricettaId": "prova-riso-pollo"
+          },
+          {
+            "giorno": "mer",
+            "pasto": "cena",
+            "ricettaId": "prova-frittata"
+          }
+        ],
+        "tipi": {
+          "lun": "ON",
+          "mar": "OFF",
+          "mer": "ON"
+        },
+        "persone": [
+          {
+            "id": "daniele",
+            "nome": "Daniele",
+            "principale": true
+          },
+          {
+            "id": "papa",
+            "nome": "Papà",
+            "principale": false
+          }
+        ],
+        "includiFissi": true,
+        "includiDolce": true,
+        "dolceId": "crema-proteica",
+        "dispensa": [
+          {
+            "alimentoId": "olio-evo",
+            "grammi": 20
+          },
+          {
+            "alimentoId": "pasta-semola",
+            "grammi": 100
+          },
+          {
+            "alimentoId": "sale",
+            "grammi": 500
+          }
+        ]
+      },
+      "atteso": {
+        "reparti": [
+          {
+            "id": "ortofrutta",
+            "nome": "Frutta e verdura",
+            "voci": [
+              {
+                "alimentoId": "aglio",
+                "nome": "Aglio",
+                "reparto": "ortofrutta",
+                "qb": true,
+                "grammiLordi": null,
+                "grammiDispensa": null,
+                "grammi": null,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "banana",
+                "nome": "Banana",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 240,
+                "grammiDispensa": 0,
+                "grammi": 240,
+                "unita": {
+                  "n": 2,
+                  "nome": "banane"
+                },
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "kiwi-giallo",
+                "nome": "Kiwi giallo",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 270,
+                "grammiDispensa": 0,
+                "grammi": 270,
+                "unita": {
+                  "n": 3,
+                  "nome": "kiwi"
+                },
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "kiwi-verde",
+                "nome": "Kiwi verde",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 240,
+                "grammiDispensa": 0,
+                "grammi": 240,
+                "unita": {
+                  "n": 3,
+                  "nome": "kiwi"
+                },
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "mirtilli",
+                "nome": "Mirtilli",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 180,
+                "grammiDispensa": 0,
+                "grammi": 180,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "patate",
+                "nome": "Patate",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 760,
+                "grammiDispensa": 0,
+                "grammi": 760,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "spinaci",
+                "nome": "Spinaci",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 1500,
+                "grammiDispensa": 0,
+                "grammi": 1500,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "zucchine",
+                "nome": "Zucchine",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 1600,
+                "grammiDispensa": 0,
+                "grammi": 1600,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "pane",
+            "nome": "Pane e forno",
+            "voci": [
+              {
+                "alimentoId": "pane-integrale",
+                "nome": "Pane integrale",
+                "reparto": "pane",
+                "qb": false,
+                "grammiLordi": 590,
+                "grammiDispensa": 0,
+                "grammi": 590,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "macelleria",
+            "nome": "Macelleria",
+            "voci": [
+              {
+                "alimentoId": "petto-pollo",
+                "nome": "Petto di pollo",
+                "reparto": "macelleria",
+                "qb": false,
+                "grammiLordi": 560,
+                "grammiDispensa": 0,
+                "grammi": 560,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "pescheria",
+            "nome": "Pescheria",
+            "voci": [
+              {
+                "alimentoId": "merluzzo",
+                "nome": "Merluzzo",
+                "reparto": "pescheria",
+                "qb": false,
+                "grammiLordi": 360,
+                "grammiDispensa": 0,
+                "grammi": 360,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "salmone",
+                "nome": "Salmone",
+                "reparto": "pescheria",
+                "qb": false,
+                "grammiLordi": 320,
+                "grammiDispensa": 0,
+                "grammi": 320,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "salumi-formaggi",
+            "nome": "Salumi e formaggi",
+            "voci": [
+              {
+                "alimentoId": "parmigiano",
+                "nome": "Parmigiano Reggiano",
+                "reparto": "salumi-formaggi",
+                "qb": false,
+                "grammiLordi": 40,
+                "grammiDispensa": 0,
+                "grammi": 40,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "banco-frigo",
+            "nome": "Banco frigo: latticini, uova, tofu",
+            "voci": [
+              {
+                "alimentoId": "albume",
+                "nome": "Albume d'uovo",
+                "reparto": "banco-frigo",
+                "qb": false,
+                "grammiLordi": 120,
+                "grammiDispensa": 0,
+                "grammi": 120,
+                "unita": {
+                  "n": 4,
+                  "nome": "albumi"
+                },
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "uovo",
+                "nome": "Uovo di gallina",
+                "reparto": "banco-frigo",
+                "qb": false,
+                "grammiLordi": 330,
+                "grammiDispensa": 0,
+                "grammi": 330,
+                "unita": {
+                  "n": 6,
+                  "nome": "uova"
+                },
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "yogurt-greco-0",
+                "nome": "Yogurt greco 0%",
+                "reparto": "banco-frigo",
+                "qb": false,
+                "grammiLordi": 510,
+                "grammiDispensa": 0,
+                "grammi": 510,
+                "unita": null,
+                "confezioni": {
+                  "n": 2,
+                  "nome": "vasetto da 500 g"
+                },
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "pasta-riso-cereali",
+            "nome": "Pasta, riso e cereali",
+            "voci": [
+              {
+                "alimentoId": "pasta-semola",
+                "nome": "Pasta di semola",
+                "reparto": "pasta-riso-cereali",
+                "qb": false,
+                "grammiLordi": 340,
+                "grammiDispensa": 100,
+                "grammi": 240,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "pacco da 500 g"
+                },
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "riso-basmati",
+                "nome": "Riso basmati",
+                "reparto": "pasta-riso-cereali",
+                "qb": false,
+                "grammiLordi": 230,
+                "grammiDispensa": 0,
+                "grammi": 230,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "conserve-legumi",
+            "nome": "Scatolame, legumi e sughi",
+            "voci": [
+              {
+                "alimentoId": "ceci-scatola",
+                "nome": "Ceci in scatola, sgocciolati",
+                "reparto": "conserve-legumi",
+                "qb": false,
+                "grammiLordi": 440,
+                "grammiDispensa": 0,
+                "grammi": 440,
+                "unita": null,
+                "confezioni": {
+                  "n": 2,
+                  "nome": "lattina (240 g sgocciolati)"
+                },
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "colazione-dolci",
+            "nome": "Colazione, dolci e frutta secca",
+            "voci": [
+              {
+                "alimentoId": "cacao-amaro",
+                "nome": "Cacao amaro in polvere",
+                "reparto": "colazione-dolci",
+                "qb": false,
+                "grammiLordi": 45,
+                "grammiDispensa": 0,
+                "grammi": 45,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "miele",
+                "nome": "Miele",
+                "reparto": "colazione-dolci",
+                "qb": false,
+                "grammiLordi": 24,
+                "grammiDispensa": 0,
+                "grammi": 24,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "muesli-cameo-high-protein",
+                "nome": "Muesli Cameo High Protein",
+                "reparto": "colazione-dolci",
+                "qb": false,
+                "grammiLordi": 150,
+                "grammiDispensa": 0,
+                "grammi": 150,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "confezione"
+                },
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "pasta-nocciola",
+                "nome": "Pasta di nocciola 100%",
+                "reparto": "colazione-dolci",
+                "qb": false,
+                "grammiLordi": 33,
+                "grammiDispensa": 0,
+                "grammi": 33,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "bevande-vegetali",
+            "nome": "Latte e bevande vegetali",
+            "voci": [
+              {
+                "alimentoId": "alpro-mandorla-senza-zuccheri",
+                "nome": "Alpro Mandorla senza zuccheri",
+                "reparto": "bevande-vegetali",
+                "qb": false,
+                "grammiLordi": 2040,
+                "grammiDispensa": 0,
+                "grammi": 2040,
+                "unita": null,
+                "confezioni": {
+                  "n": 3,
+                  "nome": "brick da 1 L"
+                },
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "condimenti-spezie",
+            "nome": "Olio, condimenti e spezie",
+            "voci": [
+              {
+                "alimentoId": "olio-evo",
+                "nome": "Olio extravergine d'oliva",
+                "reparto": "condimenti-spezie",
+                "qb": false,
+                "grammiLordi": 80,
+                "grammiDispensa": 20,
+                "grammi": 60,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "sale",
+                "nome": "Sale iodato",
+                "reparto": "condimenti-spezie",
+                "qb": true,
+                "grammiLordi": null,
+                "grammiDispensa": null,
+                "grammi": null,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": true
+              },
+              {
+                "alimentoId": "zucchero",
+                "nome": "Zucchero",
+                "reparto": "condimenti-spezie",
+                "qb": false,
+                "grammiLordi": 23,
+                "grammiDispensa": 0,
+                "grammi": 23,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "integratori",
+            "nome": "Integratori e sport",
+            "voci": [
+              {
+                "alimentoId": "creatina",
+                "nome": "Creatina monoidrato",
+                "reparto": "integratori",
+                "qb": false,
+                "grammiLordi": 11,
+                "grammiDispensa": 0,
+                "grammi": 11,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "watt-whey-90-fiordilatte",
+                "nome": "Watt Whey 90 Fiordilatte",
+                "reparto": "integratori",
+                "qb": false,
+                "grammiLordi": 180,
+                "grammiDispensa": 0,
+                "grammi": 180,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "busta da 750 g"
+                },
+                "inDispensa": false
+              }
+            ]
+          }
+        ],
+        "totaleVoci": 29
+      }
+    },
+    "C5_pranzoSingolo3persone": {
+      "input": {
+        "pasti": [
+          {
+            "giorno": "lun",
+            "pasto": "pranzo",
+            "ricettaId": "prova-pasta-pollo"
+          }
+        ],
+        "tipi": {
+          "lun": "OFF"
+        },
+        "persone": [
+          {
+            "id": "daniele",
+            "nome": "Daniele",
+            "principale": true
+          },
+          {
+            "id": "papa",
+            "nome": "Papà",
+            "principale": false
+          },
+          {
+            "id": "ospite",
+            "nome": "Ospite",
+            "principale": false
+          }
+        ],
+        "includiFissi": false,
+        "includiDolce": false,
+        "dolceId": null,
+        "dispensa": []
+      },
+      "atteso": {
+        "reparti": [
+          {
+            "id": "ortofrutta",
+            "nome": "Frutta e verdura",
+            "voci": [
+              {
+                "alimentoId": "aglio",
+                "nome": "Aglio",
+                "reparto": "ortofrutta",
+                "qb": true,
+                "grammiLordi": null,
+                "grammiDispensa": null,
+                "grammi": null,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "zucchine",
+                "nome": "Zucchine",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 750,
+                "grammiDispensa": 0,
+                "grammi": 750,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "macelleria",
+            "nome": "Macelleria",
+            "voci": [
+              {
+                "alimentoId": "petto-pollo",
+                "nome": "Petto di pollo",
+                "reparto": "macelleria",
+                "qb": false,
+                "grammiLordi": 420,
+                "grammiDispensa": 0,
+                "grammi": 420,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "salumi-formaggi",
+            "nome": "Salumi e formaggi",
+            "voci": [
+              {
+                "alimentoId": "parmigiano",
+                "nome": "Parmigiano Reggiano",
+                "reparto": "salumi-formaggi",
+                "qb": false,
+                "grammiLordi": 30,
+                "grammiDispensa": 0,
+                "grammi": 30,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "pasta-riso-cereali",
+            "nome": "Pasta, riso e cereali",
+            "voci": [
+              {
+                "alimentoId": "pasta-semola",
+                "nome": "Pasta di semola",
+                "reparto": "pasta-riso-cereali",
+                "qb": false,
+                "grammiLordi": 255,
+                "grammiDispensa": 0,
+                "grammi": 255,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "pacco da 500 g"
+                },
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "condimenti-spezie",
+            "nome": "Olio, condimenti e spezie",
+            "voci": [
+              {
+                "alimentoId": "olio-evo",
+                "nome": "Olio extravergine d'oliva",
+                "reparto": "condimenti-spezie",
+                "qb": false,
+                "grammiLordi": 30,
+                "grammiDispensa": 0,
+                "grammi": 30,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          }
+        ],
+        "totaleVoci": 6
+      }
+    },
+    "C5b_pranzoSingolo3persone_conFissi": {
+      "input": {
+        "pasti": [
+          {
+            "giorno": "lun",
+            "pasto": "pranzo",
+            "ricettaId": "prova-pasta-pollo"
+          }
+        ],
+        "tipi": {
+          "lun": "OFF"
+        },
+        "persone": [
+          {
+            "id": "daniele",
+            "nome": "Daniele",
+            "principale": true
+          },
+          {
+            "id": "papa",
+            "nome": "Papà",
+            "principale": false
+          },
+          {
+            "id": "ospite",
+            "nome": "Ospite",
+            "principale": false
+          }
+        ],
+        "includiFissi": true,
+        "includiDolce": false,
+        "dolceId": null,
+        "dispensa": []
+      },
+      "atteso": {
+        "reparti": [
+          {
+            "id": "ortofrutta",
+            "nome": "Frutta e verdura",
+            "voci": [
+              {
+                "alimentoId": "aglio",
+                "nome": "Aglio",
+                "reparto": "ortofrutta",
+                "qb": true,
+                "grammiLordi": null,
+                "grammiDispensa": null,
+                "grammi": null,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "kiwi-giallo",
+                "nome": "Kiwi giallo",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 90,
+                "grammiDispensa": 0,
+                "grammi": 90,
+                "unita": {
+                  "n": 1,
+                  "nome": "kiwi"
+                },
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "kiwi-verde",
+                "nome": "Kiwi verde",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 80,
+                "grammiDispensa": 0,
+                "grammi": 80,
+                "unita": {
+                  "n": 1,
+                  "nome": "kiwi"
+                },
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "mirtilli",
+                "nome": "Mirtilli",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 60,
+                "grammiDispensa": 0,
+                "grammi": 60,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "zucchine",
+                "nome": "Zucchine",
+                "reparto": "ortofrutta",
+                "qb": false,
+                "grammiLordi": 750,
+                "grammiDispensa": 0,
+                "grammi": 750,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "macelleria",
+            "nome": "Macelleria",
+            "voci": [
+              {
+                "alimentoId": "petto-pollo",
+                "nome": "Petto di pollo",
+                "reparto": "macelleria",
+                "qb": false,
+                "grammiLordi": 420,
+                "grammiDispensa": 0,
+                "grammi": 420,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "salumi-formaggi",
+            "nome": "Salumi e formaggi",
+            "voci": [
+              {
+                "alimentoId": "parmigiano",
+                "nome": "Parmigiano Reggiano",
+                "reparto": "salumi-formaggi",
+                "qb": false,
+                "grammiLordi": 30,
+                "grammiDispensa": 0,
+                "grammi": 30,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "pasta-riso-cereali",
+            "nome": "Pasta, riso e cereali",
+            "voci": [
+              {
+                "alimentoId": "pasta-semola",
+                "nome": "Pasta di semola",
+                "reparto": "pasta-riso-cereali",
+                "qb": false,
+                "grammiLordi": 255,
+                "grammiDispensa": 0,
+                "grammi": 255,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "pacco da 500 g"
+                },
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "colazione-dolci",
+            "nome": "Colazione, dolci e frutta secca",
+            "voci": [
+              {
+                "alimentoId": "cacao-amaro",
+                "nome": "Cacao amaro in polvere",
+                "reparto": "colazione-dolci",
+                "qb": false,
+                "grammiLordi": 10,
+                "grammiDispensa": 0,
+                "grammi": 10,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "muesli-cameo-high-protein",
+                "nome": "Muesli Cameo High Protein",
+                "reparto": "colazione-dolci",
+                "qb": false,
+                "grammiLordi": 50,
+                "grammiDispensa": 0,
+                "grammi": 50,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "confezione"
+                },
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "pasta-nocciola",
+                "nome": "Pasta di nocciola 100%",
+                "reparto": "colazione-dolci",
+                "qb": false,
+                "grammiLordi": 6,
+                "grammiDispensa": 0,
+                "grammi": 6,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "bevande-vegetali",
+            "nome": "Latte e bevande vegetali",
+            "voci": [
+              {
+                "alimentoId": "alpro-mandorla-senza-zuccheri",
+                "nome": "Alpro Mandorla senza zuccheri",
+                "reparto": "bevande-vegetali",
+                "qb": false,
+                "grammiLordi": 680,
+                "grammiDispensa": 0,
+                "grammi": 680,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "brick da 1 L"
+                },
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "condimenti-spezie",
+            "nome": "Olio, condimenti e spezie",
+            "voci": [
+              {
+                "alimentoId": "olio-evo",
+                "nome": "Olio extravergine d'oliva",
+                "reparto": "condimenti-spezie",
+                "qb": false,
+                "grammiLordi": 30,
+                "grammiDispensa": 0,
+                "grammi": 30,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "zucchero",
+                "nome": "Zucchero",
+                "reparto": "condimenti-spezie",
+                "qb": false,
+                "grammiLordi": 7.5,
+                "grammiDispensa": 0,
+                "grammi": 7.5,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              }
+            ]
+          },
+          {
+            "id": "integratori",
+            "nome": "Integratori e sport",
+            "voci": [
+              {
+                "alimentoId": "creatina",
+                "nome": "Creatina monoidrato",
+                "reparto": "integratori",
+                "qb": false,
+                "grammiLordi": 3.8,
+                "grammiDispensa": 0,
+                "grammi": 3.8,
+                "unita": null,
+                "confezioni": null,
+                "inDispensa": false
+              },
+              {
+                "alimentoId": "watt-whey-90-fiordilatte",
+                "nome": "Watt Whey 90 Fiordilatte",
+                "reparto": "integratori",
+                "qb": false,
+                "grammiLordi": 60,
+                "grammiDispensa": 0,
+                "grammi": 60,
+                "unita": null,
+                "confezioni": {
+                  "n": 1,
+                  "nome": "busta da 750 g"
+                },
+                "inDispensa": false
+              }
+            ]
+          }
+        ],
+        "totaleVoci": 16
+      }
+    },
+    "C6_costruttore": [
+      {
+        "id": "pasta-pollo-pranzo-OFF",
+        "input": {
+          "a": "pasta-semola",
+          "b": "petto-pollo",
+          "c": [
+            {
+              "alimentoId": "zucchine",
+              "grammi": 250
+            }
+          ],
+          "d": "olio-evo",
+          "tipo": "OFF",
+          "pasto": "pranzo",
+          "parmigiano": true
+        },
+        "voci": [
+          {
+            "alimentoId": "pasta-semola",
+            "grammi": 85,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "petto-pollo",
+            "grammi": 140,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "zucchine",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "olio-evo",
+            "grammi": 10,
+            "ruolo": "D",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "parmigiano",
+            "grammi": 10,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 609,
+          "proteine": 49.8,
+          "carboidrati": 65.2,
+          "grassi": 15.5,
+          "fibre": 5.2
+        },
+        "avvisi": []
+      },
+      {
+        "id": "pasta-pollo-pranzo-ON",
+        "input": {
+          "a": "pasta-semola",
+          "b": "petto-pollo",
+          "c": [
+            {
+              "alimentoId": "zucchine",
+              "grammi": 250
+            }
+          ],
+          "d": "olio-evo",
+          "tipo": "ON",
+          "pasto": "pranzo",
+          "parmigiano": true
+        },
+        "voci": [
+          {
+            "alimentoId": "pasta-semola",
+            "grammi": 115,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "petto-pollo",
+            "grammi": 140,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "zucchine",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "olio-evo",
+            "grammi": 10,
+            "ruolo": "D",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "parmigiano",
+            "grammi": 10,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 715,
+          "proteine": 53.5,
+          "carboidrati": 87,
+          "grassi": 15.9,
+          "fibre": 6
+        },
+        "avvisi": [
+          "kcal-sopra"
+        ]
+      },
+      {
+        "id": "legumi-pranzo-OFF",
+        "input": {
+          "a": "pasta-semola",
+          "b": "ceci-scatola",
+          "c": [
+            {
+              "alimentoId": "spinaci",
+              "grammi": 250
+            }
+          ],
+          "d": "olio-evo",
+          "tipo": "OFF",
+          "pasto": "pranzo",
+          "parmigiano": false
+        },
+        "voci": [
+          {
+            "alimentoId": "pasta-semola",
+            "grammi": 55,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "ceci-scatola",
+            "grammi": 220,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "spinaci",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "olio-evo",
+            "grammi": 10,
+            "ruolo": "D",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "parmigiano",
+            "grammi": 10,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 658,
+          "proteine": 34.6,
+          "carboidrati": 80.8,
+          "grassi": 20.4,
+          "fibre": 20.2
+        },
+        "avvisi": [
+          "kcal-sopra"
+        ]
+      },
+      {
+        "id": "legumi-pranzo-ON-senza-D",
+        "input": {
+          "a": "pasta-semola",
+          "b": "ceci-scatola",
+          "c": [
+            {
+              "alimentoId": "spinaci",
+              "grammi": 250
+            }
+          ],
+          "d": null,
+          "tipo": "ON",
+          "pasto": "pranzo",
+          "parmigiano": false
+        },
+        "voci": [
+          {
+            "alimentoId": "pasta-semola",
+            "grammi": 74,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "ceci-scatola",
+            "grammi": 220,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "spinaci",
+            "grammi": 250,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "parmigiano",
+            "grammi": 10,
+            "ruolo": "extra",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 635,
+          "proteine": 36.9,
+          "carboidrati": 94.6,
+          "grassi": 10.7,
+          "fibre": 20.7
+        },
+        "avvisi": [
+          "manca-d"
+        ]
+      },
+      {
+        "id": "salmone-cena-ON-senzaD",
+        "input": {
+          "a": "patate",
+          "b": "salmone",
+          "c": [
+            {
+              "alimentoId": "spinaci",
+              "grammi": 200
+            }
+          ],
+          "d": "olio-evo",
+          "tipo": "ON",
+          "pasto": "cena",
+          "parmigiano": false
+        },
+        "voci": [
+          {
+            "alimentoId": "patate",
+            "grammi": 380,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "salmone",
+            "grammi": 160,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "spinaci",
+            "grammi": 200,
+            "ruolo": "C",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "pane-integrale",
+            "grammi": 30,
+            "ruolo": "A",
+            "aggiuntaON": true
+          }
+        ],
+        "totali": {
+          "kcal": 736,
+          "proteine": 46.6,
+          "carboidrati": 88.1,
+          "grassi": 22,
+          "fibre": 12.6
+        },
+        "avvisi": [
+          "c-sotto-minimo",
+          "senza-d",
+          "kcal-sopra"
+        ]
+      },
+      {
+        "id": "uova-cena-OFF",
+        "input": {
+          "a": "pane-integrale",
+          "b": "uovo",
+          "c": [
+            {
+              "alimentoId": "zucchine",
+              "grammi": 300
+            }
+          ],
+          "d": null,
+          "tipo": "OFF",
+          "pasto": "cena",
+          "parmigiano": false
+        },
+        "voci": [
+          {
+            "alimentoId": "pane-integrale",
+            "grammi": 125,
+            "ruolo": "A",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "uovo",
+            "grammi": 165,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "albume",
+            "grammi": 60,
+            "ruolo": "B",
+            "aggiuntaON": false
+          },
+          {
+            "alimentoId": "zucchine",
+            "grammi": 300,
+            "ruolo": "C",
+            "aggiuntaON": false
+          }
+        ],
+        "totali": {
+          "kcal": 570,
+          "proteine": 41.3,
+          "carboidrati": 58.5,
+          "grassi": 17.8,
+          "fibre": 11.7
+        },
+        "avvisi": [
+          "kcal-sotto"
+        ]
+      }
+    ],
+    "C7_importaSalute": {
+      "input": {
+        "file": "salute-prova.json",
+        "fontiAttivita": [
+          "fitbit",
+          "google"
+        ]
+      },
+      "atteso": {
+        "giorni": {
+          "2026-11-27": {
+            "peso": 69.99,
+            "pesoTs": "2026-11-27T07:00:00+01:00",
+            "pesoFonte": "Fitdays"
+          },
+          "2026-11-28": {
+            "peso": 70.4,
+            "pesoTs": "2026-11-28T07:12:00+01:00",
+            "pesoFonte": "Scale Up",
+            "massaGrassa": 21.5,
+            "massaGrassaTs": "2026-11-28T07:12:00+01:00",
+            "passi": 5200,
+            "energiaAttiva": 550,
+            "energiaRiposo": 1750
+          },
+          "2026-11-29": {
+            "peso": 71,
+            "pesoTs": "2026-11-29T21:00:00+01:00",
+            "pesoFonte": "Fitdays",
+            "passi": 6300,
+            "energiaAttiva": 500,
+            "sonnoMin": 435
+          }
+        },
+        "scartati": 2
+      }
+    },
+    "C7b_unisciMisure": {
+      "input": {
+        "esistenti": "misure-esistenti-prova.json",
+        "importate": "risultato di C7"
+      },
+      "atteso": {
+        "giorni": {
+          "2026-11-28": {
+            "peso": 70.4,
+            "pesoTs": "2026-11-28T07:12:00+01:00",
+            "pesoFonte": "Scale Up",
+            "passi": 6000,
+            "vita": 80.5,
+            "massaGrassa": 21.5,
+            "massaGrassaTs": "2026-11-28T07:12:00+01:00",
+            "energiaAttiva": 550,
+            "energiaRiposo": 1750
+          },
+          "2026-11-27": {
+            "peso": 69.99,
+            "pesoTs": "2026-11-27T07:00:00+01:00",
+            "pesoFonte": "Fitdays"
+          },
+          "2026-11-29": {
+            "peso": 71,
+            "pesoTs": "2026-11-29T21:00:00+01:00",
+            "pesoFonte": "Fitdays",
+            "passi": 6300,
+            "energiaAttiva": 500,
+            "sonnoMin": 435
+          }
+        }
+      }
+    },
+    "C8_settimanaISO": [
+      {
+        "data": "2026-11-23",
+        "atteso": {
+          "anno": 2026,
+          "settimana": 48,
+          "chiave": "2026-W48",
+          "inizio": "2026-11-23"
+        }
+      },
+      {
+        "data": "2026-11-29",
+        "atteso": {
+          "anno": 2026,
+          "settimana": 48,
+          "chiave": "2026-W48",
+          "inizio": "2026-11-23"
+        }
+      },
+      {
+        "data": "2026-11-30",
+        "atteso": {
+          "anno": 2026,
+          "settimana": 49,
+          "chiave": "2026-W49",
+          "inizio": "2026-11-30"
+        }
+      },
+      {
+        "data": "2026-01-01",
+        "atteso": {
+          "anno": 2026,
+          "settimana": 1,
+          "chiave": "2026-W01",
+          "inizio": "2025-12-29"
+        }
+      },
+      {
+        "data": "2025-12-29",
+        "atteso": {
+          "anno": 2026,
+          "settimana": 1,
+          "chiave": "2026-W01",
+          "inizio": "2025-12-29"
+        }
+      },
+      {
+        "data": "2027-01-03",
+        "atteso": {
+          "anno": 2026,
+          "settimana": 53,
+          "chiave": "2026-W53",
+          "inizio": "2026-12-28"
+        }
+      }
+    ],
+    "C8_medieSettimanali": {
+      "input": {
+        "scenario": "perfetto",
+        "campo": "peso"
+      },
+      "atteso": [
+        {
+          "settimana": "2026-W46",
+          "inizio": "2026-11-09",
+          "media": 70,
+          "n": 3
+        },
+        {
+          "settimana": "2026-W47",
+          "inizio": "2026-11-16",
+          "media": 69.75,
+          "n": 3
+        },
+        {
+          "settimana": "2026-W48",
+          "inizio": "2026-11-23",
+          "media": 69.5,
+          "n": 3
+        }
+      ]
+    },
+    "C8_aggiustamento": [
+      {
+        "id": "perfetto",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70.1,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70
+              },
+              "2026-11-13": {
+                "peso": 69.9
+              },
+              "2026-11-16": {
+                "peso": 69.8,
+                "vita": 68.6
+              },
+              "2026-11-18": {
+                "peso": 69.75
+              },
+              "2026-11-20": {
+                "peso": 69.7
+              },
+              "2026-11-23": {
+                "peso": 69.6,
+                "vita": 68.2
+              },
+              "2026-11-25": {
+                "peso": 69.5
+              },
+              "2026-11-27": {
+                "peso": 69.4
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "perfetto",
+          "deltaKcal": 0,
+          "pesoSettimanale": -0.25,
+          "deltaVita": -0.8,
+          "medie": [
+            70,
+            69.75,
+            69.5
+          ],
+          "forza": null
+        }
+      },
+      {
+        "id": "ricomposizione",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70.1
+              },
+              "2026-11-13": {
+                "peso": 70
+              },
+              "2026-11-16": {
+                "peso": 70.1,
+                "vita": 68.6
+              },
+              "2026-11-18": {
+                "peso": 70
+              },
+              "2026-11-20": {
+                "peso": 70
+              },
+              "2026-11-23": {
+                "peso": 70.1,
+                "vita": 68.2
+              },
+              "2026-11-25": {
+                "peso": 70.1
+              },
+              "2026-11-27": {
+                "peso": 70.1
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "ricomposizione",
+          "deltaKcal": 0,
+          "pesoSettimanale": 0.03,
+          "deltaVita": -0.8,
+          "medie": [
+            70.03,
+            70.03,
+            70.1
+          ],
+          "forza": null
+        }
+      },
+      {
+        "id": "aumenta-peso-veloce",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70.1,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70
+              },
+              "2026-11-13": {
+                "peso": 69.9
+              },
+              "2026-11-16": {
+                "peso": 69.4,
+                "vita": 68.6
+              },
+              "2026-11-18": {
+                "peso": 69.3
+              },
+              "2026-11-20": {
+                "peso": 69.2
+              },
+              "2026-11-23": {
+                "peso": 68.7,
+                "vita": 68.2
+              },
+              "2026-11-25": {
+                "peso": 68.6
+              },
+              "2026-11-27": {
+                "peso": 68.5
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "aumenta",
+          "deltaKcal": 150,
+          "pesoSettimanale": -0.7,
+          "deltaVita": -0.8,
+          "medie": [
+            70,
+            69.3,
+            68.6
+          ],
+          "forza": null
+        }
+      },
+      {
+        "id": "aumenta-forza-giu",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70.1,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70
+              },
+              "2026-11-13": {
+                "peso": 69.9
+              },
+              "2026-11-16": {
+                "peso": 69.8,
+                "vita": 68.6
+              },
+              "2026-11-18": {
+                "peso": 69.75
+              },
+              "2026-11-20": {
+                "peso": 69.7
+              },
+              "2026-11-23": {
+                "peso": 69.6,
+                "vita": 68.2
+              },
+              "2026-11-25": {
+                "peso": 69.5
+              },
+              "2026-11-27": {
+                "peso": 69.4,
+                "forza": "giu"
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "aumenta",
+          "deltaKcal": 150,
+          "pesoSettimanale": -0.25,
+          "deltaVita": -0.8,
+          "medie": [
+            70,
+            69.75,
+            69.5
+          ],
+          "forza": "giu"
+        }
+      },
+      {
+        "id": "riduci",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70.1
+              },
+              "2026-11-13": {
+                "peso": 70
+              },
+              "2026-11-16": {
+                "peso": 70.1,
+                "vita": 69.1
+              },
+              "2026-11-18": {
+                "peso": 70
+              },
+              "2026-11-20": {
+                "peso": 70
+              },
+              "2026-11-23": {
+                "peso": 70.1,
+                "vita": 69.1
+              },
+              "2026-11-25": {
+                "peso": 70.1
+              },
+              "2026-11-27": {
+                "peso": 70.1
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "riduci",
+          "deltaKcal": -150,
+          "pesoSettimanale": 0.03,
+          "deltaVita": 0.1,
+          "medie": [
+            70.03,
+            70.03,
+            70.1
+          ],
+          "forza": null
+        }
+      },
+      {
+        "id": "ricontrolla",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70
+              },
+              "2026-11-13": {
+                "peso": 70
+              },
+              "2026-11-16": {
+                "peso": 70.3,
+                "vita": 69.1
+              },
+              "2026-11-18": {
+                "peso": 70.3
+              },
+              "2026-11-20": {
+                "peso": 70.3
+              },
+              "2026-11-23": {
+                "peso": 70.6,
+                "vita": 69.1
+              },
+              "2026-11-25": {
+                "peso": 70.6
+              },
+              "2026-11-27": {
+                "peso": 70.6
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "ricontrolla-poi-riduci",
+          "deltaKcal": -150,
+          "pesoSettimanale": 0.3,
+          "deltaVita": 0.1,
+          "medie": [
+            70,
+            70.3,
+            70.6
+          ],
+          "forza": null
+        }
+      },
+      {
+        "id": "continua",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70.1,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70
+              },
+              "2026-11-13": {
+                "peso": 69.9
+              },
+              "2026-11-16": {
+                "peso": 69.8,
+                "vita": 69.1
+              },
+              "2026-11-18": {
+                "peso": 69.75
+              },
+              "2026-11-20": {
+                "peso": 69.7
+              },
+              "2026-11-23": {
+                "peso": 69.6,
+                "vita": 69.1
+              },
+              "2026-11-25": {
+                "peso": 69.5
+              },
+              "2026-11-27": {
+                "peso": 69.4
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "continua",
+          "deltaKcal": 0,
+          "pesoSettimanale": -0.25,
+          "deltaVita": 0.1,
+          "medie": [
+            70,
+            69.75,
+            69.5
+          ],
+          "forza": null
+        }
+      },
+      {
+        "id": "insufficienti-pesi",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70.1,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70
+              },
+              "2026-11-13": {
+                "peso": 69.9
+              },
+              "2026-11-16": {
+                "peso": 69.8,
+                "vita": 68.6
+              },
+              "2026-11-23": {
+                "peso": 69.6,
+                "vita": 68.2
+              },
+              "2026-11-25": {
+                "peso": 69.5
+              },
+              "2026-11-27": {
+                "peso": 69.4
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "deltaKcal": 0,
+          "pesoSettimanale": null,
+          "deltaVita": null,
+          "medie": null,
+          "forza": null,
+          "codice": "dati-insufficienti"
+        }
+      },
+      {
+        "id": "insufficienti-inizio",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70.1,
+                "vita": 69
+              },
+              "2026-11-11": {
+                "peso": 70
+              },
+              "2026-11-13": {
+                "peso": 69.9
+              },
+              "2026-11-16": {
+                "peso": 69.8,
+                "vita": 68.6
+              },
+              "2026-11-18": {
+                "peso": 69.75
+              },
+              "2026-11-20": {
+                "peso": 69.7
+              },
+              "2026-11-23": {
+                "peso": 69.6,
+                "vita": 68.2
+              },
+              "2026-11-25": {
+                "peso": 69.5
+              },
+              "2026-11-27": {
+                "peso": 69.4
+              }
+            }
+          },
+          "oggi": "2026-11-30",
+          "dataInizioPiano": "2026-11-12"
+        },
+        "atteso": {
+          "deltaKcal": 0,
+          "pesoSettimanale": null,
+          "deltaVita": null,
+          "medie": null,
+          "forza": null,
+          "codice": "dati-insufficienti"
+        }
+      },
+      {
+        "id": "stabile-senza-vita",
+        "input": {
+          "misure": {
+            "giorni": {
+              "2026-11-09": {
+                "peso": 70
+              },
+              "2026-11-11": {
+                "peso": 70.1
+              },
+              "2026-11-13": {
+                "peso": 70
+              },
+              "2026-11-16": {
+                "peso": 70.1
+              },
+              "2026-11-18": {
+                "peso": 70
+              },
+              "2026-11-20": {
+                "peso": 70
+              },
+              "2026-11-23": {
+                "peso": 70.1
+              },
+              "2026-11-25": {
+                "peso": 70.1
+              },
+              "2026-11-27": {
+                "peso": 70.1
+              }
+            }
+          },
+          "oggi": "2026-11-30"
+        },
+        "atteso": {
+          "codice": "dati-insufficienti",
+          "deltaKcal": 0,
+          "pesoSettimanale": 0.03,
+          "deltaVita": null,
+          "medie": [
+            70.03,
+            70.03,
+            70.1
+          ],
+          "forza": null
+        }
+      }
+    ],
+    "C9_frigo": [
+      {
+        "input": {
+          "disponibili": [
+            "pasta-semola",
+            "petto-pollo",
+            "zucchine",
+            "parmigiano",
+            "aglio",
+            "ceci-scatola",
+            "spinaci",
+            "merluzzo"
+          ],
+          "maxMancanti": 0
+        },
+        "atteso": [
+          {
+            "ricettaId": "prova-ceci-pasta",
+            "mancanti": []
+          },
+          {
+            "ricettaId": "prova-pasta-pollo",
+            "mancanti": []
+          }
+        ]
+      },
+      {
+        "input": {
+          "disponibili": [
+            "pasta-semola",
+            "petto-pollo",
+            "zucchine",
+            "parmigiano",
+            "aglio",
+            "ceci-scatola",
+            "spinaci",
+            "merluzzo"
+          ],
+          "maxMancanti": 1
+        },
+        "atteso": [
+          {
+            "ricettaId": "prova-ceci-pasta",
+            "mancanti": []
+          },
+          {
+            "ricettaId": "prova-pasta-pollo",
+            "mancanti": []
+          },
+          {
+            "ricettaId": "prova-merluzzo-pane",
+            "mancanti": [
+              "pane-integrale"
+            ]
+          },
+          {
+            "ricettaId": "prova-riso-pollo",
+            "mancanti": [
+              "riso-basmati"
+            ]
+          }
+        ]
+      }
+    ],
+    "C10_datiPrompt": {
+      "profilo": {
+        "nome": "Daniele"
+      },
+      "data": "2026-11-30",
+      "tipo": "ON",
+      "pasti": [
+        {
+          "slot": "colazione",
+          "nome": "Colazione",
+          "stato": "mangiato",
+          "totali": {
+            "kcal": 366,
+            "proteine": 18.3,
+            "carboidrati": 40.5,
+            "grassi": 12.6,
+            "fibre": 11.9
+          },
+          "voci": [
+            {
+              "nome": "Muesli Cameo High Protein",
+              "grammi": 50
+            },
+            {
+              "nome": "Alpro Mandorla senza zuccheri",
+              "grammi": 200
+            },
+            {
+              "nome": "Kiwi giallo",
+              "grammi": 90
+            },
+            {
+              "nome": "Kiwi verde",
+              "grammi": 80
+            },
+            {
+              "nome": "Mirtilli",
+              "grammi": 60
+            }
+          ]
+        },
+        {
+          "slot": "shakeLeggero",
+          "nome": "Shake leggero",
+          "stato": "mangiato",
+          "totali": {
+            "kcal": 157,
+            "proteine": 29.6,
+            "carboidrati": 1.1,
+            "grassi": 4,
+            "fibre": 1.4
+          },
+          "voci": [
+            {
+              "nome": "Alpro Mandorla senza zuccheri",
+              "grammi": 200
+            },
+            {
+              "nome": "Watt Whey 90 Fiordilatte",
+              "grammi": 30
+            },
+            {
+              "nome": "Cacao amaro in polvere",
+              "grammi": 5
+            }
+          ]
+        },
+        {
+          "slot": "pranzo",
+          "nome": "Pasta, pollo e zucchine",
+          "stato": "mangiato",
+          "totali": {
+            "kcal": 715,
+            "proteine": 53.5,
+            "carboidrati": 87,
+            "grassi": 15.9,
+            "fibre": 6
+          },
+          "voci": [
+            {
+              "nome": "Pasta di semola",
+              "grammi": 115
+            },
+            {
+              "nome": "Petto di pollo",
+              "grammi": 140
+            },
+            {
+              "nome": "Zucchine",
+              "grammi": 250
+            },
+            {
+              "nome": "Olio extravergine d'oliva",
+              "grammi": 10
+            },
+            {
+              "nome": "Parmigiano Reggiano",
+              "grammi": 10
+            }
+          ]
+        },
+        {
+          "slot": "shakeClassico",
+          "nome": "Shake classico",
+          "stato": "mangiato",
+          "totali": {
+            "kcal": 285,
+            "proteine": 32.3,
+            "carboidrati": 19.9,
+            "grassi": 9.1,
+            "fibre": 4
+          },
+          "voci": [
+            {
+              "nome": "Alpro Mandorla senza zuccheri",
+              "grammi": 280
+            },
+            {
+              "nome": "Watt Whey 90 Fiordilatte",
+              "grammi": 30
+            },
+            {
+              "nome": "Cacao amaro in polvere",
+              "grammi": 5
+            },
+            {
+              "nome": "Pasta di nocciola 100%",
+              "grammi": 6
+            },
+            {
+              "nome": "Creatina monoidrato",
+              "grammi": 3.8
+            },
+            {
+              "nome": "Banana",
+              "grammi": 120
+            }
+          ]
+        },
+        {
+          "slot": "cena",
+          "nome": "Salmone, patate e spinaci",
+          "stato": "mangiato",
+          "totali": {
+            "kcal": 751,
+            "proteine": 48.3,
+            "carboidrati": 89.6,
+            "grassi": 22.3,
+            "fibre": 13.7
+          },
+          "voci": [
+            {
+              "nome": "Salmone",
+              "grammi": 160
+            },
+            {
+              "nome": "Patate",
+              "grammi": 380
+            },
+            {
+              "nome": "Spinaci",
+              "grammi": 250
+            },
+            {
+              "nome": "Pane integrale",
+              "grammi": 30
+            }
+          ]
+        },
+        {
+          "slot": "dolce",
+          "nome": "Crema proteica",
+          "stato": "mangiato",
+          "totali": {
+            "kcal": 171,
+            "proteine": 19.3,
+            "carboidrati": 13.9,
+            "grassi": 4.8,
+            "fibre": 1.8
+          },
+          "voci": [
+            {
+              "nome": "Yogurt greco 0%",
+              "grammi": 170
+            },
+            {
+              "nome": "Cacao amaro in polvere",
+              "grammi": 5
+            },
+            {
+              "nome": "Miele",
+              "grammi": 8
+            },
+            {
+              "nome": "Pasta di nocciola 100%",
+              "grammi": 5
+            }
+          ]
+        },
+        {
+          "slot": "caffe",
+          "nome": "3 caffè (½ bustina di zucchero ciascuno)",
+          "stato": "mangiato",
+          "totali": {
+            "kcal": 29,
+            "proteine": 0,
+            "carboidrati": 7.5,
+            "grassi": 0,
+            "fibre": 0
+          },
+          "voci": [
+            {
+              "nome": "Zucchero",
+              "grammi": 7.5
+            }
+          ]
+        }
+      ],
+      "totaliMangiato": {
+        "kcal": 2475,
+        "proteine": 201.3,
+        "carboidrati": 259.4,
+        "grassi": 68.7,
+        "fibre": 38.7
+      },
+      "totaliPrevisto": {
+        "kcal": 2475,
+        "proteine": 201.3,
+        "carboidrati": 259.4,
+        "grassi": 68.7,
+        "fibre": 38.7
+      },
+      "obiettivi": {
+        "kcal": [
+          2550,
+          2650
+        ],
+        "proteine": [
+          170,
+          190
+        ],
+        "carboidrati": 285,
+        "grassi": 70,
+        "fibreMin": 35
+      },
+      "misure": {
+        "peso": [
+          {
+            "data": "2026-11-28",
+            "valore": 70.4
+          },
+          {
+            "data": "2026-11-29",
+            "valore": 71
+          }
+        ],
+        "vita": [
+          {
+            "data": "2026-11-23",
+            "valore": 80.2
+          }
+        ],
+        "passi": [
+          {
+            "data": "2026-11-28",
+            "valore": 5200
+          },
+          {
+            "data": "2026-11-29",
+            "valore": 6300
+          }
+        ],
+        "sonnoMin": [
+          {
+            "data": "2026-11-29",
+            "valore": 435
+          }
+        ],
+        "massaGrassa": [
+          {
+            "data": "2026-11-28",
+            "valore": 21.5
+          }
+        ],
+        "mediaPesoSettimana": 70.7
+      },
+      "suggerimento": {
+        "codice": "perfetto",
+        "titolo": "Perfetto: non cambiare nulla"
+      },
+      "domanda": "Va bene così o devo cambiare qualcosa a cena?"
+    },
+    "C11_vistaGiorno": [
+      {
+        "id": "diario-compilato",
+        "input": {
+          "diario": {
+            "2026-11-30": {
+              "tipo": "ON",
+              "pizza": false,
+              "scelte": {
+                "pranzo": "prova-pasta-pollo",
+                "cena": "prova-salmone-patate",
+                "dolce": "crema-proteica"
+              },
+              "pasti": {
+                "colazione": {
+                  "stato": "mangiato"
+                },
+                "shakeLeggero": {
+                  "stato": "mangiato"
+                },
+                "pranzo": {
+                  "stato": "mangiato",
+                  "voci": [
+                    {
+                      "alimentoId": "pasta-semola",
+                      "grammi": 100,
+                      "ruolo": "A"
+                    },
+                    {
+                      "alimentoId": "petto-pollo",
+                      "grammi": 150,
+                      "ruolo": "B"
+                    },
+                    {
+                      "alimentoId": "zucchine",
+                      "grammi": 250,
+                      "ruolo": "C"
+                    },
+                    {
+                      "alimentoId": "olio-evo",
+                      "grammi": 10,
+                      "ruolo": "D"
+                    },
+                    {
+                      "alimentoId": "parmigiano",
+                      "grammi": 10,
+                      "ruolo": "extra"
+                    }
+                  ]
+                },
+                "cena": {
+                  "stato": "saltato"
+                }
+              },
+              "extra": [
+                {
+                  "id": "x1",
+                  "nome": "Spuntino",
+                  "voci": [
+                    {
+                      "alimentoId": "banana",
+                      "grammi": 120
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "data": "2026-11-30",
+          "aggiustamentoKcal": 0
+        },
+        "atteso": {
+          "giorno": "lun",
+          "tipo": "ON",
+          "pizza": false,
+          "scelte": {
+            "pranzo": "prova-pasta-pollo",
+            "cena": "prova-salmone-patate",
+            "dolce": "crema-proteica"
+          },
+          "pasti": [
+            {
+              "slot": "colazione",
+              "stato": "mangiato",
+              "modificato": false,
+              "totali": {
+                "kcal": 366,
+                "proteine": 18.3,
+                "carboidrati": 40.5,
+                "grassi": 12.6,
+                "fibre": 11.9
+              }
+            },
+            {
+              "slot": "shakeLeggero",
+              "stato": "mangiato",
+              "modificato": false,
+              "totali": {
+                "kcal": 157,
+                "proteine": 29.6,
+                "carboidrati": 1.1,
+                "grassi": 4,
+                "fibre": 1.4
+              }
+            },
+            {
+              "slot": "pranzo",
+              "stato": "mangiato",
+              "modificato": true,
+              "totali": {
+                "kcal": 673,
+                "proteine": 54,
+                "carboidrati": 76.1,
+                "grassi": 15.8,
+                "fibre": 5.6
+              }
+            },
+            {
+              "slot": "shakeClassico",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 285,
+                "proteine": 32.3,
+                "carboidrati": 19.9,
+                "grassi": 9.1,
+                "fibre": 4
+              }
+            },
+            {
+              "slot": "cena",
+              "stato": "saltato",
+              "modificato": false,
+              "totali": {
+                "kcal": 751,
+                "proteine": 48.3,
+                "carboidrati": 89.6,
+                "grassi": 22.3,
+                "fibre": 13.7
+              }
+            },
+            {
+              "slot": "dolce",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 171,
+                "proteine": 19.3,
+                "carboidrati": 13.9,
+                "grassi": 4.8,
+                "fibre": 1.8
+              }
+            },
+            {
+              "slot": "caffe",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 29,
+                "proteine": 0,
+                "carboidrati": 7.5,
+                "grassi": 0,
+                "fibre": 0
+              }
+            }
+          ],
+          "extra": [
+            {
+              "id": "x1",
+              "totali": {
+                "kcal": 79,
+                "proteine": 1.4,
+                "carboidrati": 18.5,
+                "grassi": 0.4,
+                "fibre": 2.2
+              }
+            }
+          ],
+          "totali": {
+            "mangiato": {
+              "kcal": 1275,
+              "proteine": 103.3,
+              "carboidrati": 136.1,
+              "grassi": 32.8,
+              "fibre": 21
+            },
+            "proiezione": {
+              "kcal": 1760,
+              "proteine": 154.9,
+              "carboidrati": 177.5,
+              "grassi": 46.7,
+              "fibre": 26.7
+            },
+            "piano": {
+              "kcal": 2475,
+              "proteine": 201.3,
+              "carboidrati": 259.4,
+              "grassi": 68.7,
+              "fibre": 38.7
+            }
+          },
+          "obiettivi": {
+            "kcal": [
+              2550,
+              2650
+            ],
+            "proteine": [
+              170,
+              190
+            ],
+            "carboidrati": 285,
+            "grassi": 70,
+            "fibreMin": 35
+          },
+          "confronto": {
+            "kcal": "sotto",
+            "proteine": "sotto",
+            "carboidrati": "sotto",
+            "grassi": "sotto",
+            "fibre": "sotto"
+          },
+          "suggerisciFrutta": false
+        }
+      },
+      {
+        "id": "giorno-vuoto-mercoledi",
+        "input": {
+          "diario": {},
+          "data": "2026-12-02",
+          "aggiustamentoKcal": -150
+        },
+        "atteso": {
+          "giorno": "mer",
+          "tipo": "OFF",
+          "pizza": false,
+          "scelte": {
+            "pranzo": "prova-riso-pollo",
+            "cena": "prova-frittata",
+            "dolce": "crema-proteica"
+          },
+          "pasti": [
+            {
+              "slot": "colazione",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 366,
+                "proteine": 18.3,
+                "carboidrati": 40.5,
+                "grassi": 12.6,
+                "fibre": 11.9
+              }
+            },
+            {
+              "slot": "shakeLeggero",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 157,
+                "proteine": 29.6,
+                "carboidrati": 1.1,
+                "grassi": 4,
+                "fibre": 1.4
+              }
+            },
+            {
+              "slot": "pranzo",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 568,
+                "proteine": 42.1,
+                "carboidrati": 70.1,
+                "grassi": 12.1,
+                "fibre": 4
+              }
+            },
+            {
+              "slot": "shakeClassico",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 206,
+                "proteine": 30.8,
+                "carboidrati": 1.4,
+                "grassi": 8.7,
+                "fibre": 1.8
+              }
+            },
+            {
+              "slot": "cena",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 571,
+                "proteine": 44.6,
+                "carboidrati": 55.3,
+                "grassi": 18.6,
+                "fibre": 12.5
+              }
+            },
+            {
+              "slot": "dolce",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 171,
+                "proteine": 19.3,
+                "carboidrati": 13.9,
+                "grassi": 4.8,
+                "fibre": 1.8
+              }
+            },
+            {
+              "slot": "caffe",
+              "stato": "previsto",
+              "modificato": false,
+              "totali": {
+                "kcal": 29,
+                "proteine": 0,
+                "carboidrati": 7.5,
+                "grassi": 0,
+                "fibre": 0
+              }
+            }
+          ],
+          "extra": [],
+          "totali": {
+            "mangiato": {
+              "kcal": 0,
+              "proteine": 0,
+              "carboidrati": 0,
+              "grassi": 0,
+              "fibre": 0
+            },
+            "proiezione": {
+              "kcal": 2068,
+              "proteine": 184.7,
+              "carboidrati": 189.7,
+              "grassi": 60.8,
+              "fibre": 33.3
+            },
+            "piano": {
+              "kcal": 2068,
+              "proteine": 184.7,
+              "carboidrati": 189.7,
+              "grassi": 60.8,
+              "fibre": 33.3
+            }
+          },
+          "obiettivi": {
+            "kcal": [
+              2100,
+              2200
+            ],
+            "proteine": [
+              170,
+              190
+            ],
+            "carboidrati": 225,
+            "grassi": 70,
+            "fibreMin": 35
+          },
+          "confronto": {
+            "kcal": "sotto",
+            "proteine": "ok",
+            "carboidrati": "sotto",
+            "grassi": "sotto",
+            "fibre": "sotto"
+          },
+          "suggerisciFrutta": true
+        }
+      }
+    ]
+  }
+}

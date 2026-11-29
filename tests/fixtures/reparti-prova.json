@@ -1,0 +1,16 @@
+[
+  {"id": "ortofrutta", "nome": "Frutta e verdura", "ordine": 1},
+  {"id": "pane", "nome": "Pane e forno", "ordine": 2},
+  {"id": "macelleria", "nome": "Macelleria", "ordine": 3},
+  {"id": "pescheria", "nome": "Pescheria", "ordine": 4},
+  {"id": "salumi-formaggi", "nome": "Salumi e formaggi", "ordine": 5},
+  {"id": "banco-frigo", "nome": "Banco frigo: latticini, uova, tofu", "ordine": 6},
+  {"id": "pasta-riso-cereali", "nome": "Pasta, riso e cereali", "ordine": 7},
+  {"id": "conserve-legumi", "nome": "Scatolame, legumi e sughi", "ordine": 8},
+  {"id": "colazione-dolci", "nome": "Colazione, dolci e frutta secca", "ordine": 9},
+  {"id": "bevande-vegetali", "nome": "Latte e bevande vegetali", "ordine": 10},
+  {"id": "condimenti-spezie", "nome": "Olio, condimenti e spezie", "ordine": 11},
+  {"id": "surgelati", "nome": "Surgelati", "ordine": 12},
+  {"id": "integratori", "nome": "Integratori e sport", "ordine": 13},
+  {"id": "altro", "nome": "Altro", "ordine": 14}
+]

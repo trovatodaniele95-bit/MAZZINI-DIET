@@ -1,0 +1,13 @@
+{
+  "versione": 1,
+  "giorni": [
+    {"giorno": "lun", "nome": "Lunedì", "tema": "prova", "pranzo": ["prova-pasta-pollo", "prova-riso-pollo"], "cena": ["prova-salmone-patate", "prova-merluzzo-pane"]},
+    {"giorno": "mar", "nome": "Martedì", "tema": "prova", "pranzo": ["prova-ceci-pasta", "prova-pasta-pollo"], "cena": ["prova-merluzzo-pane", "prova-frittata"]},
+    {"giorno": "mer", "nome": "Mercoledì", "tema": "prova", "pranzo": ["prova-riso-pollo", "prova-ceci-pasta"], "cena": ["prova-frittata", "prova-salmone-patate"]},
+    {"giorno": "gio", "nome": "Giovedì", "tema": "prova", "pranzo": ["prova-pasta-pollo", "prova-riso-pollo"], "cena": ["prova-salmone-patate", "prova-merluzzo-pane"]},
+    {"giorno": "ven", "nome": "Venerdì", "tema": "prova", "pranzo": ["prova-ceci-pasta", "prova-pasta-pollo"], "cena": ["prova-merluzzo-pane", "prova-frittata"]},
+    {"giorno": "sab", "nome": "Sabato", "tema": "prova", "pranzo": ["prova-riso-pollo", "prova-ceci-pasta"], "cena": ["prova-frittata", "prova-salmone-patate"]},
+    {"giorno": "dom", "nome": "Domenica", "tema": "prova", "pranzo": ["prova-pasta-pollo", "prova-riso-pollo"], "cena": ["prova-salmone-patate", "prova-merluzzo-pane"]}
+  ],
+  "pizza": {"pranzo": "prova-pizza-pranzo", "cena": "prova-pizza-cena", "dolciAmmessi": ["crema-proteica"]}
+}

@@ -1,0 +1,73 @@
+{
+  "versione": 1,
+  "obiettivi": {
+    "OFF": {"kcal": [2250, 2350], "proteine": [170, 190], "carboidrati": 225, "grassi": 70, "fibreMin": 35},
+    "ON": {"kcal": [2550, 2650], "proteine": [170, 190], "carboidrati": 285, "grassi": 70, "fibreMin": 35}
+  },
+  "pastiFissi": {
+    "colazione": {"nome": "Colazione", "ora": "09:00", "voci": [
+      {"alimentoId": "muesli-cameo-high-protein", "grammi": 50},
+      {"alimentoId": "alpro-mandorla-senza-zuccheri", "grammi": 200},
+      {"alimentoId": "kiwi-giallo", "grammi": 90},
+      {"alimentoId": "kiwi-verde", "grammi": 80},
+      {"alimentoId": "mirtilli", "grammi": 60}
+    ], "vociON": []},
+    "shakeLeggero": {"nome": "Shake leggero", "ora": "11:30", "voci": [
+      {"alimentoId": "alpro-mandorla-senza-zuccheri", "grammi": 200},
+      {"alimentoId": "watt-whey-90-fiordilatte", "grammi": 30},
+      {"alimentoId": "cacao-amaro", "grammi": 5}
+    ], "vociON": []},
+    "shakeClassico": {"nome": "Shake classico", "ora": "17:00", "voci": [
+      {"alimentoId": "alpro-mandorla-senza-zuccheri", "grammi": 280},
+      {"alimentoId": "watt-whey-90-fiordilatte", "grammi": 30},
+      {"alimentoId": "cacao-amaro", "grammi": 5},
+      {"alimentoId": "pasta-nocciola", "grammi": 6},
+      {"alimentoId": "creatina", "grammi": 3.8}
+    ], "vociON": [
+      {"alimentoId": "banana", "grammi": 120}
+    ]},
+    "caffe": {"nome": "3 caffè (½ bustina di zucchero ciascuno)", "ora": null, "voci": [
+      {"alimentoId": "zucchero", "grammi": 7.5}
+    ], "vociON": []}
+  },
+  "dolci": [
+    {"id": "crema-proteica", "nome": "Crema proteica", "predefinito": true, "voci": [
+      {"alimentoId": "yogurt-greco-0", "grammi": 170},
+      {"alimentoId": "cacao-amaro", "grammi": 5},
+      {"alimentoId": "miele", "grammi": 8},
+      {"alimentoId": "pasta-nocciola", "grammi": 5}
+    ]}
+  ],
+  "tabelle": {
+    "A": [
+      {"alimentoId": "pasta-semola", "off": 85, "on": 115, "legumi": 55},
+      {"alimentoId": "riso-basmati", "off": 85, "on": 115, "legumi": 55},
+      {"alimentoId": "pane-integrale", "off": 125, "on": 170, "legumi": 85},
+      {"alimentoId": "patate", "off": 380, "on": 510, "legumi": 250}
+    ],
+    "B": [
+      {"alimentoId": "petto-pollo", "grammi": 140, "extra": [], "maxSettimana": null},
+      {"alimentoId": "salmone", "grammi": 160, "extra": [], "maxSettimana": null},
+      {"alimentoId": "merluzzo", "grammi": 180, "extra": [], "maxSettimana": null},
+      {"alimentoId": "uovo", "grammi": 165, "extra": [{"alimentoId": "albume", "grammi": 60}], "maxSettimana": null},
+      {"alimentoId": "ceci-scatola", "grammi": 220, "extra": [], "maxSettimana": null}
+    ],
+    "C": {"minimoPasto": 250, "massimi": []},
+    "D": [
+      {"alimentoId": "olio-evo", "grammi": 10},
+      {"alimentoId": "parmigiano", "grammi": 25}
+    ],
+    "E": [
+      {"alimentoId": "banana", "grammi": 90},
+      {"alimentoId": "kiwi-verde", "grammi": 140}
+    ]
+  },
+  "regole": {
+    "pranzoCenaKcal": [600, 650],
+    "pranzoCenaProteine": [40, 50],
+    "paneCenaON": {"alimentoId": "pane-integrale", "grammi": 30},
+    "parmigianoPrimo": {"alimentoId": "parmigiano", "grammi": 10},
+    "fruttaSeEntrambiSotto": 600,
+    "frequenze": {"legumi": 4, "pesce": 3, "pesceGrasso": 2, "carneBianca": 2, "carneRossa": 2, "uova": [1, 2], "latticini": 1, "pizza": 1}
+  }
+}

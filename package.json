@@ -1,0 +1,13 @@
+{
+  "name": "mazzini-diet",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Web app PWA per il piano alimentare (nessuna dipendenza, nessun passaggio di build).",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

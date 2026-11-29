@@ -1,0 +1,32 @@
+{
+  "formato": "mazzini-salute",
+  "versione": 1,
+  "generatoIl": "2026-11-29T22:30:00+01:00",
+  "campioni": [
+    {"tipo": "peso", "valore": "154,3", "unita": "lb", "inizio": "2026-11-27T07:00:00+01:00", "fine": "2026-11-27T07:00:00+01:00", "fonte": "Fitdays"},
+    {"tipo": "peso", "valore": 70.6, "unita": "kg", "inizio": "2026-11-28T07:10:00+01:00", "fine": "2026-11-28T07:10:00+01:00", "fonte": "Fitdays"},
+    {"tipo": "peso", "valore": 70.4, "unita": "kg", "inizio": "2026-11-28T07:12:00+01:00", "fine": "2026-11-28T07:12:00+01:00", "fonte": "Scale Up"},
+    {"tipo": "peso", "valore": "71,0", "unita": "kg", "inizio": "2026-11-29T21:00:00+01:00", "fine": "2026-11-29T21:00:00+01:00", "fonte": "Fitdays"},
+    {"tipo": "peso", "valore": "70,3", "unita": "kg", "inizio": "2026-11-29T07:05:00+01:00", "fine": "2026-11-29T07:05:00+01:00", "fonte": "Scale Up"},
+    {"tipo": "massaGrassa", "valore": 0.212, "unita": "%", "inizio": "2026-11-28T07:10:00+01:00", "fine": "2026-11-28T07:10:00+01:00", "fonte": "Fitdays"},
+    {"tipo": "massaGrassa", "valore": "21,5", "unita": "%", "inizio": "2026-11-28T07:12:00+01:00", "fine": "2026-11-28T07:12:00+01:00", "fonte": "Scale Up"},
+    {"tipo": "passi", "valore": 2100, "unita": "conteggio", "inizio": "2026-11-28T08:00:00+01:00", "fine": "2026-11-28T09:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "passi", "valore": "3100", "unita": "conteggio", "inizio": "2026-11-28T12:00:00+01:00", "fine": "2026-11-28T13:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "passi", "valore": 9000, "unita": "conteggio", "inizio": "2026-11-28T08:00:00+01:00", "fine": "2026-11-28T20:00:00+01:00", "fonte": "iPhone di Utente"},
+    {"tipo": "passi", "valore": 6300, "unita": "conteggio", "inizio": "2026-11-29T09:00:00+01:00", "fine": "2026-11-29T18:00:00+01:00", "fonte": "Google Health"},
+    {"tipo": "energiaAttiva", "valore": 300, "unita": "kcal", "inizio": "2026-11-28T08:00:00+01:00", "fine": "2026-11-28T09:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "energiaAttiva", "valore": "250", "unita": "kcal", "inizio": "2026-11-28T17:00:00+01:00", "fine": "2026-11-28T18:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "energiaAttiva", "valore": 700, "unita": "kcal", "inizio": "2026-11-28T08:00:00+01:00", "fine": "2026-11-28T20:00:00+01:00", "fonte": "iPhone di Utente"},
+    {"tipo": "energiaAttiva", "valore": 2092, "unita": "kJ", "inizio": "2026-11-29T09:00:00+01:00", "fine": "2026-11-29T18:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "energiaRiposo", "valore": 1750, "unita": "kcal", "inizio": "2026-11-28T00:00:00+01:00", "fine": "2026-11-28T23:59:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "sonno", "valore": "Core", "inizio": "2026-11-28T23:30:00+01:00", "fine": "2026-11-29T01:30:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "sonno", "valore": "Profondo", "inizio": "2026-11-29T01:00:00+01:00", "fine": "2026-11-29T02:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "sonno", "valore": "REM", "inizio": "2026-11-29T02:00:00+01:00", "fine": "2026-11-29T03:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "sonno", "valore": "Sveglio", "inizio": "2026-11-29T03:00:00+01:00", "fine": "2026-11-29T03:15:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "sonno", "valore": "Core", "inizio": "2026-11-29T03:15:00+01:00", "fine": "2026-11-29T07:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "sonno", "valore": "In letto", "inizio": "2026-11-28T23:00:00+01:00", "fine": "2026-11-29T07:30:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "sonno", "valore": "Addormentato", "inizio": "2026-11-28T23:10:00+01:00", "fine": "2026-11-29T07:20:00+01:00", "fonte": "iPhone di Utente"},
+    {"tipo": "frequenzaCardiaca", "valore": 60, "unita": "bpm", "inizio": "2026-11-28T08:00:00+01:00", "fine": "2026-11-28T08:00:00+01:00", "fonte": "Fitbit"},
+    {"tipo": "peso", "valore": 70.0, "unita": "kg", "inizio": "ieri mattina", "fine": "ieri mattina", "fonte": "Fitdays"}
+  ]
+}
