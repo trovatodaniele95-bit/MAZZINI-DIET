@@ -1,0 +1,579 @@
+[
+  {
+    "id": "secondi-pollo-limone-patate-broccoli",
+    "nome": "Pollo al limone, patate al forno e broccoli",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 375, "ruolo": "A"},
+      {"alimentoId": "broccoli", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Taglia le patate a spicchi, condiscile con poco olio e sale e falle cuocere in forno a 200 gradi per circa 35 minuti. Nel frattempo scotta i broccoli a vapore per 6 minuti. Cuoci il petto di pollo in padella con il succo di limone e un filo d'olio fino a doratura.",
+    "tag": ["carne-bianca", "patate", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-insalata-tiepida-polpo-patate-ricetta",
+    "nome": "Insalata tiepida di polpo e patate (ricetta)",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "polpo", "grammi": 300, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 375, "ruolo": "A"},
+      {"alimentoId": "sedano", "grammi": 50, "ruolo": "C"},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Lessa il polpo in acqua appena salata finché diventa tenero, poi tagliarlo a pezzi. Cuoci le patate con la buccia, sbucciale e tagliale a cubetti. Mescola polpo, patate e sedano a fettine, condisci con olio, limone e prezzemolo tritato e servi tiepido.",
+    "tag": ["pesce-magro", "patate", "insalata"],
+    "cucina": "italiana",
+    "tempoMin": 50,
+    "fonte": "piano",
+    "nota": "Il nome coincide con una voce del menù: aggiunta la precisazione (ricetta)."
+  },
+  {
+    "id": "secondi-seppie-umido-piselli-pane",
+    "nome": "Seppie in umido con piselli e pane",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "seppie", "grammi": 250, "ruolo": "B"},
+      {"alimentoId": "piselli", "grammi": 150, "ruolo": "extra"},
+      {"alimentoId": "passata-pomodoro", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "pane-integrale", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Rosola in padella l'olio con le seppie pulite e tagliate a striscioline per qualche minuto. Aggiungi la passata di pomodoro e i piselli, poi lascia sobbollire coperto per circa 30 minuti. Servi con il pane integrale tostato.",
+    "tag": ["pesce-magro", "umido", "pane"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-merluzzo-cartoccio-finocchi-pane",
+    "nome": "Merluzzo al cartoccio, finocchi gratinati e pane",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "merluzzo", "grammi": 180, "ruolo": "B"},
+      {"alimentoId": "pomodorini", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "finocchi", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Chiudi il merluzzo in un foglio di carta da forno con i pomodorini tagliati e un filo d'olio. Cuoci in forno a 200 gradi per circa 20 minuti. Nel frattempo griglia i finocchi a fette e servi tutto con il pane integrale.",
+    "tag": ["pesce-magro", "forno", "pane"],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-pesce-spada-insalata-patate-dolci",
+    "nome": "Pesce spada, insalata e patate dolci",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pesce-spada", "grammi": 190, "ruolo": "B"},
+      {"alimentoId": "patate-dolci", "grammi": 350, "ruolo": "A"},
+      {"alimentoId": "lattuga", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Lessa le patate dolci con la buccia e tagliale a cubetti. Griglia il pesce spada per circa 4 minuti per lato. Servi il pesce con la lattuga tagliata a striscioline e le patate, condendo il tutto con un filo d'olio.",
+    "tag": ["pesce-magro", "patate", "griglia"],
+    "cucina": "mediterranea",
+    "tempoMin": 30,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-spiedini-tacchino-peperoni-couscous",
+    "nome": "Spiedini di tacchino e peperoni con couscous",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "fesa-tacchino", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "peperoni", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "cipolla", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "couscous", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Alterna sugli spiedini a cubetti il tacchino, i peperoni e la cipolla. Cuocili in padella o sulla griglia per circa 12 minuti, girandoli spesso. Prepara il couscous con acqua bollente, lascialo riposare coperto e condiscilo con l'olio.",
+    "tag": ["carne-bianca", "cereali", "griglia"],
+    "cucina": "mediorientale",
+    "tempoMin": 30,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-scaloppine-vitello-limone-spinaci-pane",
+    "nome": "Scaloppine di vitello al limone, spinaci e pane",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "vitello", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Scalda l'olio in padella e cuoci le scaloppine di vitello per 2 minuti per lato. Sfuma con il succo di limone e un pizzico di sale. Salta gli spinaci in un'altra padella e servi con il pane integrale.",
+    "tag": ["carne-rossa", "pane", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 25,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-alici-gratinate-patate-cicoria",
+    "nome": "Alici gratinate, patate e cicoria",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "alici", "grammi": 190, "ruolo": "B"},
+      {"alimentoId": "pangrattato", "grammi": 10, "ruolo": "extra"},
+      {"alimentoId": "patate", "grammi": 375, "ruolo": "A"},
+      {"alimentoId": "cicoria", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Disponi le alici pulite in una teglia, cospargile di pangrattato e un filo d'olio. Gratinale in forno a 200 gradi per circa 15 minuti. Lessa le patate a cubetti e la cicoria, e servile insieme alle alici.",
+    "tag": ["pesce-grasso", "patate", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-tempeh-griglia-quinoa-verdure",
+    "nome": "Tempeh alla griglia, quinoa e verdure",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tempeh", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "quinoa", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "verdure-miste", "grammi": 300, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"}
+    ],
+    "procedimento": "Cuoci la quinoa in acqua per circa 15 minuti e scolala. Griglia il tempeh a fette per 4 minuti per lato. Salta le verdure in padella con poco olio e servi tutto insieme.",
+    "tag": ["vegetale", "cereali", "griglia"],
+    "cucina": "altra",
+    "tempoMin": 30,
+    "fonte": "piano",
+    "nota": ""
+  },
+  {
+    "id": "secondi-sogliola-forno-patate-spinaci",
+    "nome": "Sogliola al forno con patate e spinaci",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "sogliola", "grammi": 190, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci le patate a cubetti in forno a 200 gradi per 35 minuti. Nel frattempo appassisci gli spinaci in padella con un po' d'aglio. Adagia la sogliola sulla teglia con le patate, condisci con olio, limone e prezzemolo, poi cuoci per altri 10 minuti.",
+    "tag": ["pesce-magro", "patate", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-orata-cartoccio-patate-zucchine",
+    "nome": "Orata al cartoccio con patate e zucchine",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "orata", "grammi": 160, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "rosmarino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Taglia le patate e le zucchine a rondelle sottili. Disponi l'orata su un foglio di carta da forno con le verdure, il rosmarino e l'olio. Chiudi il cartoccio e cuoci a 200 gradi per circa 25 minuti.",
+    "tag": ["pesce-magro", "patate", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-petto-pollo-rosmarino-patate-fagiolini",
+    "nome": "Petto di pollo al rosmarino con patate e fagiolini",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "fagiolini", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "rosmarino", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Lessa le patate a cubetti per 15 minuti e falle saltare in padella con l'olio e il rosmarino. Scotta i fagiolini in acqua salata per 8 minuti. Cuoci il petto di pollo a fette in padella con l'aglio fino a doratura e servi con patate e fagiolini.",
+    "tag": ["carne-bianca", "patate", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-fesa-tacchino-peperoni-riso",
+    "nome": "Fesa di tacchino ai peperoni con riso basmati",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "fesa-tacchino", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "peperoni", "grammi": 200, "ruolo": "C"},
+      {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci il riso basmati in acqua salata per il tempo indicato sulla confezione. Taglia i peperoni a listarelle e falli stufare in padella con l'olio, l'aglio e i pomodori a cubetti. Aggiungi la fesa di tacchino a straccetti e cuoci per 8 minuti, poi servi con il riso.",
+    "tag": ["carne-bianca", "riso", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-vitello-funghi-polenta",
+    "nome": "Vitello ai funghi con polenta",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "vitello", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "polenta-farina", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "funghi-champignon", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "prezzemolo", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Prepara la polenta versando la farina nell'acqua salata che bolle e mescolando per circa 15 minuti. Affetta i funghi e falli saltare in padella con l'olio. Aggiungi il vitello a fettine per 3 minuti e completa con il prezzemolo tritato.",
+    "tag": ["carne-rossa", "cereali", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-manzo-farro-rucola-pomodorini",
+    "nome": "Manzo magro con farro, rucola e pomodorini",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "manzo-magro", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "farro", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "rucola", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "pomodorini", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Lessa il farro per circa 25 minuti e scolalo. Griglia il manzo per 3 minuti per lato e lascialo riposare, poi taglialo a fette sottili. Componi l'insalata con farro, rucola e pomodorini, aggiungi la carne e condisci con olio e limone.",
+    "tag": ["carne-rossa", "cereali", "insalata"],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-lonza-griglia-patate-dolci-broccoli",
+    "nome": "Lonza ai ferri con patate dolci e broccoli",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "lonza-maiale", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "patate-dolci", "grammi": 350, "ruolo": "A"},
+      {"alimentoId": "broccoli", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"},
+      {"alimentoId": "rosmarino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci le patate dolci a cubetti al forno a 200 gradi per circa 30 minuti. Scotta i broccoli a vapore per 6 minuti. Griglia la lonza a fettine con il rosmarino per 4 minuti per lato e servi con le verdure.",
+    "tag": ["carne-rossa", "patate", "griglia"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-gamberi-griglia-quinoa-zucchine",
+    "nome": "Gamberi alla griglia con quinoa e zucchine",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "gamberi", "grammi": 200, "ruolo": "B"},
+      {"alimentoId": "quinoa", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci la quinoa in acqua per circa 15 minuti e scolala. Griglia le zucchine a fette e i gamberi sgusciati per 2 minuti per lato. Servi con la quinoa e condisci con olio e limone.",
+    "tag": ["pesce-magro", "cereali", "griglia"],
+    "cucina": "mediterranea",
+    "tempoMin": 25,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-calamari-umido-bietole-pane",
+    "nome": "Calamari in umido con bietole e pane",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "calamari", "grammi": 250, "ruolo": "B"},
+      {"alimentoId": "bietole", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
+      {"alimentoId": "peperoncino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Rosola l'aglio e il peperoncino nell'olio, poi aggiungi i calamari tagliati ad anelli. Cuoci coperto per circa 30 minuti, unendo un po' d'acqua se serve. Aggiungi le bietole lessate per gli ultimi 5 minuti e servi con il pane integrale.",
+    "tag": ["pesce-magro", "umido", "pane"],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-tonno-fresco-farro-pomodorini",
+    "nome": "Tonno fresco scottato con farro e pomodorini",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "tonno-fresco", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "farro", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "pomodorini", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "lattuga", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Lessa il farro per circa 25 minuti e scolalo. Scotta il tonno in padella per 1 minuto per lato, lasciandolo rosato al centro. Taglia i pomodorini e la lattuga, mescola con il farro e servi il tonno a fette con l'olio e il limone.",
+    "tag": ["pesce-magro", "cereali", "veloce"],
+    "cucina": "mediterranea",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-cosce-pollo-patate-cavolfiore",
+    "nome": "Cosce di pollo con patate e cavolfiore",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "coscia-pollo", "grammi": 170, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "cavolfiore", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"},
+      {"alimentoId": "rosmarino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Disponi in teglia le cosce di pollo senza pelle, le patate a spicchi e il cavolfiore a cimette. Condisci con l'olio, il rosmarino e un pizzico di sale. Cuoci in forno a 200 gradi per circa 40 minuti, girando una volta a metà cottura.",
+    "tag": ["carne-bianca", "patate", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 50,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-polpette-manzo-sugo-pane",
+    "nome": "Polpette di manzo al sugo con pane integrale",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "macinato-manzo-5", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "passata-pomodoro", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "zucchine", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 5, "ruolo": "D"},
+      {"alimentoId": "basilico", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Bagna il pane integrale nell'acqua, strizzalo e impastalo con il macinato e un pizzico di sale. Forma le polpette e falle rosolare con l'olio. Aggiungi la passata e le zucchine a dadini, lascia sobbollire per 20 minuti e completa con il basilico.",
+    "tag": ["carne-rossa", "pane", "umido"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-spezzatino-vitello-patate-carote",
+    "nome": "Spezzatino di vitello con patate e carote",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "vitello", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "carote", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "passata-pomodoro", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "cipolla", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Rosola la cipolla tritata nell'olio, poi aggiungi il vitello a cubetti e falla dorare. Unisci la passata, le carote a rondelle e le patate a cubetti, con acqua quanto basta. Cuoci coperto a fuoco basso per circa 50 minuti.",
+    "tag": ["carne-rossa", "patate", "umido"],
+    "cucina": "italiana",
+    "tempoMin": 60,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-sardine-forno-farro-cicoria",
+    "nome": "Sardine al forno con farro e cicoria",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "sardine", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "farro", "grammi": 90, "ruolo": "A"},
+      {"alimentoId": "cicoria", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Lessa il farro per circa 25 minuti e scolalo. Lessa la cicoria per 8 minuti e strizzala. Disponi le sardine pulite in teglia con un filo d'olio e il limone, poi cuocile in forno a 200 gradi per circa 12 minuti e servile con farro e cicoria.",
+    "tag": ["pesce-grasso", "cereali", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-tacchino-erbe-patate-dolci",
+    "nome": "Tacchino alle erbe con patate dolci e verdure",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "fesa-tacchino", "grammi": 130, "ruolo": "B"},
+      {"alimentoId": "patate-dolci", "grammi": 350, "ruolo": "A"},
+      {"alimentoId": "verdure-miste", "grammi": 300, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "rosmarino", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci le patate dolci a cubetti in forno a 200 gradi per 30 minuti. Cuoci le verdure miste in padella con poco olio per 10 minuti. Scotta la fesa di tacchino in padella con il rosmarino per 8 minuti e servi tutto insieme.",
+    "tag": ["carne-bianca", "patate", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 40,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-salmone-riso-asparagi",
+    "nome": "Salmone con riso basmati e asparagi",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "salmone", "grammi": 160, "ruolo": "B"},
+      {"alimentoId": "riso-basmati", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "asparagi", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci il riso basmati in acqua salata per il tempo indicato sulla confezione. Scotta gli asparagi in acqua bollente per 6 minuti. Cuoci il salmone in padella antiaderente o al forno per circa 8 minuti e servilo con riso, asparagi e limone.",
+    "tag": ["pesce-grasso", "riso", "veloce"],
+    "cucina": "mediterranea",
+    "tempoMin": 20,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-merluzzo-padella-patate-spinaci",
+    "nome": "Merluzzo in padella con patate e spinaci",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "merluzzo", "grammi": 180, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Lessa le patate a cubetti per 15 minuti e falle saltare in padella con l'olio. Aggiungi gli spinaci e l'aglio e cuoci per 3 minuti. Unisci il merluzzo a tranci e cuoci coperto per circa 8 minuti.",
+    "tag": ["pesce-magro", "patate", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-straccetti-manzo-rucola-patate",
+    "nome": "Straccetti di manzo con rucola e patate",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "manzo-magro", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "patate", "grammi": 380, "ruolo": "A"},
+      {"alimentoId": "rucola", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "pomodorini", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"}
+    ],
+    "procedimento": "Lessa le patate a cubetti per 15 minuti e falle dorare in padella con l'olio. Taglia il manzo a straccetti e cuocilo in padella per 2 minuti, salando appena. Servi il manzo su un letto di rucola e pomodorini con le patate.",
+    "tag": ["carne-rossa", "patate", "padella"],
+    "cucina": "italiana",
+    "tempoMin": 30,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-pesce-spada-griglia-polenta-zucchine",
+    "nome": "Pesce spada alla griglia con polenta e zucchine",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "pesce-spada", "grammi": 190, "ruolo": "B"},
+      {"alimentoId": "polenta-farina", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "limone", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Prepara la polenta versando la farina nell'acqua salata che bolle e mescolando per circa 15 minuti. Griglia le zucchine a fette sottili. Cuoci il pesce spada sulla griglia per 4 minuti per lato e servilo con polenta, zucchine, olio e limone.",
+    "tag": ["pesce-magro", "cereali", "griglia"],
+    "cucina": "italiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-pollo-curry-quinoa-carote",
+    "nome": "Pollo al curry con quinoa e carote",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "petto-pollo", "grammi": 140, "ruolo": "B"},
+      {"alimentoId": "quinoa", "grammi": 80, "ruolo": "A"},
+      {"alimentoId": "carote", "grammi": 150, "ruolo": "C"},
+      {"alimentoId": "zucchine", "grammi": 100, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "curry", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci la quinoa in acqua per circa 15 minuti e scolala. Taglia il petto di pollo a dadini e cuocilo in padella con l'olio e il curry per 6 minuti. Aggiungi le carote e le zucchine a rondelle e cuoci per altri 8 minuti, poi servi con la quinoa.",
+    "tag": ["carne-bianca", "cereali", "padella"],
+    "cucina": "indiana",
+    "tempoMin": 35,
+    "fonte": "generata",
+    "nota": ""
+  },
+  {
+    "id": "secondi-vitello-forno-patate-dolci-cavolo-nero",
+    "nome": "Vitello al forno con patate dolci e cavolo nero",
+    "categoria": "secondi",
+    "pasti": ["pranzo", "cena"],
+    "ingredienti": [
+      {"alimentoId": "vitello", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "patate-dolci", "grammi": 350, "ruolo": "A"},
+      {"alimentoId": "cavolo-nero", "grammi": 250, "ruolo": "C"},
+      {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
+      {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true}
+    ],
+    "procedimento": "Cuoci le patate dolci a cubetti in forno a 200 gradi per circa 30 minuti. Scotta il cavolo nero per 10 minuti e saltalo in padella con l'aglio e l'olio. Cuoci il vitello in una teglia con un filo d'olio per circa 12 minuti e servilo con le verdure e le patate.",
+    "tag": ["carne-rossa", "patate", "forno"],
+    "cucina": "italiana",
+    "tempoMin": 45,
+    "fonte": "generata",
+    "nota": ""
+  }
+]
