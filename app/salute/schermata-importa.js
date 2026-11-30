@@ -1,5 +1,5 @@
 // Importa da Salute (SPEC §6.7): appunti, testo incollato o frammento dell'URL → anteprima → unione nelle misure.
-import { importaSalute, unisciMisure, decodificaFrammento } from './importa.js';
+import { analizzaSalute, unisciMisure, decodificaFrammento, MOTIVI_SCARTO } from './importa.js';
 import { formattaNumero } from '../nucleo/numeri.js';
 import { formattaData } from '../nucleo/date.js';
 
@@ -56,12 +56,25 @@ export async function monta(contenitore, ctx, rotta) {
     anteprima = null;
     const testo = area.value.trim();
     if (testo) {
-      try { anteprima = importaSalute(testo, { fontiAttivita: leggiFonti() }); } catch (e) { errore = e.message; }
+      try { anteprima = analizzaSalute(testo, { fontiAttivita: leggiFonti() }); } catch (e) { errore = e.message; }
     }
     disegnaEsito();
   }
 
   function cella(v, dec = 0, fn = (x) => x) { return typeof v === 'number' ? formattaNumero(fn(v), dec) : '–'; }
+
+  /** Note sotto l'anteprima: scarti con motivo, fonti ignorate, doppioni, campioni senza fonte. */
+  function noteAnteprima(a) {
+    const righe = [];
+    const motivi = Object.entries(a.motivi ?? {}).map(([k, n]) => `${MOTIVI_SCARTO[k] ?? k}: ${n}`);
+    righe.push(`Campioni scartati: ${a.scartati}${motivi.length ? ` (${motivi.join(', ')})` : ''}.`);
+    if (a.duplicati) righe.push(`Campioni doppi ignorati: ${a.duplicati}.`);
+    if (a.ignorati?.n) {
+      righe.push(`${a.ignorati.n} campioni di passi, calorie o sonno ignorati perché la fonte (${a.ignorati.fonti.join(', ')}) non è tra le fonti attività: se servono, aggiungila in Impostazioni → Fonti attività.`);
+    }
+    if (a.senzaFonte) righe.push(`${a.senzaFonte} campioni senza fonte usati solo nei giorni senza dati dalle fonti attività.`);
+    return righe.map((t) => h('p', { class: 'sa__nota' }, t));
+  }
 
   function disegnaEsito() {
     zonaEsito.replaceChildren();
@@ -69,7 +82,7 @@ export async function monta(contenitore, ctx, rotta) {
     if (!anteprima) return;
     const giorni = Object.entries(anteprima.giorni);
     if (!giorni.length) {
-      zonaEsito.append(avviso('attenzione', `Nessuna misura utilizzabile nel testo${anteprima.scartati ? ` (${anteprima.scartati} campioni scartati)` : ''}.`));
+      zonaEsito.append(avviso('attenzione', 'Nessuna misura utilizzabile nel testo: controlla date, valori e fonti.'), ...noteAnteprima(anteprima));
       return;
     }
     const righe = giorni.map(([d, m]) => h('tr', {},
@@ -86,7 +99,7 @@ export async function monta(contenitore, ctx, rotta) {
       h('div', { class: 'sa__tabella-scroll' }, h('table', { class: 'sa__tabella' },
         h('thead', {}, h('tr', {}, ...['Giorno', 'Peso', 'Grasso', 'Passi', 'Kcal', 'Sonno'].map((t) => h('th', { scope: 'col' }, t)))),
         h('tbody', {}, righe))),
-      h('p', { class: 'sa__nota' }, `Campioni scartati: ${anteprima.scartati}.`),
+      ...noteAnteprima(anteprima),
       h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Importa'));
   }
 

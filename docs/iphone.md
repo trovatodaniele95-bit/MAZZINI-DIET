@@ -49,12 +49,13 @@ Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **
    - aggiungi il filtro "Data di inizio" → "è negli ultimi" → `3` → "giorni";
    - "Ordina per": "Data di inizio", "Dal meno recente";
    - "Limite": disattivato.
-3. Aggiungi l'azione **Ripeti con ognuno** sui campioni trovati. Dentro il ciclo, aggiungi un'azione **Testo** con questo contenuto. I valori tra `[…]` si inseriscono toccando la variabile "Elemento ripetuto" e scegliendo la proprietà corrispondente:
+3. Aggiungi l'azione **Ripeti con ogni** sui campioni trovati (l'azione ha due marcatori: "Ripeti con ogni" e "Interrompi ripetizione"). Dentro il ciclo, aggiungi un'azione **Testo** con questo contenuto. I valori tra `[…]` si inseriscono toccando la variabile **Ripeti elemento** (la variabile speciale del ciclo) e scegliendo la proprietà corrispondente:
    ```
    {"tipo":"peso","valore":"[Valore]","unita":"[Unità]","inizio":"[Data di inizio]","fine":"[Data di fine]","fonte":"[Origine]"}
    ```
-   Sostituisci `"peso"` con il valore `tipo` della riga. Per le due date, tocca la variabile → "Formato data" → **ISO 8601** → attiva **Includi ora**. La proprietà "Origine" può chiamarsi "Sorgente" a seconda della versione di iOS.
-4. Sempre dentro il ciclo, aggiungi **Aggiungi a variabile** con nome `Campioni`. Chiudi il ciclo.
+   Sostituisci `"peso"` con il valore `tipo` della riga. Per le due date, tocca la variabile → "Formato data" → **ISO 8601** → attiva **Includi ora**. Se le date compaiono nel formato breve italiano (per esempio `28/11/26, 07:12`) l'app le legge lo stesso, ma ISO 8601 è più sicuro. La proprietà "Origine" può chiamarsi "Sorgente" a seconda della versione di iOS. Se "Valore" è seguito dall'unità (per esempio `82,4 kg`) l'app la riconosce comunque.
+   Nota: i nomi delle azioni **Ripeti con ogni**, **Aggiungi alla variabile**, **Combina testo**, **Formatta data**, "Formato data → ISO 8601" e della variabile "Ripeti elemento" sono controllati sulla guida Apple di Comandi Rapidi (iOS 26). I nomi di **Trova campioni di Salute** e delle sue proprietà (Tipo, Data di inizio, Valore, Unità, Origine) non compaiono nella guida e vanno verificati sull'iPhone: se differiscono, scegli la voce più simile.
+4. Sempre dentro il ciclo, aggiungi **Aggiungi alla variabile** con nome `Campioni`. Chiudi il ciclo.
 5. Dopo i sei blocchi, aggiungi **Combina testo**: elementi `Campioni`, separatore "Personalizzato" con una virgola `,`.
 6. Aggiungi un'azione **Testo** con questo contenuto, dove `[Testo combinato]` è il risultato del passo 5 e `[Data attuale]` è la variabile "Data attuale" in formato ISO 8601:
    ```
@@ -62,7 +63,8 @@ Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **
    ```
 7. Aggiungi **Copia negli appunti** (testo del passo 6).
 8. Aggiungi **Mostra notifica**: "Dati Salute copiati. Apri Mazzini Diet → Progressi → Importa da Salute → Incolla."
-9. Al primo avvio iOS chiede il permesso di leggere i dati di Salute: consenti tutto.
+9. Al primo avvio iOS chiede il permesso di leggere i dati di Salute: consenti tutto e scegli **Consenti sempre** quando Comandi chiede l'accesso ai dati, così l'automazione non si ferma.
+10. Se il comando si ferma con un avviso sulla quantità di dati (soprattutto con "negli ultimi 60 giorni"), vai in **Impostazioni** → **Comandi Rapidi** → **Avanzate** e attiva **Consenti condivisione di grandi quantità di dati**.
 
 Facoltativo, solo se usi l'app in Safari: dopo il passo 6 aggiungi **Codifica URL** del testo e **Apri URL** con `https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/#/importa/[Testo codificato]`. Nell'indirizzo non usare `?`: la parte dopo `#` non viene inviata al server di GitHub, mentre i parametri con `?` sì.
 
@@ -70,12 +72,13 @@ Per il primo import dello storico: duplica il comando, imposta "negli ultimi 60 
 
 ### B. Lanciarlo ogni giorno (automazione)
 
-Apri **Comandi** → scheda **Automazione** → **+** → **Automazione personale**.
+Apri **Comandi** → scheda **Automazione** → **+** (in alto a destra) → **Crea automazione personale**.
 
-1. Scegli **Ora del giorno** → `21:30` → **Ogni giorno** → **Esegui immediatamente** (disattiva "Notifica quando eseguita" se vuoi).
-2. Aggiungi l'azione **Esegui comando** → **Mazzini Salute**.
+1. Scegli **Ora del giorno** → `21:30` → Ripetizione **Giornaliera** → **Avanti**.
+2. Aggiungi l'azione **Esegui comando rapido** → **Mazzini Salute** → **Avanti**.
+3. Disattiva **Chiedi prima di eseguire** e tocca **Non chiedere** per confermare, poi **Fine**. Senza questo passaggio iOS mostra solo una notifica da toccare.
 
-Alternativa più comoda: automazione **App** → **Fitdays** (o **Scale Up**) → **Viene chiusa** → **Esegui comando** "Mazzini Salute". Così il peso appena misurato è già negli appunti. Attenzione: con l'iPhone bloccato i dati di Salute non si leggono e il comando fallisce. Scegli un orario in cui di solito usi il telefono, oppure lancialo a mano dalla scheda Comandi.
+Alternativa più comoda: automazione personale **App** → **Scegli** → **Fitdays** (o **Scale Up**) → **Viene chiusa** → **Esegui comando rapido** "Mazzini Salute" (anche qui "Chiedi prima di eseguire" disattivato). Così il peso appena misurato è già negli appunti. Attenzione: con l'iPhone bloccato i dati di Salute non si leggono e il comando fallisce. Scegli un orario in cui di solito usi il telefono, oppure lancialo a mano dalla scheda Comandi.
 
 ### C. Importare in Mazzini Diet
 
@@ -110,7 +113,7 @@ Quando esce una nuova versione compare un avviso **"Nuova versione disponibile"*
 ## 7. Risoluzione problemi
 
 - **Dopo "Copia negli appunti" non trovo nulla da incollare.** Il comando forse non è partito, o l'iPhone era bloccato. Lancia "Mazzini Salute" a mano dalla scheda Comandi con lo schermo sbloccato, poi riprova.
-- **Il comando dice che non ci sono dati o si ferma.** Vai in **Impostazioni iPhone** → **Privacy e sicurezza** → **Salute** → **Comandi** e attiva le voci che servono (peso, grasso, passi, energia, sonno).
+- **Il comando dice che non ci sono dati o si ferma.** Apri l'app **Salute** → **Riepilogo** → tocca la tua immagine o le iniziali → sotto **Privacy** tocca **App** → **Comandi Rapidi** e attiva la lettura delle voci che servono (peso, grasso, passi, energia, sonno). Nel comando, toccando **i** → **Privacy**, controlla che l'accesso non sia stato negato.
 - **Non compare il peso appena misurato.** La bilancia deve aver scritto in Salute; apri Salute e controlla che la misura ci sia. Poi rilancia il comando.
 - **I dati dell'app installata sulla Home non ci sono dopo aver usato Safari.** Safari e l'app installata hanno spazi di memoria separati. Usa sempre gli appunti dall'app installata, oppure la versione di Safari solo per la consultazione.
 - **Ho cancellato i dati di Safari o disinstallato l'app.** I dati si perdono se non hai un backup: importa l'ultimo file esportato (punto 5).
@@ -124,5 +127,5 @@ Quando esce una nuova versione compare un avviso **"Nuova versione disponibile"*
 
 ## Da controllare al primo uso
 
-- **Esporta / Importa backup su iPhone**: non è stato verificabile in un browser di prova (il foglio di condivisione non si apre fuori da iOS). Provali una volta su iPhone con un file di prova prima di fidarti del backup.
+- **Esporta / Importa backup su iPhone**: il flusso è provato in un browser di prova (vedi `docs/verifica.md`, "Prove browser aggiuntive"), ma il foglio di condivisione di iOS non si apre fuori da iOS. Provali una volta su iPhone con un file di prova prima di fidarti del backup.
 - **Valori nutrizionali degli alimenti**: i valori per 100 g sono stati inseriti a memoria dalle tabelle CREA e non sono stati verificati alla fonte. Confrontali con le etichette dei prodotti che usi davvero (muesli, whey, yogurt, pasta di nocciole e altri prodotti di marca). Le correzioni si fanno in `app/dati/alimenti.json`.
