@@ -172,7 +172,9 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
     });
 
     await prova('Ospiti: "Aggiungi persona" → contatore → torna a 0; bersagli ≥ 44 px; le quantità della lista crescono', async () => {
-      const quantita = async () => page.evaluate(() => JSON.stringify(document.body.innerText.match(/\d+ g/g)?.slice(0, 5)));
+      // Somma dei grammi delle righe della lista (non delle righe "di cui per ospiti"): sul pasto con l'ospite cresce.
+      // Non si confrontano le prime righe: sono di reparti (frutta, pane…) che il pasto scelto può non toccare.
+      const quantita = async () => page.evaluate(() => (document.body.innerText.match(/^\d+ g/gm) ?? []).reduce((t, x) => t + parseInt(x, 10), 0));
       await tocca(page.getByRole('radio', { name: 'Lista' }));
       const prima = await quantita();
       assert.equal(await page.getByText('di cui per ospiti').count(), 0);
@@ -199,7 +201,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       await tocca(page.getByRole('button', { name: /^Aggiungi persona/ }).first());
       await tocca(page.getByRole('radio', { name: 'Lista' }));
       assert.ok(await page.getByText(/di cui per ospiti: \d+ g/).count() > 0);
-      assert.notEqual(prima, await quantita());
+      assert.ok(await quantita() > prima, `somma dei grammi ${prima} → ${await quantita()}`);
       assert.match(await page.locator('.sp__riepilogo').innerText(), /1 porzione per ospiti/);
       await foto(page, `${schema}-7b-lista-ospiti`);
     });
