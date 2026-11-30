@@ -332,3 +332,21 @@ Ordine di gravità: bloccante (nessuno), importante (W1–W5), minore (W6–W21)
   - **7 test superati**, che fanno da guardia: coerenza di Oggi, Spesa, Claude e Progressi nel caso normale; porzioni aggiustate da "Applica" in poi; migrazione di un backup schema 1; migrazione dei dati di localStorage schema 1; privacy del pacchetto e del link; pacchetto manomesso; ricetta da Claude non valida.
   - **8 `todo`**: W1, W2 ×2, W3 ×3, W4, W14.
 - `tests/integrazione/browser/verifica-migliorie.cjs` (fuori da `npm test`): i flussi della tabella di ux.md con conteggio di tocchi e scorrimenti; i controlli di resa su schermate e fogli in tema chiaro e scuro; il caso W5.
+
+---
+
+## Esito correzioni (numeri)
+
+Funzione centrale: `app/oggi/opzioni.js` (`opzioniVista(store, data)`, con le nuove `aggiustamentoAl` e `effettoSullePorzioni`) è l'unico punto che costruisce le opzioni di `vistaGiorno` per una data; la usano Oggi, Settimana, Spesa (scarico), Ricette, riassunto Claude e Progressi. `npm test`: 443 test superati, 0 `todo` (dopo `node tools/genera-precache.mjs` in locale, poi `app/sw.js` ripristinato). Browser (390×844, chiaro e scuro): `resa-e.cjs`, `resa.cjs` (V5) e `verifica-migliorie.cjs` senza il problema W5.
+
+| W | Esito | Commit | Note |
+|---|---|---|---|
+| W1 | corretto | `7117fd9` | `aggiustamentoAl`: i giorni prima di "Applica" non cambiano. Dal giorno dell'ultima modifica registrata vale il valore attuale (così un "Azzera" senza traccia non crea valori negativi nel passato). Non toccati (fuori perimetro): "Azzera" in `app/impostazioni` e il facoltativo `porzioniAggiustateDal` in `app/nucleo/main.js`. |
+| W2 | corretto | `4edc01a` | `kcalPorzioniExtra` in `vistaGiorno`, `kcalExtra` (giorno → kcal) in `generaSpesa`; testi di Oggi e Progressi aggiornati. |
+| W3 | corretto | `0333801` | Giorno pizza in Spesa: senza pane ON e senza aggiustamento, come Oggi. |
+| W4 | corretto | `e40487f` | `consumiDaDiario(..., opzioni)` con `opzioniVista` per data. |
+| W5 | corretto | `89324e1` | `usaOggi` con vista di Oggi, conferma se si perdono grammi, scrittura di diario e piano con "Annulla". Nel giorno pizza la scelta del pranzo resta nelle voci del diario (il piano della settimana non può rappresentarla). |
+| W11 | corretto | `70805f3` | Etichette esplicite ("nell'ultima settimana", "media 3 settimane"). |
+| W12 | corretto | `d53bcc0` | Opzioni per data in Oggi (7 giorni, ieri) e Settimana; test unitario aggiunto. |
+| W13 | corretto | `14c3312` | La conferma mostra grammi e kcal della giornata; `resa-e.cjs` esteso. |
+| W14 | corretto | `b0fddde` | Acqua nei dati e nel prompt (livelli 1–3, se > 0). |
