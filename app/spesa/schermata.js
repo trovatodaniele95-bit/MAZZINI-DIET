@@ -166,8 +166,10 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       : 'Genera lista';
 
     return h('div', { class: 'sp__sezione' },
+      h('h2', { class: 'sp__reparto-titolo' }, 'Giorni e pasti'),
       scorciatoie,
       ...righe,
+      h('h2', { class: 'sp__reparto-titolo' }, 'Opzioni della lista'),
       h('div', { class: 'md-card sp__opzioni' },
         check(`Pasti fissi di ${principale?.nome ?? 'chi segue il piano'} (colazione, shake, caffè)`, sel.includiFissi,
           (v) => aggiornaSel((s) => ({ ...s, includiFissi: v }))),
