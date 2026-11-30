@@ -63,7 +63,7 @@ Indice: 0 Regole comuni · 1 Obiettivi ed esclusioni · 2 Architettura · 3 Stru
 | Grafici | SVG scritto a mano (`app/progressi/grafico.js`) | Niente librerie. |
 | Test | `node --test` su moduli puri + fixture con risultati calcolati da script | Riproducibili, senza DOM. |
 
-Avvio (`app/nucleo/main.js`): legge impostazioni e applica tema → `caricaCatalogo()` → crea `store` → monta header e tab bar → router → registra il service worker (non su `localhost`/`127.0.0.1`, per non intralciare lo sviluppo) → `navigator.storage.persist?.()`.
+Avvio (`app/nucleo/main.js`): legge impostazioni e applica tema (superato: dal 30/11/2026 l'app segue l'aspetto di sistema, vedi DECISIONI.md) → `caricaCatalogo()` → crea `store` → monta header e tab bar → router → registra il service worker (non su `localhost`/`127.0.0.1`, per non intralciare lo sviluppo) → `navigator.storage.persist?.()`.
 
 **Limite iOS da conoscere**: un'app installata sulla Home ha uno spazio dati SEPARATO da Safari. Un link aperto da un Comando rapido si apre in Safari, non nell'app installata. Per questo l'import da Salute principale passa dagli **appunti**; il frammento `#/importa/…` resta come alternativa (uso in Safari o test) e la schermata di import lo dice chiaramente (§6.7).
 
@@ -443,7 +443,7 @@ Testo JSON prodotto dal Comando rapido (§8), negli appunti o nel frammento `#/i
 | Chiave | Proprietario | Forma e valore iniziale |
 |---|---|---|
 | `profilo` | T3 | `{"nome": "Daniele", "altezzaCm": null, "annoNascita": null, "note": ""}` — tutti facoltativi, inseriti solo dall'utente |
-| `impostazioni` | T3 (T6 scrive `aggiustamentoKcal`, `storicoAggiustamenti`) | `{"tema": "auto", "dataInizioPiano": null, "aggiustamentoKcal": 0, "storicoAggiustamenti": [], "fontiAttivita": ["fitbit", "google"], "schemaClaude": "claude"}`; `tema` ∈ `auto` `chiaro` `scuro`; `schemaClaude` ∈ `claude` `https`; `storicoAggiustamenti[]` = `{"data", "codice", "deltaKcal"}` |
+| `impostazioni` | T3 (T6 scrive `aggiustamentoKcal`, `storicoAggiustamenti`) | `{"tema": "auto", "dataInizioPiano": null, "aggiustamentoKcal": 0, "storicoAggiustamenti": [], "fontiAttivita": ["fitbit", "google"], "schemaClaude": "claude"}`; `tema` ∈ `auto` `chiaro` `scuro`; `schemaClaude` ∈ `claude` `https`; `storicoAggiustamenti[]` = `{"data", "codice", "deltaKcal"}` (superato: dal 30/11/2026 l'app segue l'aspetto di sistema, vedi DECISIONI.md) |
 | `diario` | T4 | oggetto `{ "AAAA-MM-GG": Giorno }`, vedi sotto |
 | `ricette-utente` | T4 (letta da T3 in `nucleo/dati.js`) | `{"aggiunte": [Ricetta], "modificate": {"<id>": Ricetta}, "nascoste": ["<id>"]}` |
 | `persone` | T5 | `[{"id": "daniele", "nome": "Daniele", "principale": true}, {"id": "papa", "nome": "Papà", "principale": false}]` — esattamente una principale |
@@ -928,7 +928,7 @@ Grammi di A, B, D presi dalle tabelle (non modificabili qui); C libero (passo 10
 I grafici SVG mostrano asse dei valori con 3–5 tacche, date sull'asse orizzontale, punto più recente evidenziato, nessun grafico se la serie ha meno di 2 punti (al suo posto "Servono almeno 2 misure"). "Applica" è visibile solo per `deltaKcal ≠ 0`.
 
 ### 6.6 Impostazioni (`#/impostazioni`) — T3
-Profilo (nome, altezza, anno di nascita, note: facoltativi, con la scritta "restano solo su questo iPhone"); tema (Automatico/Chiaro/Scuro); data di inizio del piano; aggiustamento kcal attuale (con azzeramento); fonti attività (testo separato da virgole, predefinito "fitbit, google"); apertura di Claude (app `claude://` o sito); Backup: "Esporta" (`navigator.share({files})` se disponibile, altrimenti download), "Importa" (selettore file, conferma); "Cancella tutti i dati" (doppia conferma); versione dell'app (`VERSIONE` letta dal service worker via `postMessage` oppure "sviluppo").
+Profilo (nome, altezza, anno di nascita, note: facoltativi, con la scritta "restano solo su questo iPhone"); tema (Automatico/Chiaro/Scuro) (superato: dal 30/11/2026 l'app segue l'aspetto di sistema, vedi DECISIONI.md); data di inizio del piano; aggiustamento kcal attuale (con azzeramento); fonti attività (testo separato da virgole, predefinito "fitbit, google"); apertura di Claude (app `claude://` o sito); Backup: "Esporta" (`navigator.share({files})` se disponibile, altrimenti download), "Importa" (selettore file, conferma); "Cancella tutti i dati" (doppia conferma); versione dell'app (`VERSIONE` letta dal service worker via `postMessage` oppure "sviluppo").
 
 ### 6.7 Importa da Salute (`#/importa`, `#/importa/<payload>`) — T6
 1. Con payload nel frammento: decodifica, poi `history.replaceState(null, '', '#/importa')` (il dato sparisce dalla cronologia). Se `navigator.standalone !== true` mostra l'avviso: "Sei in Safari: i dati salvati qui NON compaiono nell'app installata sulla Home. Usa il metodo degli appunti oppure tocca 'Copia per l'app'".
@@ -943,7 +943,7 @@ Foglio con: riepilogo breve (data, kcal), area "La tua domanda", contatore "N / 
 ## 7. Design system "tech"
 
 ### 7.1 Token (`app/stile/token.css`)
-Tema scuro come base dell'identità; chiaro equivalente. `:root` = chiaro; `@media (prefers-color-scheme: dark)` su `:root:not([data-tema="chiaro"])` e `:root[data-tema="scuro"]` = scuro. `<meta name="theme-color">` aggiornato dal tema.
+Tema scuro come base dell'identità; chiaro equivalente. `:root` = chiaro; `@media (prefers-color-scheme: dark)` su `:root:not([data-tema="chiaro"])` e `:root[data-tema="scuro"]` = scuro. `<meta name="theme-color">` aggiornato dal tema. (superato: dal 30/11/2026 l'app segue l'aspetto di sistema, vedi DECISIONI.md; il selettore `data-tema` non esiste più)
 
 | Token | Scuro | Chiaro | Uso |
 |---|---|---|---|
@@ -1081,7 +1081,7 @@ test superati (numero), elenco delle ricette del menù fuori 550–700 kcal seco
 ### T3 — Struttura app: PWA, design system, navigazione, store (Sonnet)
 Criteri di accettazione:
 - Tutti i file di T3 in §3.1; `app/index.html` carica `stile/token.css`, `stile/base.css`, `stile/componenti.css` e `nucleo/main.js` (modulo).
-- Servendo la radice con `python3 -m http.server 8000`, `http://localhost:8000/` reindirizza a `/app/`; tutte le 7 rotte del registro si aprono senza errori in console; le schermate segnaposto mostrano titolo e "In costruzione"; tab bar e header funzionano; il tema segue il sistema e l'impostazione manuale.
+- Servendo la radice con `python3 -m http.server 8000`, `http://localhost:8000/` reindirizza a `/app/`; tutte le 7 rotte del registro si aprono senza errori in console; le schermate segnaposto mostrano titolo e "In costruzione"; tab bar e header funzionano; il tema segue il sistema e l'impostazione manuale. (superato: dal 30/11/2026 l'app segue l'aspetto di sistema, vedi DECISIONI.md; non c'è più l'impostazione manuale)
 - `app/manifest.webmanifest` valido con i campi di §7.5; icone PNG con le dimensioni esatte (test che legge larghezza/altezza dall'intestazione PNG).
 - `node tools/genera-precache.mjs` scrive la sezione delimitata di `app/sw.js`; `--check` esce con 0 subito dopo; test che lo verifica e che controlla che ogni file in `ELENCO` esista.
 - `nucleo/store.js`, `dati.js`, `router.js` (`analizzaRotta`), `numeri.js`, `date.js` con le firme di §5.0, §5.11, §5.12, §3.4; test in `tests/nucleo/`: store con `backendMemoria` (leggi/scrivi/aggiorna/ascolta/esporta/importa con andata e ritorno), `unisciRicetteUtente`, `creaCatalogo`, `caricaCatalogo` con `fetchFn` finto (ricette 404 → elenco vuoto), `analizzaRotta` (esempi di §5.12), `formattaNumero`/`formattaMacro`/`formattaKcal`/`formattaQuantita` (esempi di §5.0), `settimanaISO` uguale a `attesi.json → C8_settimanaISO`, `giornoSettimana('2026-11-30') = 'lun'`.

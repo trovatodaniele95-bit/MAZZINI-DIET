@@ -260,3 +260,26 @@ Pacchetti in ordine di esecuzione, con perimetri di file separati. P1 e P2 sono 
 5. **P5 · Progressi, Salute, Impostazioni, Benvenuto e altre schermate** (C1 parte 4, A12, A17, letterali tipografici e monospazio di A11)
    Perimetro: `app/progressi/progressi.css`, `app/progressi/grafico.js`, `app/salute/salute.css`, `app/impostazioni/schermata.js`, `app/impostazioni/impostazioni.css`, `app/impostazioni/componenti.js`, `app/nucleo/tema-iniziale.js`, `app/nucleo/migrazioni.js`, `app/onboarding/schermata.js`, `app/onboarding/onboarding.css`, `app/costruttore/costruttore.css`, `app/claude/claude.css`.
    Fatto quando: tacche e valori dei grafici in `rem`; segnaposto e prosa di Importa in SF Pro; sezione Aspetto tolta con migrazione `tema` → `auto` (oppure decisione contraria scritta in `DECISIONI.md`); vetrina allineata ai token di P2; benvenuto senza barra schede né azioni nell'intestazione; letterali `font-size` di Costruttore e Claude sostituiti dai token.
+
+---
+
+## Esito interventi (30/11/2026)
+
+Tutti e cinque i pacchetti sono realizzati e uniti su `main`.
+
+| Pacchetto | Stato | Commit (merge) |
+|---|---|---|
+| P1 · Guscio, barra schede e navigazione | Realizzato e unito | `bc1b80d` (`07cc2f3`) |
+| P2 · Token e componenti condivisi | Realizzato e unito | `e31bc91` (`0bb179d`) |
+| P3 · Oggi e Settimana | Realizzato e unito | `afd07ca` (`8965d20`) |
+| P4 · Ricette e Spesa | Realizzato e unito | `95c20f3`, `0a74918` (`950e730`) |
+| P5 · Progressi, Salute, Impostazioni, Benvenuto e altre schermate | Realizzato e unito | `4507192`, `1d7c94b` (`b413cd1`) |
+
+**Punti non dichiarati come realizzati.** I messaggi di commit non dichiarano esplicitamente punti rimasti fuori. Questi punti del piano non sono citati in nessun messaggio e vanno verificati:
+
+- P4: C1 parte 3 (nessuna sovrapposizione a `html { font-size: 34px }`) e "nessun titolo doppio".
+- P5: A17 (titoli doppi), vetrina allineata ai token di P2, tacche dei grafici in `rem`, segnaposto e prosa di Importa in SF Pro, letterali `font-size` di Costruttore e Claude.
+- A12: i token del tema scuro duplicati, indicati tra gli obiettivi di P5 in `STATUS.md` ma non nel messaggio di commit.
+- Verifica finale su dispositivo: Dynamic Type, VoiceOver, Comando rapido Salute e foglio di condivisione su iPhone reale (`STATUS.md`).
+
+Da verificare su iPhone: barra di stato in tema scuro (`status-bar-style` default).
