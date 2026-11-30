@@ -49,3 +49,8 @@
 .cos-barra__kcal small { font-size: 14px; font-weight: 500; color: var(--md-testo-2); }
 .cos-barra__stato { font-size: 13px; color: var(--md-testo-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cos-barra__usa { flex: none; }
+
+/* F8: preferiti e recenti */
+.cos-scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
+.cos-stella { flex: none; font-size: 22px; color: var(--md-testo-2); }
+.cos-stella[aria-pressed="true"] { color: var(--md-attenzione); }

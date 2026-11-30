@@ -4,7 +4,7 @@ import { conVociPasto } from '../oggi/diario.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 import { impostaBozza } from '../ricette/editor.js';
-
+import { PREFERITI_PREDEFINITO, normalizzaPreferiti, èAlimentoPreferito, alternaAlimento, ultimiAlimenti, scorciatoie } from '../ricette/preferiti.js';
 
 export const titolo = 'Costruttore';
 
@@ -68,6 +68,29 @@ export async function monta(contenitore, ctx) {
     h('div', { class: 'cos-riga__testa' }, h('span', { class: 'cos-riga__lettera' }, lettera), h('span', { class: 'md-etichetta' }, etichetta)),
     ...figli);
 
+  // F8: preferiti (stella) e ultimi usati (dal diario, nessuna scrittura) come scorciatoie a un tocco.
+  const leggiPref = () => normalizzaPreferiti(ctx.store.leggi('preferiti', PREFERITI_PREDEFINITO));
+  const stella = (id, grammi, rinfresca) => {
+    const attiva = èAlimentoPreferito(leggiPref(), id);
+    return h('button', {
+      class: 'md-btn md-btn--fantasma md-btn--icona cos-stella', type: 'button', 'aria-pressed': String(attiva),
+      'aria-label': attiva ? `Togli ${nome(id)} dai preferiti` : `Aggiungi ${nome(id)} ai preferiti`,
+      onClick: () => {
+        ctx.store.scrivi('preferiti', alternaAlimento(leggiPref(), id, grammi));
+        rinfresca();
+      },
+    }, attiva ? '★' : '☆');
+  };
+  const chipScorciatoie = (ammessi, escludi, onScegli) => {
+    const lista = scorciatoie(leggiPref(), ultimiAlimenti(ctx.store.leggi('diario', {}), { filtro: (id) => ammessi.has(id) }), { max: 5, filtro: (id) => ammessi.has(id) })
+      .filter((x) => !escludi.has(x.alimentoId));
+    if (!lista.length) return null;
+    return h('div', { class: 'cos-scorciatoie', role: 'group', 'aria-label': 'Preferiti e recenti' },
+      lista.map((x) => h('button', { class: 'md-chip', type: 'button', onClick: () => onScegli(x) }, (x.preferito ? '★ ' : '') + nome(x.alimentoId))));
+  };
+  const idB = new Set(t.B.map((x) => x.alimentoId));
+  const idVerdure = new Set(verdure.map((a) => a.id));
+
   function disegnaScelte() {
     // A
     zonaA.replaceChildren(riga('A', 'Carboidrato', h('div', { class: 'cos-riga__scelta' },
@@ -83,17 +106,23 @@ export async function monta(contenitore, ctx) {
       gruppo: NOMI_GRUPPO_B[g] ?? 'Altro',
       voci: voci.map((x) => ({ valore: x.alimentoId, etichetta: nome(x.alimentoId) + (alimento(x.alimentoId)?.senzaD ? ' (senza D)' : '') })),
     }));
-    zonaB.replaceChildren(riga('B', 'Proteina', h('div', { class: 'cos-riga__scelta' },
-      selettore('Proteina', opzioniB, stato.b, (v) => { stato.b = v; disegnaD(); disegnaParmigiano(); ricalcola(); }), grammiB)));
+    zonaB.replaceChildren(riga('B', 'Proteina',
+      chipScorciatoie(idB, new Set([stato.b]), (x) => { stato.b = x.alimentoId; disegnaScelte(); ricalcola(); }),
+      h('div', { class: 'cos-riga__scelta' },
+        selettore('Proteina', opzioniB, stato.b, (v) => { stato.b = v; disegnaScelte(); ricalcola(); }),
+        stato.b && stella(stato.b, null, disegnaScelte), grammiB)));
     disegnaC();
     disegnaD();
     disegnaParmigiano();
   }
 
   function disegnaC() {
-    zonaC.replaceChildren(riga('C', 'Verdure', ...stato.c.map((x, i) => h('div', { class: 'cos-riga__scelta cos-riga__scelta--verdura' },
-      selettore('Verdura', verdure.map((a) => ({ valore: a.id, etichetta: a.nome })), x.alimentoId, (v) => { stato.c[i].alimentoId = v; ricalcola(); }),
+    zonaC.replaceChildren(riga('C', 'Verdure',
+      chipScorciatoie(idVerdure, new Set(stato.c.map((x) => x.alimentoId)), (x) => { stato.c.push({ alimentoId: x.alimentoId, grammi: x.grammi ?? 100 }); disegnaC(); ricalcola(); }),
+      ...stato.c.map((x, i) => h('div', { class: 'cos-riga__scelta cos-riga__scelta--verdura' },
+      selettore('Verdura', verdure.map((a) => ({ valore: a.id, etichetta: a.nome })), x.alimentoId, (v) => { stato.c[i].alimentoId = v; disegnaC(); ricalcola(); }),
       campoGrammi({ valore: x.grammi, passo: 10, ml: !!alimento(x.alimentoId)?.ml, onCambio: (g) => { stato.c[i].grammi = g; ricalcola(); } }),
+      stella(x.alimentoId, x.grammi, disegnaC),
       h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Togli verdura', onClick: () => { stato.c.splice(i, 1); disegnaC(); ricalcola(); } }, icona('elimina')))),
     h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => {
       const usate = new Set(stato.c.map((x) => x.alimentoId));
