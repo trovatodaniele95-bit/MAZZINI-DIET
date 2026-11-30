@@ -18,6 +18,32 @@ const prova = async (nome, fn) => {
 const foto = async (page, nome) => { if (CARTELLA) await page.screenshot({ path: path.join(CARTELLA, `${nome}.png`) }); };
 const leggiChiave = (page, k) => page.evaluate((x) => { const v = localStorage.getItem('md1:' + x); return v === null ? null : JSON.parse(v); }, k);
 const toastVisibile = (page, testo) => page.locator('.md-toast', { hasText: testo }).first().waitFor({ timeout: 4000 });
+// Riquadro di un elemento appena mostrato, solo quando è fermo: nessuna animazione finita in corso
+// (le animazioni infinite sono ignorate) e due letture consecutive di getBoundingClientRect uguali.
+const boxFerma = async (locator, limite = 6000) => {
+  const handle = await locator.first().elementHandle({ timeout: limite });
+  await handle.evaluate(async (el, limite) => {
+    const t0 = performance.now();
+    const riquadro = () => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((v) => v.toFixed(1)).join(); };
+    const finite = () => document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().endTime !== Infinity && (a.playState === 'running' || a.playState === 'pending'));
+    let precedente = null;
+    let uguali = 0;
+    while (performance.now() - t0 < limite) {
+      const attive = finite();
+      if (attive.length) {
+        await Promise.race([Promise.all(attive.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 100))]);
+        continue;
+      }
+      await new Promise((r) => requestAnimationFrame(() => r()));
+      const cur = riquadro();
+      uguali = cur === precedente ? uguali + 1 : 0;
+      precedente = cur;
+      if (uguali >= 1 && finite().length === 0) return;
+    }
+    throw new Error(`elemento ancora in movimento dopo ${limite} ms`);
+  }, limite);
+  return handle.boundingBox();
+};
 
 const PRODOTTO = {
   status: 1,
@@ -102,7 +128,7 @@ const PRODOTTO = {
       await toastVisibile(page, 'Aggiustamento azzerato');
       assert.equal((await leggiChiave(page, 'impostazioni')).aggiustamentoKcal, 0);
       const annulla = page.locator('.md-toast__azione', { hasText: 'Annulla' });
-      const box = await annulla.boundingBox();
+      const box = await boxFerma(annulla);
       assert.ok(box.height >= 44, `altezza "Annulla" ${box.height}`);
       await annulla.click();
       assert.equal((await leggiChiave(page, 'impostazioni')).aggiustamentoKcal, 150);
@@ -202,12 +228,14 @@ const PRODOTTO = {
         c.innerHTML = '<button class="md-chip">Chip</button><details><summary>Titolo</summary>x</details><button class="md-spunta" role="checkbox" aria-checked="false" aria-label="s"></button>';
         document.querySelector('main').append(c);
       });
-      const misure = await page.evaluate(() => {
-        const r = (el) => { const b = el.getBoundingClientRect(); return { w: Math.round(b.width), h: Math.round(b.height) }; };
-        const spunta = document.querySelector('.md-spunta');
-        const area = getComputedStyle(spunta, '::after');
-        return { seg: r(document.querySelector('.md-seg__opt')), chip: r(document.querySelector('.md-chip')), summary: r(document.querySelector('#prova-tocco summary')), spuntaVisiva: r(spunta), areaTocco: [area.top, area.left, area.right, area.bottom] };
-      });
+      const dim = (b) => ({ w: Math.round(b.width), h: Math.round(b.height) });
+      const misure = {
+        seg: dim(await boxFerma(page.locator('.md-seg__opt'))),
+        chip: dim(await boxFerma(page.locator('.md-chip'))),
+        summary: dim(await boxFerma(page.locator('#prova-tocco summary'))),
+        spuntaVisiva: dim(await boxFerma(page.locator('.md-spunta'))),
+        areaTocco: await page.evaluate(() => { const area = getComputedStyle(document.querySelector('.md-spunta'), '::after'); return [area.top, area.left, area.right, area.bottom]; }),
+      };
       assert.ok(misure.seg.h >= 44 && misure.seg.w >= 44, JSON.stringify(misure));
       assert.ok(misure.chip.h >= 44, JSON.stringify(misure));
       assert.ok(misure.summary.h >= 44, JSON.stringify(misure));
@@ -219,20 +247,11 @@ const PRODOTTO = {
       await page.getByRole('button', { name: 'Aggiungi un alimento' }).click();
       await page.waitForSelector('.md-foglio');
       await page.evaluate(() => import('./nucleo/ui.js').then((u) => { u.toast('Prova in alto', { tipo: 'ok' }); u.apriFoglio({ titolo: 'Con Fine', contenuto: document.createTextNode('contenuto'), fine: true }); }));
-      // fine delle animazioni di ingresso: la posizione del pulsante Fine resta uguale per due letture consecutive
-      await page.waitForFunction(() => {
-        const f = [...document.querySelectorAll('.md-foglio')].find((x) => x.textContent.includes('Con Fine'));
-        const r = f?.querySelector('button')?.getBoundingClientRect();
-        if (!r) return false;
-        const k = `${Math.round(r.top * 10)}`;
-        const stabile = window.__posFine === k;
-        window.__posFine = k;
-        return stabile;
-      }, null, { polling: 100 });
-      const t = await page.locator('.md-toast', { hasText: 'Prova in alto' }).boundingBox();
-      assert.ok(t.y < 120, `toast in alto, y=${t.y}`);
+      // il foglio e il toast entrano con animazioni: si misura solo quando sono fermi
       const fine = page.locator('.md-foglio', { hasText: 'Con Fine' }).getByRole('button', { name: 'Fine' });
-      const b = await fine.boundingBox();
+      const b = await boxFerma(fine);
+      const t = await boxFerma(page.locator('.md-toast', { hasText: 'Prova in alto' }));
+      assert.ok(t.y < 120, `toast in alto, y=${t.y}`);
       assert.ok(b.y + b.height <= 844 && b.y > 500, `Fine in basso, y=${b.y}`);
       await foto(page, `${schema}-foglio-fine`);
       await fine.click();
@@ -294,7 +313,7 @@ const PRODOTTO = {
       await p2.getByText('I dati sembrano cancellati').first().waitFor({ timeout: 4000 });
       await foto(p2, `${schema}-perdita-dati`);
       const chiudiToast = p2.locator('.md-toast', { hasText: 'I dati sembrano cancellati' }).getByRole('button', { name: 'Chiudi' });
-      const box = await chiudiToast.boundingBox();
+      const box = await boxFerma(chiudiToast);
       assert.ok(Math.round(box.width) >= 44 && Math.round(box.height) >= 44, `Chiudi ≥ 44 px (${box.width}×${box.height})`);
       await chiudiToast.click();
       assert.equal(await p2.locator('.md-toast', { hasText: 'I dati sembrano cancellati' }).count(), 0, 'toast chiuso');
