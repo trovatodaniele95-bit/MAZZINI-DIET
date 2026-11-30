@@ -59,11 +59,15 @@ export function generaSpesa(catalogo, richiesta) {
   const principale = persone.find((p) => p.principale);
   const moltPrincipale = principale ? fattorePersona(principale) : 0;
   const moltAltri = moltiplicatorePersone(persone) - moltPrincipale;
+  // Giorno pizza (come in Oggi): pane ON non aggiunto a cena e nessun aggiustamento delle porzioni.
+  const cenaPizza = catalogo.menu?.pizza?.cena;
+  const giorniPizza = new Set(pasti.filter((s) => s.pasto === 'cena' && s.ricettaId === cenaPizza).map((s) => s.giorno));
   for (const sel of pasti) {
+    const pizza = giorniPizza.has(sel.giorno);
     const tipo = tipi[sel.giorno] ?? 'OFF';
-    const base = vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON });
+    const base = vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON, senzaPaneON: pizza });
     // Come Oggi: aggiustamento + kcal del mantenimento di quel giorno (kcalExtra: { lun: 300, … }) → porzioni di pranzo e cena.
-    const extra = ripartisciKcalExtra((Number(aggiustamentoKcal) || 0) + (Number(kcalExtra?.[sel.giorno]) || 0))[sel.pasto] ?? 0;
+    const extra = pizza ? 0 : ripartisciKcalExtra((Number(aggiustamentoKcal) || 0) + (Number(kcalExtra?.[sel.giorno]) || 0))[sel.pasto] ?? 0;
     if (!extra || !moltPrincipale) {
       for (const v of base) aggiungi(v, moltAltri + moltPrincipale);
       continue;

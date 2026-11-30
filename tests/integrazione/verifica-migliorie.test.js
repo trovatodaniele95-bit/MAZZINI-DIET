@@ -79,7 +79,7 @@ test('coerenza: giorno ON dal piano con +150 kcal e cena scalata → Oggi, Spesa
 /* ---------- W3: giorno pizza, Spesa ≠ Oggi ---------- */
 
 for (const [nome, imp] of [['senza aggiustamento', {}], ['+150 kcal', { aggiustamentoKcal: 150 }], ['−150 kcal', { aggiustamentoKcal: -150 }]]) {
-  test(`W3: giorno ON con pizza dal piano (${nome}) → la Spesa compra gli stessi grammi che mostra Oggi`, { todo: 'W3' }, () => {
+  test(`W3: giorno ON con pizza dal piano (${nome}) → la Spesa compra gli stessi grammi che mostra Oggi`, () => {
     const store = storeCon({ pianoSettimana: pianoLun({ pizza: true }), impostazioni: imp });
     const oggi = vistaGiorno(cat, {}, LUN, opzioniVista(store, LUN));
     assert.equal(oggi.pizza, true);
