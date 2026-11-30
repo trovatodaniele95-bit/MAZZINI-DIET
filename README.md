@@ -7,6 +7,20 @@ Mazzini Diet è una piccola app (PWA) per seguire il piano alimentare: cosa mang
 - App pubblicata: https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/
 - Per l'installazione su iPhone e per il Comando rapido Salute, vedi [docs/iphone.md](docs/iphone.md).
 
+## Funzioni principali
+
+- **Benvenuto (primo avvio).** Al primo avvio compaiono tre schermate brevi: cosa sono i giorni OFF e ON, la data di inizio del piano e il fatto che i dati restano sul telefono. Si può saltare con il pulsante **Salta**. Non compare più dopo la prima volta.
+- **Oggi.** È la schermata di ogni giorno: pasti, porzioni, extra e calorie. Dalla testata si apre la vista **Settimana**.
+- **Settimana (Oggi → Settimana).** Mostra sette giorni insieme: per ogni giorno si vede se è ON o OFF, pranzo e cena, pizza. Si cambia settimana con le frecce e compare un riepilogo con gli avvisi sul piano. Da qui si prepara anche la spesa della settimana.
+- **Da fare oggi.** Una card in Oggi con i promemoria del giorno (per esempio misure, backup, spesa). Ogni voce si può rimandare; nessuna notifica viene inviata.
+- **Acqua.** Un contatore in Oggi con i pulsanti +250 ml e +500 ml, e −250 ml quando c'è acqua registrata. L'obiettivo è 2,5 litri nei giorni OFF e 3 litri nei giorni ON.
+- **Spesa dalla settimana (Spesa → Genera → Dalla settimana).** La lista della spesa si costruisce dai pasti già pianificati nella settimana, senza doverli scegliere uno per uno.
+- **Condivisione con il papà (Spesa → Condividi con il papà).** Si invia la settimana (pasti scelti, persone, voci a mano e piano) con un link, con un file oppure con il foglio di condivisione. Il pacchetto non contiene peso, misure, diario, profilo, acqua né allenamenti. Chi lo riceve vede un'anteprima prima di importarlo.
+- **Cucina per 2 (e per più persone).** Quando le persone attive sono più di una, compare il pulsante **Cucina per N**, sia nella scheda di una ricetta sia in Oggi. Mostra i grammi totali da pesare in pentola per il pasto scelto.
+- **Alimenti miei (Impostazioni → I miei alimenti).** Si aggiungono alimenti propri, si possono modificare o eliminare. Compaiono nel catalogo come gli altri alimenti. L'eliminazione si può annullare subito.
+- **Promemoria sul Calendario (Progressi → Promemoria sul Calendario).** Crea un file `.ics` con tre promemoria ricorrenti: pesata ogni mattina, misura della vita il lunedì, backup il primo del mese. Ogni evento ha un avviso. Il file si crea sul telefono e nessun dato viene inviato. La stessa funzione sarà disponibile anche in Impostazioni (non ancora presente).
+- **Import degli allenamenti (Progressi → Importa da Salute).** Il Comando rapido Salute copia anche gli allenamenti degli ultimi giorni. L'anteprima li mostra con il tipo e i minuti. Se un giorno è OFF ma c'è un allenamento oggi o ieri, Oggi suggerisce di segnarlo come ON.
+
 ## Privacy
 
 I dati vivono solo sul dispositivo in cui usi l'app (nel suo spazio di memoria del browser). Non ci sono account, server o invii automatici: nessun dato viene mandato a GitHub o ad altri. Per tenerli al sicuro, esporta un backup ogni tanto (Impostazioni → Esporta).
