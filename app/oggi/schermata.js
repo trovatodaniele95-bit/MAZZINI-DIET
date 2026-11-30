@@ -13,14 +13,15 @@ import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
 import { conPianoDaVista, giorniDellaSettimana } from '../piano/settimana.js';
 import { statoBackup } from '../nucleo/backup.js';
 import { apriCucinaPer, quantePersone } from '../spesa/cucina-per-foglio.js';
+import { COLORE_STATO } from '../nucleo/ui.js';
 
 export const titolo = 'Oggi';
 
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
-const COLORE_STATO = { sotto: 'var(--md-attenzione)', ok: 'var(--md-ok)', sopra: 'var(--md-errore)' };
 const ETICHETTA_STATO = { sotto: 'sotto', ok: 'nel piano', sopra: 'sopra' };
 const NOMI_SLOT = { colazione: 'Colazione', shakeLeggero: 'Shake leggero', pranzo: 'Pranzo', shakeClassico: 'Shake classico', cena: 'Cena', dolce: 'Dolce', caffe: 'Caffè' };
 const SOGLIA_ALLENAMENTO_MIN = 20;
+const BORDO_GESTO = 20; // px: i tocchi che partono dal bordo sinistro sono del gesto "Indietro" del guscio (A2)
 const CHIAVI_ASCOLTATE = ['diario', 'pianoSettimana', 'acqua', 'impostazioni', 'mantenimento', 'preferiti', 'promemoria', 'giorniOnAbituali', 'allenamenti'];
 
 export async function monta(contenitore, ctx, rotta) {
@@ -109,8 +110,7 @@ export async function monta(contenitore, ctx, rotta) {
       nota && h('p', { class: 'md-secondario oggi-nota' }, nota),
       h('div', { class: 'oggi-strumenti' },
         h('a', { class: 'md-btn md-btn--fantasma', href: '#/oggi/settimana' }, 'Settimana'),
-        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.copia() }, 'Copia da…'),
-        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.fuoriCasa() }, 'Fuori casa')));
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-haspopup': 'dialog', onClick: () => fogli.altro() }, 'Altro')));
   }
 
   function prossimo(v) {
@@ -123,7 +123,7 @@ export async function monta(contenitore, ctx, rotta) {
         h('strong', {}, `${NOMI_SLOT[p.slot]}${ora ? ` · ${ora}` : ''}`),
         h('span', { class: 'md-secondario md-num' }, `${formattaKcal(p.totali.kcal)} · P ${formattaMacro(arrotonda(p.totali.proteine, 1))} g`)),
       h('button', { class: 'md-btn md-btn--primario', type: 'button', 'aria-label': `Segna ${NOMI_SLOT[p.slot]} come mangiato`,
-        onClick: () => applica((d) => conStatoPasto(d, data, p.slot, 'mangiato'), `${NOMI_SLOT[p.slot]} segnato come mangiato`) }, 'Mangiato'));
+        onClick: () => applica((d) => conStatoPasto(d, data, p.slot, 'mangiato'), `Segnato come mangiato: ${NOMI_SLOT[p.slot]}`) }, 'Mangiato'));
   }
 
   function riepilogo(v) {
@@ -153,9 +153,6 @@ export async function monta(contenitore, ctx, rotta) {
         barraMacro({ etichetta: 'Grassi', valore: arrotonda(t.grassi, 1), max: ob.grassi, colore: COLORE_STATO[c.grassi] }),
         barraMacro({ etichetta: 'Fibre', valore: arrotonda(t.fibre, 1), min: ob.fibreMin, colore: COLORE_STATO[c.fibre] })),
       h('div', { class: 'oggi-riepilogo__azioni' },
-        // W15: ON/OFF anche in basso, accanto a "Segna tutto" (raggiungibile con il pollice).
-        segmentato({ etichetta: 'Tipo di giorno, in basso', valore: v.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
-          onCambio: (t) => cambiaScelta({ tipo: t }, `Giorno ${t}`) }),
         previsti.length > 0 && h('button', { class: 'md-btn md-btn--secondario', type: 'button',
           onClick: () => applica((d) => conStatoTutti(d, data, previsti.map((p) => p.slot), 'mangiato'), `${previsti.length} ${previsti.length === 1 ? 'pasto segnato' : 'pasti segnati'} come mangiati`) },
         icona('spunta'), 'Segna tutto come mangiato')));
@@ -165,7 +162,7 @@ export async function monta(contenitore, ctx, rotta) {
   /** W15: gesto orizzontale sul riepilogo (> 60 px, quasi senza spostamento verticale) per il giorno precedente o successivo. */
   function conSwipe(el) {
     let inizio = null;
-    el.addEventListener('pointerdown', (e) => { inizio = e.target.closest?.('button, a, input, select, [role="radio"]') ? null : { x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointerdown', (e) => { inizio = e.clientX < BORDO_GESTO || e.target.closest?.('button, a, input, select, [role="radio"]') ? null : { x: e.clientX, y: e.clientY }; });
     el.addEventListener('pointercancel', () => { inizio = null; });
     el.addEventListener('pointerup', (e) => {
       if (!inizio) return;
@@ -183,7 +180,7 @@ export async function monta(contenitore, ctx, rotta) {
     const righe = valutaSettimana(contaSettimana(ctx.catalogo, vistaSettimana()), ctx.catalogo.piano);
     const sopra = righe.some((r) => r.stato === 'sopra');
     return h('button', { class: 'md-card oggi-settimana', type: 'button', onClick: () => fogli.settimana(), 'aria-label': 'Frequenze della settimana: dettagli' },
-      h('span', { class: 'md-secondario' }, 'Settimana (previsto)'),
+      h('span', { class: 'md-secondario' }, 'Frequenze della settimana'),
       h('span', { class: 'oggi-settimana__testo md-num' }, testoSettimana(righe.filter((r) => r.id !== 'pesceGrasso' && r.id !== 'pizza' && r.id !== 'latticini'))),
       sopra && h('span', { class: 'oggi-settimana__avviso' }, 'alcune frequenze oltre il piano'));
   }
@@ -194,7 +191,7 @@ export async function monta(contenitore, ctx, rotta) {
     if (!s) return null;
     const titoloTesto = s.mancanoKcal > 30 ? `Mancano circa ${formattaNumero(s.mancanoKcal)} kcal per il minimo` : `Mancano circa ${s.mancanoProteine} g di proteine`;
     return h('section', { class: 'md-card oggi-divario', 'aria-label': 'Chiudi il divario' },
-      h('h2', { class: 'oggi-pasto__titolo' }, titoloTesto),
+      h('h2', { class: 'oggi-pasto__titolo oggi-divario__titolo' }, icona('info'), titoloTesto),
       h('p', { class: 'md-secondario oggi-nota' }, 'Un tocco aggiunge la voce agli extra del giorno (dalle tabelle del piano). È un suggerimento, non un obbligo.'),
       h('div', { class: 'md-chip-gruppo' }, s.aggiunte.map((a) => h('button', { class: 'md-chip', type: 'button',
         onClick: () => aggiungiExtra({ nome: a.nome.replace(/^Frutto: /, 'Frutta: '), voci: a.voci }) },
@@ -261,7 +258,7 @@ export async function monta(contenitore, ctx, rotta) {
     const adeg = p.adeguamento?.modifiche?.map((m) => `${m.nome.toLowerCase()} ${m.a > m.da ? '+' : ''}${arrotonda(m.a - m.da, 1)} g`).join(', ');
     return h('article', { class: `md-card oggi-pasto${mangiato ? ' oggi-pasto--mangiato' : ''}${saltato ? ' oggi-pasto--saltato' : ''}`, dataset: { slot: p.slot } },
       h('div', { class: 'oggi-pasto__testa' },
-        h('h2', { class: 'oggi-pasto__titolo' }, nomeVisto),
+        h('h2', { class: 'oggi-pasto__titolo' }, h('span', { class: 'oggi-pasto__nome' }, nomeVisto), saltato && h('span', { class: 'oggi-pasto__etichetta' }, 'Saltato')),
         h('span', { class: 'oggi-pasto__kcal md-num' }, ql && h('span', { class: `oggi-punto oggi-punto--${ql.q.complessivo}`, role: 'img', 'aria-label': ql.testo, title: ql.testo }), formattaKcal(T.kcal))),
       scelta,
       h('div', { class: 'oggi-pasto__macro md-secondario md-num' },
@@ -271,7 +268,7 @@ export async function monta(contenitore, ctx, rotta) {
       h('details', { class: 'oggi-dettaglio' }, h('summary', {}, `${p.voci.length} ${p.voci.length === 1 ? 'alimento' : 'alimenti'}`), righeVoci(p), ql && h('p', { class: 'md-secondario oggi-nota' }, ql.testo)),
       h('div', { class: 'oggi-azioni' },
         h('button', { class: `md-btn ${mangiato ? 'md-btn--primario' : 'md-btn--secondario'}`, type: 'button', 'aria-pressed': String(mangiato),
-          onClick: () => { espansi.delete(p.slot); applica((d) => conStatoPasto(d, data, p.slot, mangiato ? 'previsto' : 'mangiato'), mangiato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} segnato come mangiato`); } },
+          onClick: () => { espansi.delete(p.slot); applica((d) => conStatoPasto(d, data, p.slot, mangiato ? 'previsto' : 'mangiato'), mangiato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `Segnato come mangiato: ${NOMI_SLOT[p.slot]}`); } },
         mangiato ? '✓ Mangiato' : 'Mangiato'),
         h('button', { class: `md-btn ${saltato ? 'md-btn--primario' : 'md-btn--secondario'}`, type: 'button', 'aria-pressed': String(saltato),
           onClick: () => applica((d) => conStatoPasto(d, data, p.slot, saltato ? 'previsto' : 'saltato'), saltato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} saltato`) },
@@ -322,7 +319,7 @@ export async function monta(contenitore, ctx, rotta) {
     return h('section', { class: 'md-card oggi-acqua', 'aria-label': 'Acqua' },
       h('div', { class: 'oggi-acqua__testa' }, h('h2', { class: 'oggi-pasto__titolo' }, 'Acqua'),
         h('span', { class: 'md-num' }, `${formattaAcqua(ml)} / ${formattaAcqua(ob)}`)),
-      h('div', { class: 'md-barra__traccia', role: 'img', 'aria-label': `Acqua ${pct}% dell'obiettivo` }, h('div', { class: 'md-barra__riempimento', style: `width:${pct}%;background:var(--md-p)` })),
+      h('div', { class: 'md-barra__traccia', role: 'img', 'aria-label': `Acqua ${pct}% dell'obiettivo` }, h('div', { class: 'md-barra__riempimento', style: `width:${pct}%;background:var(--md-acqua)` })),
       h('div', { class: 'oggi-azioni' },
         PASSI_ACQUA.map((p) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => cambia(p) }, `+${p} ml`)),
         ml > 0 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-label': 'Togli 250 ml', onClick: () => cambia(-250) }, '−250')));

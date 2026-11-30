@@ -7,10 +7,11 @@ import { contaSettimana, valutaSettimana, avvisiSettimana, testoSettimana } from
 import { arrotonda } from '../nutrizione/calcolo.js';
 import { aggiungiGiorni, formattaData, lunediDi, GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
 import { formattaNumero } from '../nucleo/numeri.js';
+import { COLORE_STATO } from '../nucleo/ui.js';
 
 export const titolo = 'Settimana';
 
-const COLORE = { sotto: 'var(--md-attenzione)', ok: 'var(--md-ok)', sopra: 'var(--md-errore)', vicino: 'var(--md-testo-2)' };
+const COLORE = { ...COLORE_STATO, vicino: 'var(--md-testo-2)' };
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 
 export async function monta(contenitore, ctx, rotta) {
@@ -99,7 +100,7 @@ export async function monta(contenitore, ctx, rotta) {
           lunedi !== lunediDi(oggi) && h('button', { class: 'md-btn md-btn--fantasma oggi-data__torna', type: 'button', onClick: () => vai(lunediDi(oggi)) }, 'Questa settimana')),
         h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Settimana successiva', onClick: () => vai(aggiungiGiorni(lunedi, 7)) }, icona('avanti'))),
       h('section', { class: 'md-card piano__freq', 'aria-label': 'Frequenze della settimana' },
-        h('span', { class: 'md-secondario' }, 'Frequenze (previsto)'),
+        h('span', { class: 'md-secondario' }, 'Frequenze della settimana'),
         h('span', { class: 'md-num piano__freq-testo' }, testoSettimana(righe.filter((r) => r.id !== 'pesceGrasso'))),
         avvisi.map((a) => h('span', { class: 'piano__avviso' }, a.testo))),
       h('div', { class: 'piano__azioni' },
