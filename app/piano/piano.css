@@ -7,7 +7,7 @@
 .piano__giorno { display: flex; flex-direction: column; gap: var(--md-s2); }
 .piano__giorno--oggi { border-color: var(--md-accento); }
 .piano__testa { display: flex; justify-content: space-between; align-items: baseline; gap: var(--md-s3); }
-.piano__nome { font-weight: 650; font-size: 17px; color: var(--md-testo); text-decoration: none; min-height: 32px; display: inline-flex; align-items: center; }
+.piano__nome { font-weight: 650; font-size: 17px; color: var(--md-testo); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
 .piano__kcal { font-weight: 600; }
 .piano__riga { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); }
 .piano__scelta { display: flex; align-items: center; gap: var(--md-s3); }

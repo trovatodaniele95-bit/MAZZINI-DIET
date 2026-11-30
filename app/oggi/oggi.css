@@ -5,7 +5,7 @@
 .oggi-data { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); }
 .oggi-data__testo { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
 .oggi-data__titolo { font-size: 20px; font-weight: 700; line-height: 1.2; }
-.oggi-data__torna { min-height: 32px; padding: 0 var(--md-s2); font-size: 14px; }
+.oggi-data__torna { min-height: 44px; padding: 0 var(--md-s2); font-size: 14px; }
 
 .oggi-pizza {
   display: inline-flex; align-items: center; gap: var(--md-s2); min-height: 44px; padding: 0 var(--md-s2);
@@ -58,7 +58,7 @@
 .oggi-punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--md-s2); vertical-align: middle; background: var(--md-ok); }
 .oggi-punto--attenzione { background: var(--md-attenzione); }
 
-.oggi-dettaglio summary { cursor: pointer; color: var(--md-testo-2); font-size: 14px; min-height: 32px; display: flex; align-items: center; }
+.oggi-dettaglio summary { cursor: pointer; color: var(--md-testo-2); font-size: 14px; min-height: 44px; display: flex; align-items: center; }
 .oggi-voci { list-style: none; margin: var(--md-s1) 0 0; padding: 0; }
 .oggi-voce { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--md-s3); padding: 6px 0; border-top: 1px solid var(--md-bordo); font-size: 14px; }
 .oggi-voce__nome { min-width: 0; overflow-wrap: anywhere; }
