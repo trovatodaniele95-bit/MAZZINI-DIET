@@ -173,12 +173,12 @@
     "ingredienti": [
       {
         "alimentoId": "orzo-perlato",
-        "grammi": 60,
+        "grammi": 40,
         "ruolo": "A"
       },
       {
         "alimentoId": "lenticchie-scatola",
-        "grammi": 260,
+        "grammi": 320,
         "ruolo": "B"
       },
       {
@@ -193,7 +193,7 @@
       },
       {
         "alimentoId": "parmigiano",
-        "grammi": 10,
+        "grammi": 25,
         "ruolo": "extra"
       },
       {
@@ -212,7 +212,7 @@
     "cucina": "italiana",
     "tempoMin": 45,
     "fonte": "piano",
-    "nota": "Tappa 2b: lenticchie da 220 a 260 g per raggiungere 30 g di proteine."
+    "nota": "Tappa 2b: lenticchie da 220 a 260 g per raggiungere 30 g di proteine. Valori CREA verificati: lenticchie-scatola 260 -> 320 g, orzo-perlato 60 -> 40 g, parmigiano 10 -> 25 g."
   },
   {
     "id": "legumi-pasta-ceci-zucchine",
@@ -1759,7 +1759,7 @@
       },
       {
         "alimentoId": "avocado",
-        "grammi": 55,
+        "grammi": 35,
         "ruolo": "D"
       },
       {
@@ -1787,7 +1787,7 @@
     "cucina": "altra",
     "tempoMin": 10,
     "fonte": "generata",
-    "nota": ""
+    "nota": "Valori CREA verificati: avocado 55 -> 35 g."
   },
   {
     "id": "legumi-tagliatelle-lenticchie-radicchio",

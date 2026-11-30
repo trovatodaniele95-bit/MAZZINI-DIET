@@ -245,7 +245,7 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "tofu", "grammi": 180, "ruolo": "B"},
       {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
       {"alimentoId": "spinaci", "grammi": 250, "ruolo": "C"}
     ],
@@ -254,7 +254,7 @@
     "cucina": "italiana",
     "tempoMin": 12,
     "fonte": "generata",
-    "nota": ""
+    "nota": "Valori CREA verificati: tofu 240 -> 180 g."
   },
   {
     "id": "veloci-tofu-croccante-patate-peperoni",
@@ -296,7 +296,7 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "tofu", "grammi": 170, "ruolo": "B"},
       {"alimentoId": "quinoa", "grammi": 80, "ruolo": "A"},
       {"alimentoId": "verdure-miste", "grammi": 250, "ruolo": "C"}
     ],
@@ -305,7 +305,7 @@
     "cucina": "altra",
     "tempoMin": 18,
     "fonte": "generata",
-    "nota": ""
+    "nota": "Valori CREA verificati: tofu 240 -> 170 g, quinoa 80 -> 80 g."
   },
   {
     "id": "veloci-tempeh-riso-fagiolini",
@@ -330,8 +330,8 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "edamame", "grammi": 290, "ruolo": "B"},
-      {"alimentoId": "couscous", "grammi": 85, "ruolo": "A"},
+      {"alimentoId": "edamame", "grammi": 260, "ruolo": "B"},
+      {"alimentoId": "couscous", "grammi": 80, "ruolo": "A"},
       {"alimentoId": "zucchine", "grammi": 250, "ruolo": "C"}
     ],
     "procedimento": "Versa il couscous in una ciotola con acqua bollente, coprendo per 5 minuti. Salta le zucchine a dadini con gli edamame sgranati per 6 minuti. Unisci il couscous e servi caldo.",
@@ -339,7 +339,7 @@
     "cucina": "altra",
     "tempoMin": 12,
     "fonte": "generata",
-    "nota": ""
+    "nota": "Valori CREA verificati: edamame 290 -> 260 g, couscous 85 -> 80 g."
   },
   {
     "id": "veloci-gallette-tonno-pomodori",
@@ -400,7 +400,7 @@
     "categoria": "veloci",
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
-      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "tofu", "grammi": 180, "ruolo": "B"},
       {"alimentoId": "pane-comune", "grammi": 110, "ruolo": "A"},
       {"alimentoId": "melanzane", "grammi": 250, "ruolo": "C"}
     ],
@@ -409,7 +409,7 @@
     "cucina": "italiana",
     "tempoMin": 15,
     "fonte": "generata",
-    "nota": ""
+    "nota": "Valori CREA verificati: tofu 240 -> 180 g."
   },
   {
     "id": "veloci-sgombro-patate-spinaci",

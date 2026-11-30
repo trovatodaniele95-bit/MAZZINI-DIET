@@ -338,7 +338,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "farro", "grammi": 90, "ruolo": "A"},
-      {"alimentoId": "tofu", "grammi": 240, "ruolo": "B"},
+      {"alimentoId": "tofu", "grammi": 180, "ruolo": "B"},
       {"alimentoId": "cavolo-nero", "grammi": 250, "ruolo": "C"},
       {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
       {"alimentoId": "peperoncino", "grammi": 0, "ruolo": "extra", "qb": true}
@@ -348,7 +348,7 @@
     "cucina": "mediterranea",
     "tempoMin": 35,
     "fonte": "generata",
-    "nota": ""
+    "nota": "Valori CREA verificati: tofu 240 -> 180 g."
   },
   {
     "id": "primi-spaghetti-integrali-pollo-pomodorini-rucola",
@@ -417,7 +417,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "pasta-semola", "grammi": 85, "ruolo": "A"},
-      {"alimentoId": "sardine", "grammi": 150, "ruolo": "B"},
+      {"alimentoId": "sardine", "grammi": 90, "ruolo": "B"},
       {"alimentoId": "broccoli", "grammi": 250, "ruolo": "C"},
       {"alimentoId": "olio-evo", "grammi": 10, "ruolo": "D"},
       {"alimentoId": "aglio", "grammi": 0, "ruolo": "extra", "qb": true},
@@ -428,7 +428,7 @@
     "cucina": "italiana",
     "tempoMin": 20,
     "fonte": "generata",
-    "nota": ""
+    "nota": "Valori CREA verificati: sardine 150 -> 90 g."
   },
   {
     "id": "primi-zuppa-quinoa-tacchino-verdure",
