@@ -336,16 +336,16 @@ export async function monta(contenitore, ctx) {
       disp.length
         ? h('ul', { class: 'md-lista' }, disp.map((d) => {
           const a = cat().alimenti.get(d.alimentoId);
-          return h('li', { class: 'md-voce sp__voce' },
-            h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, a?.nome ?? d.alimentoId)),
-            campoGrammi({
+          return h('li', { class: 'md-voce sp__voce sp__voce--disp' },
+            h('div', { class: 'md-voce__corpo sp__disp-nome' }, h('div', { class: 'md-voce__titolo' }, a?.nome ?? d.alimentoId)),
+            h('div', { class: 'sp__disp-controlli' }, campoGrammi({
               valore: d.grammi, passo: 50, ml: !!a?.ml,
               onCambio: (g) => store.scrivi('dispensa', leggiDispensa(store).map((x) => (x.alimentoId === d.alimentoId ? { ...x, grammi: g } : x))),
             }),
             h('button', {
               class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${a?.nome ?? d.alimentoId}`,
               onClick: () => salva(leggiDispensa(store).filter((x) => x.alimentoId !== d.alimentoId)),
-            }, icona('elimina')));
+            }, icona('elimina'))));
         }))
         : vuoto({ icona: 'frigo', testo: 'La dispensa è vuota.' }),
       h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: aggiungi }, icona('aggiungi'), ' Aggiungi alimento'));

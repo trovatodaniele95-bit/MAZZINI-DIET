@@ -63,3 +63,8 @@
 .sp__tocco[aria-checked="true"] .sp__casella { background: var(--md-accento); border-color: var(--md-accento); }
 .sp__tocco[aria-checked="true"] .sp__casella svg { opacity: 1; }
 .sp__voce--dispensa .sp__casa { width: 28px; height: 28px; }
+/* Dispensa (U20): il nome occupa tutta la riga, i controlli stanno sotto. */
+.sp__voce--disp { flex-wrap: wrap; row-gap: var(--md-s1); padding-top: var(--md-s3); padding-bottom: var(--md-s3); }
+.sp__disp-nome { flex: 1 1 100%; }
+.sp__disp-nome .md-voce__titolo { overflow-wrap: anywhere; }
+.sp__disp-controlli { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--md-s3); }
