@@ -25,4 +25,4 @@ Fase "migliorie" (richiesta di Daniele: correggere U1–U29 e realizzare F1–F2
 
 Revisione Apple design fatta (docs/revisione-apple-design.md): valutazione "problemi critici", 3 critici, 6 alti, 8 medi, 5 bassi; interventi proposti in 5 pacchetti P1–P5, NON avviati (in attesa di decisione di Daniele).
 
-Prossima azione: se Daniele lo chiede, realizzare i pacchetti P1–P5 della revisione (P1 e P2 in parallelo, poi P3–P5). Da provare sull'iPhone vero: Comando "Trova campioni di Salute", foglio di condivisione (backup, .ics, spesa), VoiceOver, Dynamic Type, barra di stato black-translucent in tema chiaro.
+Prossima azione (Daniele ha detto "avviale"): pacchetti di design in corso. P1 guscio/navigazione (branch design-p1-guscio) e P2 token/componenti (design-p2-token) in parallelo; poi P3 Oggi/Settimana, P4 Ricette/Spesa, P5 altre schermate (dopo P2), infine verifica. Da provare sull'iPhone vero: Comando "Trova campioni di Salute", foglio di condivisione, VoiceOver, Dynamic Type, barra di stato in tema chiaro.
