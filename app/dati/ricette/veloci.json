@@ -471,7 +471,7 @@
     "pasti": ["pranzo", "cena"],
     "ingredienti": [
       {"alimentoId": "salmone-affumicato", "grammi": 150, "ruolo": "B"},
-      {"alimentoId": "pane-integrale", "grammi": 125, "ruolo": "A"},
+      {"alimentoId": "pane-integrale", "grammi": 130, "ruolo": "A"},
       {"alimentoId": "lattuga", "grammi": 150, "ruolo": "C"},
       {"alimentoId": "pomodori", "grammi": 100, "ruolo": "C"}
     ],

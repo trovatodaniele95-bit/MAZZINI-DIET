@@ -57,12 +57,12 @@ const RIFERIMENTI = [
   ['ceci-secchi', 316, 20.9, 'CREA'],
   ['lenticchie-secche', 291, 22.7, 'CREA'],
   ['patate', 85, 2.1, 'CREA (USDA: 77 kcal)'],
-  ['salmone-affumicato', 147, 25.4, 'CREA (USDA: 117 kcal, P 18,3)', 'V8'],
-  ['cozze', 84, 11.7, 'CREA (USDA: 86 kcal, P 11,9)', 'V8'],
-  ['lattuga', 19, 1.8, 'CREA (USDA: 15 kcal)', 'V8'],
-  ['funghi-champignon', 22, 3.1, 'USDA (white mushroom, raw)', 'V8'],
-  ['sardine', 129, 20.8, 'CREA', 'V8'],
-  ['bulgur', 342, 12.3, 'USDA (bulgur, dry)', 'V8'],
+  ['salmone-affumicato', 147, 25.4, 'CREA (USDA: 117 kcal, P 18,3)'],
+  ['cozze', 84, 11.7, 'CREA (USDA: 86 kcal, P 11,9)'],
+  ['lattuga', 19, 1.8, 'CREA (USDA: 15 kcal)'],
+  ['funghi-champignon', 22, 3.1, 'USDA (white mushroom, raw)'],
+  ['sardine', 129, 20.8, 'CREA'],
+  ['bulgur', 342, 12.3, 'USDA (bulgur, dry)'],
 ];
 
 const dentro = (valore, rif) => (rif < 1 ? Math.abs(valore - rif) <= 0.3 : Math.abs(valore - rif) / rif <= 0.10);

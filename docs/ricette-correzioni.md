@@ -15,3 +15,4 @@ Controllo: `node tools/controlla-ricette.mjs --rigoroso` sui 4 file (primi, legu
 | veloci-insalatona-uova-riso | 529 / 29,9 | 581 / 32,4 | uova 165 -> 180 g, riso basmati 85 -> 95 g |
 | veloci-uova-padella-zucchine-pane | 537 / 32,6 | 591 / 34,2 | pane comune 110 -> 130 g |
 | veloci-fiocchi-zucchine-pane | 537 / 45,0 | 571 / 46,2 | pane integrale 125 -> 140 g |
+| veloci-pane-salmone-affumicato | 548 / 51,2 | 559 / 51,6 | pane integrale 125 -> 130 g (la correzione del salmone affumicato, V8, la portava sotto 550 kcal) |
