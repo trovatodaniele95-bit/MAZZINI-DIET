@@ -1,46 +1,93 @@
-/* Token del design system "tech" (SPEC §7.1). :root = chiaro; scuro quando lo chiede il sistema
+/* Token del design system "Aurora · Agrumi freschi" (DECISIONI 47; SPEC §7.1). :root = chiaro; scuro quando lo chiede il sistema
    (nessuna impostazione dentro l'app: A12, `dark-mode.md`).
 
    NOVITÀ del pacchetto Design P2 (revisione docs/revisione-apple-design.md). I nomi esistenti restano validi come alias.
    Scala tipografica (text style iOS, in rem sulla base -apple-system-body = 17 pt, quindi segue Dynamic Type):
      --md-t-titolo-grande 2rem (34) · --md-t-titolo-1 1.647rem (28) · --md-t-titolo-2 1.294rem (22) · --md-t-titolo-3 1.176rem (20)
-     --md-t-titoletto 1rem (17, semibold) · --md-t-corpo 1rem · --md-t-sottotitolo .882rem (15) · --md-t-nota .765rem (13) · --md-t-didascalia .706rem (12)
+     --md-t-titoletto 1rem (17, semibold) · --md-t-corpo 1rem · --md-t-sottotitolo .882rem (15) · --md-t-nota .765rem (13) · --md-t-didascalia .765rem (13: minimo del design system)
      Alias vecchi: --md-t-xs = didascalia, --md-t-s = sottotitolo, --md-t-l = titolo-2, --md-t-xl = titolo-1.
    Pesi: solo --md-w-normale 400, --md-w-semibold 600, --md-w-bold 700 (niente 500 né 650).
-   Cifre: --md-font-num = SF Pro (come il testo), con font-variant-numeric: tabular-nums (le cifre di SF Pro sono tabellari).
-     Il monospazio resta solo come tratto di marca sul numero grande delle kcal: --md-font-mono (.md-anello__numero, .oggi-riepilogo__numero).
-   Stato → colore, un'unica mappa: sotto → --md-testo-2, ok → --md-ok, sopra → --md-attenzione. --md-errore solo per errori veri.
+   Cifre: --md-font-num = SF Pro Rounded (ui-rounded; ripiego sul testo di sistema, nessun font remoto), con font-variant-numeric: tabular-nums.
+     --md-font-mono resta come alias di --md-font-num per i numeri grandi (.md-anello__numero, .oggi-riepilogo__numero).
+   Stato → colore, un'unica mappa: sotto → --md-testo-2, ok → --md-ok, sopra → --md-attenzione (= colore del testo: «sopra l'obiettivo» si dice con parola + icona, mai solo col colore).
+     --md-errore solo per errori veri.
      In JS: COLORE_STATO esportato da nucleo/ui.js (stessi valori).
    Colori dei macro (--md-p = --md-acqua, --md-c, --md-g, --md-fibre): riservati a grafici e vetrina, mai a stati; distinti da ok e attenzione.
    Toast: --md-toast-sfondo, --md-toast-testo, --md-toast-bordo (bordo visibile solo nel tema scuro), --md-toast-ok / -attenzione / -errore
      (tinte per tipo, leggibili sullo sfondo del toast in entrambi i temi).
    Bagliore delle card attive tolto (N1): --md-bagliore resta definito come "none" solo per compatibilità.
    Varianti per le impostazioni di accessibilità: prefers-contrast: more (testo secondario e bordi più forti), in fondo al file. */
+/* AURORA · AGRUMI FRESCHI (D1).
+   Il vetro: un velo semitrasparente (--md-velo) con sfocatura, bordo speculare e luce d'angolo, sopra il campo di colore fisso (.md-aurora: --md-c1…--md-c4).
+   Superfici: --md-sfondo (base), --md-superficie / --md-superficie-2 = equivalenti OPACHI del vetro (ripiego con «Riduci trasparenza», barre fisse, piedi dei fogli).
+   Accento: --md-accento-pieno (#A8F000, riempimenti) con testo --md-su-accento-pieno (nero); --md-accento / --md-accento-testo (#335800 chiaro, #A8F000 scuro) per testo, icone e tratti.
+   --md-su-accento = colore della spunta sopra un riempimento --md-accento.
+   Per D2 (anelli, grafico): --md-r1a/--md-r1b kcal (arancio → pesca), --md-r2a/--md-r2b proteine (verde → lime), --md-r3a/--md-r3b acqua (acqua → ciano),
+     --md-punto (punto «in linea»), --md-indicatore (scheda attiva), --md-separatore, --md-sw-spento / --md-sw-acceso (interruttori), --md-seg-attivo (segmentato).
+   Materiali: --md-al/--md-ab/--md-as (opacità del velo: card, barre, fogli, in %), --md-sfocatura (px), --md-bordo-spec (gradiente del bordo), --md-luce (opacità della luce d'angolo),
+     --md-ombra (ombre a strati), --md-alone-pulsante, --md-filo-pulsante, --md-bf (backdrop-filter completo: «none» con Riduci trasparenza).
+   Raggi: --md-raggio (card 28), --md-raggio-foglio 36, --md-raggio-pulsante capsula, --md-raggio-avviso 24, --md-raggio-s 8 (dettagli piccoli).
+   Contrasti verificati (caso peggiore del vetro) da tests/nucleo/token-aurora.test.js. */
 :root {
   color-scheme: light;
-  --md-sfondo: #F4F6FA;
-  --md-superficie: #FFFFFF;
-  --md-superficie-2: #EDF1F7;
-  --md-bordo: #D5DCE6;
-  --md-bordo-forte: #7C8BA0; /* bordo dei componenti interattivi: ≥ 3:1 (WCAG 1.4.11); --md-bordo resta per i separatori */
-  --md-testo: #0E1726;
-  --md-testo-2: #55657A;
-  --md-accento: #0E7490;
-  --md-accento-testo: #0B617A; /* testo dei controlli selezionati su tinta: 5,05:1 */
-  --md-on-testo: #3F6212; /* testo ON su tinta: 5,17:1 */
-  --md-su-accento: #FFFFFF;
-  --md-on: #4D7C0F;
+  /* campo di colore fisso dietro il vetro e fondo base */
+  --md-sfondo: #F8FFEC;
+  --md-c1: #E2FBA6; /* lime */
+  --md-c2: #BDF1D4; /* verde */
+  --md-c3: #FFF4A6; /* giallo */
+  --md-c4: #FFDCC8; /* pesca */
+  /* superfici: velo del vetro e ripiego opaco */
+  --md-velo: #FFFFFF;
+  --md-superficie: #F6FFE8;
+  --md-superficie-2: #E1EAD4; /* ripiego opaco di un riquadro dentro una card */
+  --md-bordo: #C9D8B0; /* separatori e bordi non interattivi */
+  --md-bordo-forte: #6A8A40; /* bordo dei componenti interattivi: ≥ 3:1 (WCAG 1.4.11) */
+  --md-separatore: #6A8A40; /* filo sfumato tra le righe (con opacità) */
+  --md-testo: #0E1A0A;
+  --md-testo-2: #38492C;
+  --md-accento-pieno: #A8F000;
+  --md-accento-pieno-2: #C2FA3E;
+  --md-su-accento-pieno: #050A00;
+  --md-accento-testo: #335800; /* accento come testo, icone e tratti */
+  --md-accento: var(--md-accento-testo);
+  --md-su-accento: #FFFFFF; /* spunta sopra un riempimento --md-accento */
+  --md-indicatore: #4A7C00; /* scheda attiva */
+  --md-on-testo: #335800;
+  --md-on: #3F6A00;
   --md-off: #6D28D9;
-  --md-ok: #047857;
-  --md-attenzione: #B45309;
-  --md-errore: #B91C1C;
-  --md-p: #0369A1;
+  --md-ok: #0B5F33;
+  --md-attenzione: #0E1A0A; /* testo/icona di «sopra l'obiettivo»: stesso colore del testo, la differenza la fanno parola e triangolo */
+  --md-errore: #A3190F;
+  --md-punto: #0B7A44;
+  /* anelli e macro (D2) */
+  --md-r1a: #C95A00; --md-r1b: #C8602F;
+  --md-r2a: #0E8A4A; --md-r2b: #5B8A00;
+  --md-r3a: #00857F; --md-r3b: #0A87B5;
+  --md-p: #0A87B5;
   --md-acqua: var(--md-p);
-  --md-c: #9A3412;
-  --md-g: #BE185D;
-  --md-fibre: #0F766E;
-  --md-ombra: 0 4px 16px rgb(15 23 42 / .08);
-  --md-premuto: #E4E9F1;
+  --md-c: #C95A00;
+  --md-g: #8A6A00;
+  --md-fibre: #0E8A4A;
+  /* interruttori e segmentati */
+  --md-sw-spento: #D9E6C4;
+  --md-sw-acceso: #3F7A00;
+  --md-seg-attivo: color-mix(in srgb, var(--md-accento-pieno-2) 35%, var(--md-velo));
+  /* materiali del vetro */
+  --md-al: 66; --md-ab: 74; --md-as: 86; /* opacità del velo (%): card, barre, fogli */
+  --md-sfocatura: 24; /* px */
+  --md-scrim: rgb(20 40 10 / .4); /* velo dietro fogli e finestre */
+  --md-bf: blur(calc(var(--md-sfocatura) * 1px)) saturate(1.6);
+  --md-vetro: linear-gradient(165deg, color-mix(in srgb, var(--md-velo) calc(var(--md-al) * 1% + 8%), transparent), color-mix(in srgb, var(--md-velo) calc(var(--md-al) * 1% - 8%), transparent));
+  --md-vetro-barra: color-mix(in srgb, var(--md-velo) calc(var(--md-ab) * 1%), transparent);
+  --md-vetro-foglio: color-mix(in srgb, var(--md-velo) calc(var(--md-as) * 1%), transparent);
+  --md-riempimento: color-mix(in srgb, var(--md-testo) 9%, transparent); /* riempimento dei controlli sopra il vetro */
+  --md-traccia: color-mix(in srgb, var(--md-testo) 12%, transparent); /* binari di barre e segmentati */
+  --md-bordo-spec: linear-gradient(180deg, rgb(255 255 255 / .95), rgb(255 255 255 / .14) 38%, rgb(255 255 255 / .5));
+  --md-luce: .5;
+  --md-ombra: 0 1px 1px rgb(40 90 20 / .06), 0 6px 14px rgb(40 90 20 / .09), 0 22px 44px rgb(40 90 20 / .12);
+  --md-alone-pulsante: rgb(110 170 0 / .35);
+  --md-filo-pulsante: rgb(40 80 0 / .45);
+  --md-premuto: #DCE7CB;
   --md-toast-sfondo: var(--md-testo);
   --md-toast-testo: var(--md-sfondo);
   --md-toast-bordo: transparent;
@@ -48,7 +95,10 @@
   --md-toast-attenzione: #FBBF24;
   --md-toast-errore: #F87171;
 
-  --md-raggio: 14px;
+  --md-raggio: 28px; /* card */
+  --md-raggio-foglio: 36px;
+  --md-raggio-pulsante: 999px;
+  --md-raggio-avviso: 24px;
   --md-raggio-s: 8px;
   --md-s1: 4px;
   --md-s2: 8px;
@@ -59,10 +109,10 @@
   --md-bagliore: none; /* tolto (N1): le card attive si distinguono per il bordo */
 
   --md-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
-  --md-font-num: var(--md-font); /* cifre tabellari con font-variant-numeric: tabular-nums */
-  --md-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* solo il numero grande delle kcal */
+  --md-font-num: ui-rounded, "SF Pro Rounded", var(--md-font); /* numeri arrotondati; senza font remoti: l'app funziona offline */
+  --md-font-mono: var(--md-font-num); /* alias storico: i numeri grandi usano ora il tondo */
 
-  /* Dimensioni del testo in rem: seguono Dynamic Type (html usa -apple-system-body su iOS). Non usare px per i testi. */
+  /* Dimensioni del testo in rem: seguono Dynamic Type (html usa -apple-system-body su iOS). Non usare px per i testi. Minimo 13 px (.765rem). */
   --md-t-titolo-grande: 2rem;
   --md-t-titolo-1: 1.647rem;
   --md-t-titolo-2: 1.294rem;
@@ -71,7 +121,7 @@
   --md-t-corpo: 1rem;
   --md-t-sottotitolo: .882rem;
   --md-t-nota: .765rem;
-  --md-t-didascalia: .706rem;
+  --md-t-didascalia: .765rem;
   --md-t-xs: var(--md-t-didascalia);
   --md-t-s: var(--md-t-sottotitolo);
   --md-t-l: var(--md-t-titolo-2);
@@ -81,34 +131,54 @@
   --md-w-bold: 700;
 
   --md-alt-header: 52px;
-  --md-alt-tabbar: 58px;
+  --md-alt-tabbar: 84px; /* ingombro della barra schede flottante (capsula 66 px + distanza dal bordo) */
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --md-sfondo: #0A0E14;
-    --md-superficie: #111823;
-    --md-superficie-2: #17212F;
-    --md-bordo: #243244;
-    --md-bordo-forte: #5B6E86;
-    --md-testo: #E6EDF5;
-    --md-testo-2: #8A9BB0;
-    --md-accento: #22D3EE;
-    --md-accento-testo: #22D3EE;
-    --md-on-testo: #A3E635;
-    --md-su-accento: #04212A;
-    --md-on: #A3E635;
-    --md-off: #A78BFA;
-    --md-ok: #34D399;
-    --md-attenzione: #FBBF24;
-    --md-errore: #F87171;
-    --md-p: #38BDF8;
-    --md-c: #FB923C;
-    --md-g: #F472B6;
-    --md-fibre: #2DD4BF;
-    --md-ombra: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .25);
-    --md-premuto: #1E2B3D;
+    --md-sfondo: #06130A;
+    --md-c1: #416600;
+    --md-c2: #086A3A;
+    --md-c3: #6E5C06;
+    --md-c4: #8C4020;
+    --md-velo: #08140B;
+    --md-superficie: #0F2113;
+    --md-superficie-2: #243526;
+    --md-bordo: #2F4A2A;
+    --md-bordo-forte: #7FA45A;
+    --md-separatore: #BEE27A;
+    --md-testo: #F3FFE8;
+    --md-testo-2: #D6E8C6;
+    --md-accento-pieno-2: #C6FF4A;
+    --md-accento-testo: #A8F000;
+    --md-su-accento: #050A00;
+    --md-indicatore: #A8F000;
+    --md-on-testo: #A8F000;
+    --md-on: #A8F000;
+    --md-off: #B7A0FF;
+    --md-ok: #5BE38F;
+    --md-attenzione: #F3FFE8;
+    --md-errore: #FFB0A6;
+    --md-punto: #7DEFA6;
+    --md-r1a: #FF9A3C; --md-r1b: #FFB38A;
+    --md-r2a: #3DE08A; --md-r2b: #B6F23A;
+    --md-r3a: #2FD8C4; --md-r3b: #3FD2FF;
+    --md-p: #3FD2FF;
+    --md-c: #FF9A3C;
+    --md-g: #FFE14D;
+    --md-fibre: #3DE08A;
+    --md-sw-spento: #2A3F25;
+    --md-sw-acceso: #6DB800;
+    --md-al: 72; --md-ab: 80; --md-as: 90;
+    --md-sfocatura: 26;
+    --md-scrim: rgb(0 0 0 / .55);
+    --md-bordo-spec: linear-gradient(180deg, rgb(255 255 255 / .5), rgb(255 255 255 / .07) 38%, rgb(255 255 255 / .22));
+    --md-luce: .07;
+    --md-ombra: 0 1px 1px rgb(0 0 0 / .4), 0 8px 18px rgb(0 0 0 / .3), 0 28px 50px rgb(0 0 0 / .38);
+    --md-alone-pulsante: rgb(168 240 0 / .35);
+    --md-filo-pulsante: rgb(255 255 255 / .35);
+    --md-premuto: #2F4430;
     --md-toast-sfondo: var(--md-superficie-2);
     --md-toast-testo: var(--md-testo);
     --md-toast-bordo: var(--md-bordo-forte);
@@ -118,13 +188,13 @@
 /* Aumenta contrasto (A13): testo secondario e separatori più forti. */
 @media (prefers-contrast: more) {
   :root {
-    --md-testo-2: #3B4859; /* 8,6:1 su #F4F6FA */
+    --md-testo-2: #1F2D16;
     --md-bordo: var(--md-bordo-forte);
   }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
   :root {
-    --md-testo-2: #B4C1D0; /* 10,57:1 su #0A0E14 */
+    --md-testo-2: #EAF6DE;
     --md-bordo: var(--md-bordo-forte);
   }
 }

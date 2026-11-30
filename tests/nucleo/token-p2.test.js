@@ -22,12 +22,13 @@ const valore = (nome, scuro = false) => {
   return m[1];
 };
 
-test('A11: scala tipografica in rem, pesi 400/600/700, cifre in SF Pro', () => {
+test('A11: scala tipografica in rem, pesi 400/600/700, cifre in SF Pro Rounded', () => {
   for (const t of ['titolo-grande', 'titolo-1', 'titolo-2', 'titolo-3', 'titoletto', 'corpo', 'sottotitolo', 'nota', 'didascalia']) {
     assert.match(token, new RegExp(`--md-t-${t}:\\s*[\\d.]+rem;`), `--md-t-${t} in rem`);
   }
   for (const alias of ['xs', 's', 'l', 'xl']) assert.match(token, new RegExp(`--md-t-${alias}:\\s*var\\(--md-t-`), `alias --md-t-${alias}`);
-  assert.match(token, /--md-font-num:\s*var\(--md-font\);/);
+  assert.match(token, /--md-font-num:\s*ui-rounded, "SF Pro Rounded", var\(--md-font\);/);
+  assert.doesNotMatch(token, /fonts\.googleapis|https?:\/\//, 'nessun font remoto: l\'app funziona offline');
   assert.match(token, /--md-font-mono:/);
   assert.match(token, /--md-w-semibold:\s*600;/);
   assert.doesNotMatch(comp, /font-weight:\s*(500|650)/, 'niente pesi 500 o 650');
