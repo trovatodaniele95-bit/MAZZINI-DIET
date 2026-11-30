@@ -220,8 +220,11 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
         assert.ok(!/misure|diario|profilo/.test(decodeURIComponent(link)));
         // Telefono del papà: dati vuoti, apre il link.
         await page.evaluate(() => { for (const k of ['spesa', 'persone', 'storicoSpese']) localStorage.removeItem('md1:' + k); });
+        // Caricamento completo del link (da about:blank). Niente reload: l'app toglie il codice dall'indirizzo (replaceState) appena lo legge,
+        // quindi un reload in corsa con quella lettura apriva a volte '#/spesa' senza codice e il foglio non compariva mai.
+        await page.goto('about:blank');
         await page.goto(link);
-        await page.reload();
+        await page.waitForSelector('.md-foglio', { timeout: 15000 });
         await page.waitForSelector('.md-foglio');
         assert.match(await page.locator('.md-foglio').innerText(), /cosa si mangia/i);
         assert.equal(page.url().includes('importa'), false);
