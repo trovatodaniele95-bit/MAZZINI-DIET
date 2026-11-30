@@ -53,6 +53,8 @@ function dati() {
 
     // --- Progressi ---
     await apri('#/progressi');
+    await page.locator('#md-vista').getByText(/aderenza al piano/).first().waitFor({ timeout: 15000 }).catch(() => {});
+    await page.locator('#md-vista').getByText(/Peso medio/).first().waitFor({ timeout: 15000 }).catch(() => {});
     const t = await page.locator('#md-vista').innerText();
     const sintesiY = await page.locator('.pr-sintesi').evaluate((e) => e.getBoundingClientRect().top).catch(() => null);
     const suggY = await page.locator('.pr-suggerimento').evaluate((e) => e.getBoundingClientRect().top);
