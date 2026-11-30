@@ -3,6 +3,7 @@ import { arrotonda } from '../nutrizione/calcolo.js';
 import { porzioniAggiustate, ripartisciKcalExtra } from '../nutrizione/aggiustamento-porzioni.js';
 import { vociPasto, vociFisso, vociDolce, SLOT_FISSI } from '../nutrizione/pasti.js';
 import { GIORNI } from '../nucleo/date.js';
+import { limitaOspiti } from '../nucleo/migrazioni.js';
 
 /** Persone di partenza (SPEC §4.8 'persone'): esattamente una principale. */
 export const PERSONE_PREDEFINITE = [
@@ -39,16 +40,19 @@ function grammiSpesa(x) {
  * generaSpesa(catalogo, richiesta) → {reparti: [{id, nome, voci}], totaleVoci}
  * `richiesta.kcalExtra` = mappa giorno → kcal di mantenimento (entrano nelle porzioni come l'aggiustamento, W2).
  * Tutte le persone mangiano pranzi e cene; pasti fissi e dolce solo la persona principale.
+ * Ogni pasto scelto può avere `ospiti` (0–12): ognuno mangia una porzione del piano (fattore 1) di quel pasto, ingredienti
+ * compresi tutti. Le voci con ospiti portano `grammiOspiti` (la parte dei grammi lordi che serve agli ospiti).
  * Il risultato porta anche una proprietà NON enumerabile `bevande` (Set di id di alimenti in ml),
  * usata da testoWhatsApp; non fa parte del contratto dei dati e non altera i confronti in profondità.
  */
 export function generaSpesa(catalogo, richiesta) {
   const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, kcalExtra = {}, cenaON = 'piano' } = richiesta;
   const acc = new Map();
-  const aggiungi = (voce, molt) => {
-    const e = acc.get(voce.alimentoId) ?? { lordo: 0, soloQb: true };
+  const aggiungi = (voce, molt, ospiti = 0) => {
+    const e = acc.get(voce.alimentoId) ?? { lordo: 0, ospiti: 0, soloQb: true };
     if (!voce.qb) {
-      e.lordo += voce.grammi * molt;
+      e.lordo += voce.grammi * (molt + ospiti);
+      e.ospiti += voce.grammi * ospiti;
       e.soloQb = false;
     }
     acc.set(voce.alimentoId, e);
@@ -64,16 +68,17 @@ export function generaSpesa(catalogo, richiesta) {
   const giorniPizza = new Set(pasti.filter((s) => s.pasto === 'cena' && s.ricettaId === cenaPizza).map((s) => s.giorno));
   for (const sel of pasti) {
     const pizza = giorniPizza.has(sel.giorno);
+    const ospiti = limitaOspiti(sel.ospiti);
     const tipo = tipi[sel.giorno] ?? 'OFF';
     const base = vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON, senzaPaneON: pizza });
     // Come Oggi: aggiustamento + kcal del mantenimento di quel giorno (kcalExtra: { lun: 300, … }) → porzioni di pranzo e cena.
     const extra = pizza ? 0 : ripartisciKcalExtra((Number(aggiustamentoKcal) || 0) + (Number(kcalExtra?.[sel.giorno]) || 0))[sel.pasto] ?? 0;
     if (!extra || !moltPrincipale) {
-      for (const v of base) aggiungi(v, moltAltri + moltPrincipale);
+      for (const v of base) aggiungi(v, moltAltri + moltPrincipale, ospiti);
       continue;
     }
     const agg = porzioniAggiustate({ slot: sel.pasto, voci: base }, extra, catalogo, catalogo.piano).voci;
-    for (const v of base) if (moltAltri) aggiungi(v, moltAltri);
+    for (const v of base) if (moltAltri || ospiti) aggiungi(v, moltAltri, ospiti);
     for (const v of agg) aggiungi(v, moltPrincipale);
   }
   if (persone.some((p) => p.principale)) {
@@ -114,6 +119,7 @@ export function generaSpesa(catalogo, richiesta) {
       alimentoId: id, nome: a.nome, reparto: a.reparto, qb: false,
       grammiLordi: grammiSpesa(e.lordo), grammiDispensa: disp, grammi: grammiSpesa(netto),
       unita, confezioni, inDispensa: e.lordo > 0 && netto === 0,
+      ...(e.ospiti > 0 ? { grammiOspiti: grammiSpesa(e.ospiti) } : {}),
     });
   }
 

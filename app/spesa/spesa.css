@@ -11,7 +11,6 @@
 .sp__opzioni { display: flex; flex-direction: column; gap: var(--md-s3); padding: var(--md-s3); }
 .sp__riga { display: flex; align-items: center; gap: var(--md-s3); }
 .sp__riga .sp__dolce { flex: 1; min-width: 0; }
-.sp__persone { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2) var(--md-s4); }
 .sp__check { display: inline-flex; align-items: center; gap: var(--md-s2); min-height: 44px; }
 .sp__check input { width: 22px; height: 22px; accent-color: var(--md-accento); flex: none; }
 .sp__riepilogo, .sp__nota { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
@@ -28,10 +27,6 @@
 .sp__azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .sp__azioni .md-btn { flex: 1 1 160px; }
 .sp__foglio { display: flex; flex-direction: column; gap: var(--md-s3); }
-.sp__fattore { display: inline-flex; align-items: center; gap: var(--md-s1); flex: none; }
-.sp__fattore-valore { min-width: 3.2em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: var(--md-w-semibold); }
-.sp__voce--persona { flex-wrap: wrap; }
-.sp__voce--persona .sp__fattore { order: 9; margin-left: 40px; flex: 0 0 calc(100% - 40px); }
 .sp__scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .sp__scorc { min-height: 44px; }
 .sp__scorc--azzera { color: var(--md-testo-2); }
@@ -87,7 +82,13 @@
 .sp__voce--storico .md-btn { flex: none; }
 .sp .md-seg__opt { min-height: 44px; }
 
-/* Casella della persona principale: bersaglio reale da 44 px (W8), la parte visibile resta 28 px */
-.sp__voce--persona .md-spunta { width: 44px; height: 44px; border: 8px solid transparent; border-radius: 16px; background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--md-bordo-forte); }
-.sp__voce--persona .md-spunta[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--md-accento); }
-.sp__voce--persona .md-spunta::after { inset: 0; }
+/* Ospiti per pasto: "Aggiungi persona" oppure − N ospiti + (pulsanti da 44 px). */
+.sp__ospiti-riga { grid-column: 1 / -1; display: flex; }
+.sp__ospiti { display: inline-flex; align-items: center; gap: var(--md-s1); flex: none; }
+.sp__ospiti-valore { min-width: 5.6em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: var(--md-w-semibold); }
+.sp__ospiti-aggiungi { color: var(--md-accento-testo); }
+.sp__ospiti-multi { display: flex; justify-content: center; }
+.sp__pasti-elenco { display: flex; flex-direction: column; }
+.sp__check--pasto { align-items: center; padding: var(--md-s1) 0; }
+.sp__check-testo { display: flex; flex-direction: column; min-width: 0; }
+.sp__di-cui { display: block; font-size: var(--md-t-nota); color: var(--md-testo-2); }

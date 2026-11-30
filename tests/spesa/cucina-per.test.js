@@ -26,10 +26,14 @@ test('W19: la porzione adeguata vale solo per la persona principale, le altre ma
   assert.equal(r.voci[0].grammi, 180);
 });
 
-test('W19: persone attive = quelle selezionate nella Spesa, altrimenti tutte', () => {
-  const persone = [p('a', 1, true), p('b', 1), p('c', 1)];
+test('W19: persone attive = la principale più gli ospiti del pasto più affollato', () => {
+  const persone = [p('a', 1, true), p('b', 1)];
   const store = (spesa) => ({ leggi: (k, d) => (k === 'persone' ? persone : k === 'spesa' ? spesa : d) });
-  assert.equal(personeAttive(store({ selezione: { persone: ['a', 'c'] } })).length, 2);
-  assert.equal(personeAttive(store(null)).length, 3);
-  assert.equal(personeAttive(store({ selezione: { persone: [] } })).length, 3);
+  const pasti = [{ giorno: 'lun', pasto: 'pranzo', ricettaId: 'r', ospiti: 1 }, { giorno: 'lun', pasto: 'cena', ricettaId: 'r', ospiti: 3 }, { giorno: 'mar', pasto: 'cena', ricettaId: 'r' }];
+  const attive = personeAttive(store({ selezione: { pasti } }));
+  assert.equal(attive.length, 4);
+  assert.equal(attive[0].id, 'a');
+  assert.deepEqual(attive.slice(1).map((x) => x.nome), ['Ospite 1', 'Ospite 2', 'Ospite 3']);
+  assert.equal(personeAttive(store(null)).length, 1);
+  assert.equal(personeAttive(store({ selezione: { pasti: [] } })).length, 1);
 });

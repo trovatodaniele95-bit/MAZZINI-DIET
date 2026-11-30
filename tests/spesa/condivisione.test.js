@@ -81,7 +81,10 @@ test('F19: differenze e applicaPacchetto (selezione sostituita, voci unite, prin
   assert.equal(out.persone.find((p) => p.id === 'papa').fattore, 1.2);
   assert.ok(out.persone.some((p) => p.id === 'daniele' && !p.principale));
   assert.equal(out.spesa.selezione.pasti.length, 2);
-  assert.deepEqual(out.spesa.selezione.persone, ['daniele', 'papa']);
+  // Il pacchetto di Daniele aveva papà come persona scelta: ora è un ospite su ognuno dei 2 pasti; la principale locale è papà.
+  assert.deepEqual(out.spesa.selezione.persone, ['papa']);
+  assert.deepEqual(out.spesa.selezione.pasti.map((x) => x.ospiti), [1, 1]);
+  assert.ok(righe.some((r) => /Ospiti sui pasti: 2 porzioni in più/.test(r)));
   assert.deepEqual(out.spesa.spuntati, []);
   assert.equal(out.spesa.vociManuali.length, 1);
   assert.deepEqual(out.spesa.ricorrenti.map((m) => m.testo), ['Latte']);

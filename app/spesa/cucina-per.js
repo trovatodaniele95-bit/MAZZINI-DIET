@@ -1,18 +1,22 @@
-// "Cucina per N" (F12, W19): grammi totali da pesare in pentola per le persone attive della Spesa. Modulo puro.
+// "Cucina per N" (F12, W19): grammi totali da pesare in pentola per la persona principale e gli ospiti della Spesa. Modulo puro.
 // Stesso criterio di `generaSpesa`: la persona principale mangia la porzione mostrata (con l'eventuale adeguamento di Oggi) per il suo
 // fattore, le altre i grammi del piano per il loro fattore. Le porzioni individuali restano quelle del piano.
 import { arrotonda } from '../nutrizione/calcolo.js';
 import { fattorePersona, PERSONE_PREDEFINITE } from './genera.js';
+import { ospitiMassimi } from './ospiti.js';
 
 const grammiTotali = (x) => (x < 10 ? arrotonda(x, 1) : arrotonda(x, 0));
 
-/** Persone attive: quelle selezionate nella Spesa (`spesa.selezione.persone`), altrimenti tutte. */
+/**
+ * Persone attive: la principale più tanti ospiti (porzione ×1) quanti ne ha il pasto più affollato della selezione della Spesa.
+ * Senza ospiti c'è solo la principale (il pulsante "Cucina per N" non compare).
+ */
 export function personeAttive(store) {
   const tutte = store.leggi('persone', PERSONE_PREDEFINITE);
   const persone = Array.isArray(tutte) && tutte.length ? tutte : PERSONE_PREDEFINITE;
-  const sel = store.leggi('spesa', null)?.selezione?.persone;
-  const attive = Array.isArray(sel) ? persone.filter((p) => sel.includes(p.id)) : persone;
-  return attive.length ? attive : persone;
+  const principale = persone.find((p) => p.principale) ?? persone[0];
+  const ospiti = ospitiMassimi(store.leggi('spesa', null)?.selezione?.pasti ?? []);
+  return [principale, ...Array.from({ length: ospiti }, (_, i) => ({ id: `ospite-${i + 1}`, nome: `Ospite ${i + 1}`, principale: false, fattore: 1 }))];
 }
 
 /**
