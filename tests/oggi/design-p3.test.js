@@ -18,7 +18,7 @@ test('C3: i pasti saltati non usano opacity e mostrano l\'etichetta "Saltato"', 
 
 test('A4: un\'unica mappa stato → colore, importata da ui.js', () => {
   for (const src of [oggi, fogli, piano]) {
-    assert.match(src, /import \{ COLORE_STATO \} from '\.\.\/nucleo\/ui\.js'/);
+    assert.match(src, /import \{ COLORE_STATO(?:, ICONA_STATO)? \} from '\.\.\/nucleo\/ui\.js'/);
     assert.doesNotMatch(src, /const COLORE(_STATO)? = \{ sotto:/);
   }
   assert.match(css, /\.oggi-pasto__kcal\s*\{[^}]*color: var\(--md-testo\)/);

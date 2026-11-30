@@ -11,6 +11,8 @@ import {
 import { aggiungiGiorni, formattaData } from '../nucleo/date.js';
 import { formattaNumero } from '../nucleo/numeri.js';
 import { generaIcs, consegnaIcs } from './promemoria-ics.js';
+import { ultimiSetteGiorni } from './sette-giorni.js';
+import { grafico7 } from '../nucleo/grafico7.js';
 
 export const titolo = 'Progressi';
 
@@ -44,7 +46,7 @@ const leggiNumero = (testo) => {
 
 export async function monta(contenitore, ctx) {
   ctx.caricaStile(new URL('./progressi.css', import.meta.url));
-  const { h, toast, conferma, segmentato, avviso, apriFoglio } = ctx.ui;
+  const { h, icona, toast, conferma, segmentato, avviso, apriFoglio } = ctx.ui;
   const { store } = ctx;
   const radice = h('div', { class: 'pr' });
   contenitore.append(radice);
@@ -170,6 +172,57 @@ export async function monta(contenitore, ctx) {
       nota && h('p', { class: 'pr-nota' }, nota));
   }
 
+  /** Grafico delle kcal degli ultimi 7 giorni (D3): linea, obiettivo tratteggiato, oggi evidenziato, triangolo sui giorni sopra l'obiettivo. */
+  function schedaSetteGiorni(sett) {
+    const { giorni, sintesi, sopra } = sett;
+    const conDati = giorni.some((g) => g.valore !== null);
+    const obiettivi = new Set(giorni.map((g) => g.obiettivo));
+    const oggiG = giorni[giorni.length - 1];
+    const nota = !conDati ? null : sopra.length
+      ? h('p', { class: 'md-sopra pr-sopra' }, icona('attenzione'), h('span', {}, sopra.length === 1 ? "Sopra l'obiettivo un solo giorno: " : `Sopra l'obiettivo ${sopra.length} giorni: `,
+        sopra.map((x, i) => [i > 0 && '; ', h('b', {}, `${x.nome}, ${formattaNumero(x.valore)} kcal (${SEGNO(x.eccesso, 0)})`)]), '.'))
+      : h('p', { class: 'md-sopra pr-sopra pr-sopra--ok' }, icona('spunta'), h('span', {}, "Nessun giorno sopra l'obiettivo negli ultimi 7 giorni."));
+    return h('section', { class: 'md-card pr-scheda pr-sette', 'aria-label': 'Kcal degli ultimi 7 giorni' },
+      h('div', { class: 'pr-sette__testa' },
+        h('h2', { class: 'pr-sette__titolo' }, 'Kcal al giorno'),
+        h('span', { class: 'pr-sette__sub md-num' }, sintesi.mediaKcal === null ? 'ultimi 7 giorni' : `media ${formattaNumero(sintesi.mediaKcal)}`)),
+      conDati
+        ? [grafico7({ giorni, titolo: 'Kcal degli ultimi 7 giorni', unita: 'kcal' }),
+          h('ul', { class: 'md-legenda' },
+            h('li', {}, h('i', { class: 'md-legenda__tratto' }), obiettivi.size === 1 ? `obiettivo ${formattaNumero(oggiG.obiettivo)} kcal` : 'obiettivo del giorno'),
+            oggiG.valore !== null && h('li', {}, h('b', { class: 'md-legenda__punto' }), `oggi ${formattaNumero(oggiG.valore)}`),
+            h('li', {}, triangoloSvg(), "sopra l'obiettivo")),
+          nota]
+        : h('p', { class: 'md-secondario' }, 'Segna i pasti in Oggi: qui compaiono le kcal degli ultimi 7 giorni.'));
+  }
+
+  /** Riquadri sintetici dei 7 giorni: media kcal, giorni in linea, proteine, acqua. */
+  function riquadri7(sintesi) {
+    const riquadro = (etichetta, valore, nota) => h('div', { class: 'md-card pr-riquadro' },
+      h('span', { class: 'pr-riquadro__etichetta' }, etichetta),
+      h('span', { class: 'pr-riquadro__numero md-num' }, valore),
+      h('small', { class: 'pr-riquadro__nota' }, nota));
+    const vuoto = 'nessun giorno completo';
+    return h('div', { class: 'pr-riquadri' },
+      riquadro('Media kcal', sintesi.mediaKcal === null ? '–' : formattaNumero(sintesi.mediaKcal),
+        sintesi.scostamento === null ? vuoto : `${SEGNO(sintesi.scostamento, 0)} kcal dall'obiettivo`),
+      riquadro('Giorni in linea', sintesi.giorniCompleti ? `${sintesi.giorniInLinea} di ${sintesi.giorniCompleti}` : '–',
+        sintesi.giorniCompleti ? 'kcal entro l\'intervallo (±5%)' : vuoto),
+      riquadro('Proteine', sintesi.proteine === null ? '–' : `${formattaNumero(sintesi.proteine)} g`, 'media al giorno'),
+      riquadro('Acqua', sintesi.acquaL === null ? '–' : `${formattaNumero(sintesi.acquaL, 1)} L`, 'media al giorno'));
+  }
+
+  const triangoloSvg = () => {
+    const NS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(NS, 'svg');
+    for (const [k, v] of Object.entries({ class: 'md-legenda__triangolo', width: 14, height: 14, viewBox: '0 0 14 14', 'aria-hidden': 'true', focusable: 'false' })) svg.setAttribute(k, String(v));
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', 'M7 1.5l6 10.5H1z');
+    p.setAttribute('class', 'md-legenda__sopra');
+    svg.append(p);
+    return svg;
+  };
+
   function disegna() {
     const misure = leggiMisure();
     const oggi = ctx.oggiISO();
@@ -211,8 +264,14 @@ export async function monta(contenitore, ctx) {
     const promemoria = promemoriaMantenimento(mant, { oggi, dataInizioPiano: imp.dataInizioPiano ?? null });
     const inEvidenza = mantenimentoAttivo(mant, oggi) || promemoria.dovuto;
     const cardMant = schedaMantenimento(mant, promemoria, imp, oggi);
+    let sette = null;
+    try {
+      sette = ultimiSetteGiorni(ctx.catalogo, store.leggi('diario', {}), { oggi, opzioni: (d) => opzioniVista(store, d), acqua: store.leggi('acqua', {}) });
+    } catch (e) { console.error(e); }
 
     return [
+      sette && schedaSetteGiorni(sette),
+      sette && riquadri7(sette.sintesi),
       h('div', { class: 'pr-testa' },
         segmentato({
           opzioni: PERIODI.map((p) => ({ valore: p.valore, etichetta: p.etichetta })), valore: periodoScelto, etichetta: 'Periodo',
@@ -412,6 +471,6 @@ export async function monta(contenitore, ctx) {
 
   function ridisegna() { radice.replaceChildren(...disegna().filter(Boolean)); }
   ridisegna();
-  const scollega = ['misure', 'impostazioni', 'mantenimento', 'diario'].map((k) => store.ascolta(k, ridisegna));
+  const scollega = ['misure', 'impostazioni', 'mantenimento', 'diario', 'acqua'].map((k) => store.ascolta(k, ridisegna));
   return () => scollega.forEach((f) => f());
 }

@@ -14,7 +14,8 @@ import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
 import { conPianoDaVista, giorniDellaSettimana } from '../piano/settimana.js';
 import { statoBackup } from '../nucleo/backup.js';
 import { apriCucinaPer, quantePersone } from '../spesa/cucina-per-foglio.js';
-import { COLORE_STATO } from '../nucleo/ui.js';
+import { COLORE_STATO, ICONA_STATO } from '../nucleo/ui.js';
+import { anelli } from '../nucleo/anelli.js';
 
 export const titolo = 'Oggi';
 
@@ -136,34 +137,59 @@ export async function monta(contenitore, ctx, rotta) {
   function riepilogo(v) {
     const t = v.totali.proiezione;
     const ob = v.obiettivi;
-    const c = v.confronto;
     const mangiato = v.totali.mangiato;
     const stK = statoKcalConSoglia(arrotonda(t.kcal), ob.kcal);
-    const coloreK = stK === 'vicino' ? 'var(--md-testo-2)' : COLORE_STATO[stK];
     const restano = Math.max(0, arrotonda(t.kcal - mangiato.kcal));
     const previsti = v.pasti.filter((p) => p.stato === 'previsto');
     const imp = opzioni();
+    const kcalMangiate = arrotonda(mangiato.kcal);
+    const ml = acquaDelGiorno(store.leggi('acqua', {}), data);
+    const obAcqua = obiettivoAcqua(v.tipo);
+    // Gli anelli mostrano quanto è stato mangiato rispetto all'obiettivo (massimo dell'intervallo kcal, minimo delle proteine, obiettivo dell'acqua).
+    const percentuale = ob.kcal[1] > 0 ? Math.round((kcalMangiate / ob.kcal[1]) * 100) : 0;
+    const anelliKcal = anelli({
+      centro: `${percentuale}%`,
+      anelli: [
+        { id: 'kcal', etichetta: 'Kcal', valore: kcalMangiate, obiettivo: ob.kcal[1], unita: 'kcal', decimali: 0, segnalaOltre: true },
+        { id: 'proteine', etichetta: 'Proteine', valore: arrotonda(mangiato.proteine, 0), obiettivo: ob.proteine[0], unita: 'g', decimali: 0 },
+        { id: 'acqua', etichetta: 'Acqua', valore: ml / 1000, obiettivo: obAcqua / 1000, unita: 'L', decimali: 2 },
+      ],
+    });
+    const iconaK = ICONA_STATO[stK === 'vicino' ? 'sotto' : stK];
     const scheda = h('section', { class: 'md-card oggi-riepilogo', 'aria-label': 'Riepilogo del giorno' },
+      h('div', { class: 'oggi-riepilogo__testa' },
+        h('span', {}, 'Energia'),
+        h('span', { class: 'md-num' }, `restano ${formattaNumero(restano)} kcal`)),
       h('div', { class: 'oggi-riepilogo__kcal' },
-        h('span', { class: 'oggi-riepilogo__numero md-num' }, formattaNumero(arrotonda(mangiato.kcal))),
-        h('span', { class: 'md-secondario' }, ` kcal mangiate · P ${formattaMacro(arrotonda(mangiato.proteine, 1))} g`)),
-      h('p', { class: 'oggi-riepilogo__restano' },
-        h('strong', { class: 'md-num' }, `restano ${formattaNumero(restano)}`),
-        h('span', { class: 'md-secondario' }, ' · proiezione '), h('span', { class: 'md-num', style: `color:${coloreK}` }, formattaNumero(arrotonda(t.kcal))),
-        h('span', { class: 'md-secondario' }, ` / ${formattaNumero(ob.kcal[0])}–${formattaNumero(ob.kcal[1])} kcal (${stK === 'vicino' ? 'quasi nel piano' : ETICHETTA_STATO[stK]})`)),
+        h('span', { class: 'oggi-riepilogo__numero md-num' }, formattaNumero(kcalMangiate)),
+        h('span', { class: 'oggi-riepilogo__unita' }, 'kcal mangiate')),
+      h('p', { class: 'oggi-riepilogo__restano md-secondario' },
+        h('span', {}, 'Proiezione del giorno '), h('strong', { class: 'md-num', style: `color:${stK === 'vicino' ? 'var(--md-testo-2)' : COLORE_STATO[stK]}` }, formattaNumero(arrotonda(t.kcal))),
+        h('span', { class: 'md-num' }, ` / ${formattaNumero(ob.kcal[0])}–${formattaNumero(ob.kcal[1])} kcal `),
+        h('span', { class: `oggi-riepilogo__stato oggi-riepilogo__stato--${stK}` }, iconaK && icona(iconaK), `${stK === 'vicino' ? 'quasi nel piano' : ETICHETTA_STATO[stK]}`)),
       (imp.kcalObiettivoExtra > 0 || imp.aggiustamentoKcal !== 0) && h('p', { class: 'md-secondario oggi-nota' },
         imp.kcalObiettivoExtra > 0 && `Mantenimento: +${imp.kcalObiettivoExtra} kcal${v.pizza ? " sull'obiettivo" : ', porzioni di pranzo e cena adeguate'}. `,
         imp.aggiustamentoKcal !== 0 && `Aggiustamento ${imp.aggiustamentoKcal > 0 ? '+' : ''}${imp.aggiustamentoKcal} kcal${v.pizza ? " sull'obiettivo" : ': porzioni di pranzo e cena adeguate'}.`),
-      h('div', { class: 'md-pila oggi-riepilogo__barre' },
-        barraMacro({ etichetta: 'Proteine', valore: arrotonda(t.proteine, 1), min: ob.proteine[0], max: ob.proteine[1], colore: COLORE_STATO[c.proteine] }),
-        barraMacro({ etichetta: 'Carboidrati', valore: arrotonda(t.carboidrati, 1), max: ob.carboidrati, colore: COLORE_STATO[c.carboidrati] }),
-        barraMacro({ etichetta: 'Grassi', valore: arrotonda(t.grassi, 1), max: ob.grassi, colore: COLORE_STATO[c.grassi] }),
-        barraMacro({ etichetta: 'Fibre', valore: arrotonda(t.fibre, 1), min: ob.fibreMin, colore: COLORE_STATO[c.fibre] })),
+      h('hr', { class: 'oggi-riepilogo__filo' }),
+      anelliKcal,
       h('div', { class: 'oggi-riepilogo__azioni' },
         previsti.length > 0 && h('button', { class: 'md-btn md-btn--secondario', type: 'button',
           onClick: () => applica((d) => conStatoTutti(d, data, previsti.map((p) => p.slot), 'mangiato'), `${previsti.length} ${previsti.length === 1 ? 'pasto segnato' : 'pasti segnati'} come mangiati`) },
         icona('spunta'), 'Segna tutto come mangiato')));
     return conSwipe(scheda);
+  }
+
+  /** Macronutrienti del giorno (proiezione), con i colori dei macro e lo stato in parole + icona (barraMacro). */
+  function macro(v) {
+    const t = v.totali.proiezione;
+    const ob = v.obiettivi;
+    return h('section', { class: 'md-card oggi-macro', 'aria-label': 'Macronutrienti' },
+      h('h2', { class: 'oggi-pasto__titolo' }, 'Macronutrienti'),
+      h('div', { class: 'md-pila oggi-riepilogo__barre' },
+        barraMacro({ etichetta: 'Proteine', valore: arrotonda(t.proteine, 1), min: ob.proteine[0], max: ob.proteine[1], colore: 'linear-gradient(90deg, var(--md-r2a), var(--md-r2b))' }),
+        barraMacro({ etichetta: 'Carboidrati', valore: arrotonda(t.carboidrati, 1), max: ob.carboidrati, colore: 'var(--md-c)' }),
+        barraMacro({ etichetta: 'Grassi', valore: arrotonda(t.grassi, 1), max: ob.grassi, colore: 'var(--md-g)' }),
+        barraMacro({ etichetta: 'Fibre', valore: arrotonda(t.fibre, 1), min: ob.fibreMin, colore: 'var(--md-fibre)' })));
   }
 
   /** W15: gesto orizzontale sul riepilogo (> 60 px, quasi senza spostamento verticale) per il giorno precedente o successivo. */
@@ -377,7 +403,7 @@ export async function monta(contenitore, ctx, rotta) {
     return h('section', { class: 'md-card oggi-acqua', 'aria-label': 'Acqua' },
       h('div', { class: 'oggi-acqua__testa' }, h('h2', { class: 'oggi-pasto__titolo' }, 'Acqua'),
         h('span', { class: 'md-num' }, `${formattaAcqua(ml)} / ${formattaAcqua(ob)}`)),
-      h('div', { class: 'md-barra__traccia', role: 'img', 'aria-label': `Acqua ${pct}% dell'obiettivo` }, h('div', { class: 'md-barra__riempimento', style: `width:${pct}%;background:var(--md-acqua)` })),
+      h('div', { class: 'md-barra__traccia', role: 'img', 'aria-label': `Acqua ${pct}% dell'obiettivo` }, h('div', { class: 'md-barra__riempimento', style: `width:${pct}%;background:linear-gradient(90deg, var(--md-r3a), var(--md-r3b))` })),
       h('div', { class: 'oggi-azioni' },
         PASSI_ACQUA.map((p) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => cambia(p) }, `+${p} ml`)),
         ml > 0 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-label': 'Togli 250 ml', onClick: () => cambia(-250) }, '−250')));
@@ -447,7 +473,7 @@ export async function monta(contenitore, ctx, rotta) {
     vistaPianoCache = null;
     const ordine = v.pasti.filter((p) => p.slot !== 'dolce');
     // "Da fare oggi" dopo il riepilogo: "Segna tutto" resta nella prima schermata (W10).
-    const figli = [intestazione(v), prossimo(v), riepilogo(v), daFare(v, vIeri), rigaSettimana(v), divario(v)];
+    const figli = [intestazione(v), prossimo(v), riepilogo(v), macro(v), daFare(v, vIeri), rigaSettimana(v), divario(v)];
     for (const p of ordine) {
       figli.push(schedaPasto(v, p));
       if (p.slot === 'cena') figli.push(schedaDolce(v));

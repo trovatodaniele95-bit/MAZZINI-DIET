@@ -1,0 +1,64 @@
+/* Anelli e grafico a 7 giorni (Design D2, DECISIONI 47). Componenti: nucleo/anelli.js e nucleo/grafico7.js. Solo token (token.css).
+   Animazioni solo con stroke-dashoffset e transform; ferme con «Riduci movimento». Gli stati si dicono con parola + icona, mai col solo colore. */
+
+/* ---------- Anelli ---------- */
+.md-anelli { display: block; }
+.md-anelli--con-legenda { display: grid; grid-template-columns: var(--md-anelli-lato, 152px) minmax(0, 1fr); gap: var(--md-s3); align-items: center; }
+.md-anelli__figura { position: relative; width: var(--md-anelli-lato, 152px); max-width: 100%; }
+.md-anelli__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.md-anelli__traccia { stroke: var(--md-traccia); }
+.md-anelli__alone { opacity: .2; }
+.md-anelli__arco { animation: md-arco 1.5s cubic-bezier(.2, .8, .2, 1) both; }
+.md-anelli__punta { transform-origin: 80px 80px; animation: md-giro 1.5s cubic-bezier(.2, .8, .2, 1) both; }
+.md-anelli__centro { fill: var(--md-testo); font: var(--md-w-bold) 19px var(--md-font-num); font-variant-numeric: tabular-nums; }
+@keyframes md-arco { from { stroke-dashoffset: var(--c); } }
+@keyframes md-giro { from { transform: rotate(0deg); } }
+
+.md-anelli__legenda { display: flex; flex-direction: column; gap: var(--md-s3); min-width: 0; }
+.md-anelli__voce { display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: var(--md-s2); }
+.md-anelli__puntino { width: 12px; height: 12px; border-radius: 50%; margin-top: .4em; background: linear-gradient(135deg, var(--ga), var(--gb)); }
+.md-anelli__etichetta { font-size: var(--md-t-nota); font-weight: var(--md-w-semibold); color: var(--md-testo-2); line-height: 1.5; overflow-wrap: anywhere; }
+.md-anelli__numero { grid-column: 2; font: var(--md-w-bold) var(--md-t-titolo-2)/1.15 var(--md-font-num); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.md-anelli__numero small { font: var(--md-w-semibold) var(--md-t-nota) var(--md-font); color: var(--md-testo-2); }
+/* «oltre»: parola + triangolo, colore del testo */
+.md-anelli__oltre { display: inline-flex; align-items: center; gap: 4px; margin-left: var(--md-s2); color: var(--md-attenzione); font-weight: var(--md-w-bold); }
+.md-anelli__oltre .md-icona { width: 16px; height: 16px; stroke-width: 2.2; flex: none; }
+.md-anelli__oltre--solo { display: flex; justify-content: center; margin: var(--md-s1) 0 0; font-size: var(--md-t-nota); }
+
+/* Con testo grande (34 px) gli anelli stanno sopra e la legenda sotto, a tutta larghezza */
+html.md-testo-grande .md-anelli--con-legenda { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+html.md-testo-grande .md-anelli--con-legenda .md-anelli__legenda { align-self: stretch; }
+html.md-testo-grande .md-anelli__numero { font-size: var(--md-t-titolo-3); }
+
+/* ---------- Grafico a 7 giorni ---------- */
+.md-grafico7 { width: 100%; }
+.md-grafico7__svg { display: block; overflow: visible; }
+.md-grafico7__filo { stroke: var(--md-separatore); stroke-width: 1; opacity: .5; }
+.md-grafico7__obiettivo { stroke: var(--md-testo-2); stroke-width: 1.5; stroke-dasharray: 3 5; stroke-linecap: round; }
+.md-grafico7__linea { stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.md-grafico7__linea--anima { stroke-dasharray: 1; stroke-dashoffset: 0; animation: md-disegna 1.6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes md-disegna { from { stroke-dashoffset: 1; } }
+.md-grafico7__punto { fill: var(--md-superficie); stroke: var(--md-testo-2); stroke-width: 1.5; }
+.md-grafico7__alone { opacity: .25; }
+.md-grafico7__oggi { stroke: #fff; stroke-width: 2; }
+.md-grafico7__sopra { fill: var(--md-attenzione); stroke: var(--md-superficie); stroke-width: 1.5; stroke-linejoin: round; }
+/* Etichette: mai sotto 13 px; seguono il testo grande fino a 18 px (7 giorni in 320 px) */
+.md-grafico7__giorno, .md-grafico7__valore { font-family: var(--md-font-num); font-size: clamp(13px, var(--md-t-didascalia), 18px); }
+.md-grafico7__giorno { fill: var(--md-testo-2); font-weight: var(--md-w-semibold); }
+.md-grafico7__giorno--oggi { fill: var(--md-testo); font-weight: var(--md-w-bold); }
+.md-grafico7__valore { fill: var(--md-testo); font-weight: var(--md-w-bold); paint-order: stroke; stroke: var(--md-superficie); stroke-width: 4px; stroke-linejoin: round; }
+
+/* Legenda sotto il grafico e nota «sopra l'obiettivo» */
+.md-legenda { display: flex; flex-wrap: wrap; gap: var(--md-s1) 14px; margin: var(--md-s2) 0 0; padding: 0; list-style: none; font-size: var(--md-t-nota); color: var(--md-testo-2); }
+.md-legenda li { display: inline-flex; align-items: center; gap: 6px; }
+.md-legenda__tratto { width: 16px; border-top: 2px dashed var(--md-testo-2); }
+.md-legenda__punto { width: 9px; height: 9px; border-radius: 50%; background: var(--md-r3a); }
+.md-legenda svg { flex: none; }
+.md-sopra { display: flex; gap: 6px; align-items: flex-start; margin: var(--md-s2) 0 0; font-size: var(--md-t-nota); color: var(--md-testo-2); }
+.md-sopra .md-icona { flex: none; width: 16px; height: 16px; margin-top: 1px; color: var(--md-attenzione); stroke-width: 2.2; }
+.md-sopra b { color: var(--md-attenzione); }
+
+@media (prefers-reduced-motion: reduce) {
+  .md-anelli__arco, .md-anelli__punta, .md-grafico7__linea--anima { animation: none !important; }
+}
+.md-legenda__sopra { fill: var(--md-attenzione); }

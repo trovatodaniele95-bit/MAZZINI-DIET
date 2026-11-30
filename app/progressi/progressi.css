@@ -12,13 +12,13 @@
 .pr-grafico { width: 100%; height: auto; overflow: visible; }
 .pr-grafico__griglia { stroke: var(--md-bordo); stroke-width: 1; }
 .pr-grafico__tacca { fill: var(--md-testo-2); font-size: var(--md-t-didascalia); font-family: var(--md-font-num); }
-.pr-grafico__linea { fill: none; stroke: var(--md-accento); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.pr-grafico__media { fill: none; stroke: var(--md-accento); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pr-grafico__linea { fill: none; stroke: var(--md-r2a); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.pr-grafico__media { fill: none; stroke: var(--md-r3a); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .pr-grafico__punto { fill: var(--md-superficie); stroke: var(--md-testo-2); stroke-width: 1.5; }
-.pr-grafico__ultimo { fill: var(--md-accento); stroke: var(--md-superficie); stroke-width: 2; }
+.pr-grafico__ultimo { fill: var(--md-r3a); stroke: var(--md-superficie); stroke-width: 2; }
 .pr-grafico__valore { fill: var(--md-testo); paint-order: stroke; stroke: var(--md-superficie); stroke-width: 4px; stroke-linejoin: round; font-size: var(--md-t-didascalia); font-weight: var(--md-w-bold); font-family: var(--md-font-num); }
-.pr-grafico__barra { fill: color-mix(in srgb, var(--md-accento) 55%, transparent); }
-.pr-grafico__barra--ultima { fill: var(--md-accento); }
+.pr-grafico__barra { fill: color-mix(in srgb, var(--md-r3a) 55%, transparent); }
+.pr-grafico__barra--ultima { fill: var(--md-r3a); }
 
 .pr-tabella-scroll { overflow-x: auto; margin: 0 calc(var(--md-s2) * -1); padding: 0 var(--md-s2); }
 .pr-tabella { width: 100%; border-collapse: collapse; font-size: var(--md-t-nota); }
@@ -64,3 +64,16 @@
 .pr-mant--promemoria { border-color: var(--md-accento); }
 .pr-controllo { display: flex; flex-direction: column; gap: var(--md-s2); }
 .pr-controllo .md-btn { min-height: 44px; }
+
+/* D3: grafico delle kcal a 7 giorni (nucleo/grafico7.js) e riquadri sintetici */
+.pr-sette__testa { display: flex; justify-content: space-between; align-items: baseline; gap: var(--md-s2); flex-wrap: wrap; }
+.pr-sette__titolo { font-size: var(--md-t-titoletto); font-weight: var(--md-w-semibold); }
+.pr-sette__sub { font-size: var(--md-t-nota); color: var(--md-testo-2); }
+.pr-sopra { margin-top: var(--md-s1); }
+.pr-sopra--ok .md-icona { color: var(--md-ok); }
+.pr-riquadri { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pr-riquadri .md-card { margin: 0; padding: 14px 16px; display: flex; flex-direction: column; min-width: 0; }
+.pr-riquadro__etichetta { font-size: var(--md-t-nota); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
+.pr-riquadro__numero { font-size: var(--md-t-titolo-1); font-weight: var(--md-w-bold); line-height: 1.15; overflow-wrap: anywhere; }
+.pr-riquadro__nota { font-size: var(--md-t-nota); color: var(--md-testo-2); }
+html.md-testo-grande .pr-riquadri { grid-template-columns: 1fr; }

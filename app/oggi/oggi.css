@@ -20,17 +20,29 @@
 .oggi-strumenti { display: flex; gap: var(--md-s1); justify-content: space-between; }
 .oggi-strumenti .md-btn { flex: 1 1 0; padding: 0 var(--md-s2); }
 .oggi-nota { font-size: var(--md-t-sottotitolo); margin: 0; }
-.oggi-prossimo { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s3); border-color: var(--md-accento); }
-.oggi-prossimo__testo { display: flex; flex-direction: column; min-width: 0; font-size: var(--md-t-sottotitolo); }
+.oggi-prossimo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--md-s2) var(--md-s3); border-color: var(--md-accento); }
+.oggi-prossimo__testo { display: flex; flex-direction: column; flex: 1 1 12rem; min-width: 0; font-size: var(--md-t-sottotitolo); overflow-wrap: anywhere; }
 .oggi-prossimo__testo strong { font-size: var(--md-t-titoletto); }
-.oggi-prossimo .md-btn { flex: none; min-width: 110px; }
+.oggi-prossimo .md-btn { flex: 0 0 auto; min-width: 110px; }
+/* Testo grande (34 px): il pulsante passa sotto, a tutta larghezza */
+html.md-testo-grande .oggi-prossimo { flex-direction: column; align-items: stretch; }
+html.md-testo-grande .oggi-prossimo__testo { flex: 0 0 auto; }
+html.md-testo-grande .oggi-prossimo .md-btn { width: 100%; }
 
-/* Riepilogo (U27): il numero grande è ciò che si è mangiato */
-.oggi-riepilogo__kcal { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--md-s1); margin-bottom: var(--md-s2); }
-.oggi-riepilogo__numero { font-family: var(--md-font-mono); font-size: var(--md-t-titolo-grande); font-weight: var(--md-w-bold); line-height: 1; color: var(--md-testo); }
-.oggi-riepilogo__restano { margin: 0 0 var(--md-s3); font-size: var(--md-t-sottotitolo); }
+/* Riepilogo (D3): energia, numero grande, tre anelli luminosi con legenda (nucleo/anelli.js) */
+.oggi-riepilogo { padding: 20px 20px 18px; }
+.oggi-riepilogo__testa { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--md-s1) var(--md-s2); font-size: var(--md-t-nota); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
+.oggi-riepilogo__kcal { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 var(--md-s2); margin-top: 6px; }
+.oggi-riepilogo__numero { font-family: var(--md-font-mono); font-size: min(4rem, 68px); font-weight: var(--md-w-bold); line-height: 1; letter-spacing: -1.5px; color: var(--md-testo); }
+.oggi-riepilogo__unita { font-size: var(--md-t-titoletto); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
+.oggi-riepilogo__restano { margin: var(--md-s2) 0 0; }
+.oggi-riepilogo__stato { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--md-w-semibold); }
+.oggi-riepilogo__stato .md-icona { width: 16px; height: 16px; stroke-width: 2.2; }
+.oggi-riepilogo__stato--ok { color: var(--md-ok); }
+.oggi-riepilogo__stato--sopra { color: var(--md-attenzione); font-weight: var(--md-w-bold); }
+.oggi-riepilogo__filo { height: 1px; border: 0; margin: 14px 0; background: linear-gradient(90deg, transparent, var(--md-separatore) 18%, var(--md-separatore) 82%, transparent); opacity: .55; }
 .oggi-riepilogo__barre { gap: var(--md-s3); }
-
+.oggi-macro { display: flex; flex-direction: column; gap: var(--md-s3); }
 
 /* Riga della settimana e divario */
 .oggi-settimana { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; font: inherit; color: inherit; min-height: 44px; }
@@ -63,7 +75,7 @@
 
 .oggi-dettaglio summary { cursor: pointer; color: var(--md-testo-2); font-size: var(--md-t-sottotitolo); min-height: 44px; display: flex; align-items: center; }
 .oggi-voci { list-style: none; margin: var(--md-s1) 0 0; padding: 0; }
-.oggi-voce { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--md-s3); padding: 6px 0; border-top: 1px solid var(--md-bordo); font-size: var(--md-t-sottotitolo); }
+.oggi-voce { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--md-s3); padding: 6px 0; border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); font-size: var(--md-t-sottotitolo); }
 .oggi-voce__nome { min-width: 0; overflow-wrap: anywhere; }
 .oggi-voce__q { color: var(--md-testo-2); text-align: right; }
 .oggi-voce__kcal { min-width: 36px; text-align: right; }
@@ -94,7 +106,7 @@
 .oggi-dafare--chiusa { padding-top: var(--md-s1); padding-bottom: var(--md-s1); }
 @media (prefers-reduced-motion: reduce) { .oggi-dafare__freccia { transition: none; } }
 .oggi-dafare__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--md-s3); }
-.oggi-dafare__riga { display: flex; flex-direction: column; gap: var(--md-s2); font-size: var(--md-t-sottotitolo); padding-top: var(--md-s3); border-top: 1px solid var(--md-bordo); }
+.oggi-dafare__riga { display: flex; flex-direction: column; gap: var(--md-s2); font-size: var(--md-t-sottotitolo); padding-top: var(--md-s3); border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
 .oggi-dafare__riga:first-child { border-top: 0; padding-top: 0; }
 .oggi-dafare__az { display: flex; gap: var(--md-s2); flex-wrap: wrap; }
 

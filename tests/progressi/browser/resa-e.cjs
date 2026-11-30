@@ -59,7 +59,7 @@ function dati() {
     const sintesiY = await page.locator('.pr-sintesi').evaluate((e) => e.getBoundingClientRect().top).catch(() => null);
     const suggY = await page.locator('.pr-suggerimento').evaluate((e) => e.getBoundingClientRect().top);
     const graficoY = await page.locator('.pr-grafico').first().evaluate((e) => e.getBoundingClientRect().top);
-    segna(`${tema} U3 sintesi e suggerimento sopra la piega e prima dei grafici`, sintesiY !== null && sintesiY < 200 && suggY < 844 && suggY < graficoY, `sintesi y=${Math.round(sintesiY)} sugg y=${Math.round(suggY)} grafico y=${Math.round(graficoY)}`);
+    segna(`${tema} U3 sintesi e suggerimento sopra la piega (dopo il grafico a 7 giorni) e prima dei grafici di peso e misure`, sintesiY !== null && sintesiY < 844 && suggY < 844 && suggY < graficoY, `sintesi y=${Math.round(sintesiY)} sugg y=${Math.round(suggY)} grafico y=${Math.round(graficoY)}`);
     segna(`${tema} U3 testo sintesi`, /Peso medio [\d,]+ kg · [−+][\d,]+ kg nell'ultima settimana/.test(t), t.match(/Peso medio[^\n]*/)?.[0]);
     segna(`${tema} U3 tabelle in <details> chiuso`, (await page.locator('details.pr-dettagli').count()) === 1 && !(await page.locator('details.pr-dettagli').evaluate((e) => e.open)));
     segna(`${tema} F16 aderenza visibile`, /aderenza al piano/.test(t) && /\d+%/.test(t));
