@@ -344,11 +344,12 @@ export function creaFogli(api) {
 
   /* ---------- Ricalcolo di un altro pasto: anteprima e applicazione (G1), con recupero del resto (G1b) ---------- */
   /** `vista` (facoltativa) = vista del giorno: con un residuo significativo l'anteprima offre "Recupera il resto" su altri pasti o giorni. */
-  function ricalcolo(proposta, { vista = null } = {}) {
+  function ricalcolo(proposta, { vista = null, ambito: ambitoIniziale = null } = {}) {
     let foglio;
-    let ambito = null; // null = solo il pasto della proposta
+    const soloFuturi = !proposta.slot; // nessun pasto di oggi da ridurre: solo recupero su altri giorni (G1c)
+    let ambito = ambitoIniziale; // null = solo il pasto della proposta
     const kcal = (n) => `${formattaNumero(n)} kcal`;
-    const destinazione = maiuscola(NOMI[proposta.slot]);
+    const destinazione = soloFuturi ? '' : maiuscola(NOMI[proposta.slot]);
     const ml = (id) => !!ctx.catalogo.alimenti.get(id)?.ml;
     const riga = (etichetta, prima, dopo, unita, obiettivo) => h('li', { class: 'oggi-ricalcolo__riga' },
       h('span', {}, etichetta), h('span', { class: 'md-num' }, `${formattaMacro(prima)} → ${formattaMacro(dopo)} ${unita}`), obiettivo && h('span', { class: 'md-secondario md-num' }, obiettivo));
@@ -367,6 +368,7 @@ export function creaFogli(api) {
     const piani = significativo ? proposteRecupero({ catalogo: ctx.catalogo, diario, data, opzioniDi: (iso) => opzioniVista(ctx.store, iso) }, proposta) : {};
     const ETICHETTE = { oggi: 'Anche sugli altri pasti di oggi', domani: 'Domani', giorni2: 'Nei prossimi 2 giorni' };
     const opzioniRecupero = ['oggi', 'domani', 'giorni2'].filter((a) => piani[a]);
+    if (soloFuturi && !piani[ambito]) ambito = opzioniRecupero[0] ?? null;
     const contenuto = h('div', { class: 'md-pila oggi-ricalcolo' });
     const disegna = () => {
       const piano = ambito ? piani[ambito] : null;
@@ -374,12 +376,14 @@ export function creaFogli(api) {
       const completo = piano ? piano.completo : proposta.completo;
       const futuri = !!piano && piano.giorni.some((g) => !g.oggi);
       const corpo = [
-        h('p', {}, `${maiuscola(NOMI[proposta.daSlot])} supera l'obiettivo di circa ${kcal(proposta.kcalDaTogliere)}. Per rientrare nei valori della giornata riduco ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}: ${NOMI[proposta.slot]}.`),
+        h('p', {}, soloFuturi
+          ? `${maiuscola(NOMI[proposta.daSlot])} supera l'obiettivo di circa ${kcal(proposta.kcalDaTogliere)}. Oggi non c'è un altro pasto da ridurre: recupero nei prossimi giorni.`
+          : `${maiuscola(NOMI[proposta.daSlot])} supera l'obiettivo di circa ${kcal(proposta.kcalDaTogliere)}. Per rientrare nei valori della giornata riduco ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}: ${NOMI[proposta.slot]}.`),
         opzioniRecupero.length > 0 && h('div', { class: 'md-pila oggi-recupero' },
-          h('h3', { class: 'oggi-sezione' }, 'Recupera il resto'),
-          h('p', { class: 'md-secondario' }, `Con questo pasto restano circa ${kcal(proposta.residuo.kcal)} in più. Puoi recuperarli anche altrove.`),
+          h('h3', { class: 'oggi-sezione' }, soloFuturi ? 'Recupera' : 'Recupera il resto'),
+          h('p', { class: 'md-secondario' }, soloFuturi ? `Da recuperare circa ${kcal(proposta.residuo.kcal)}.` : `Con questo pasto restano circa ${kcal(proposta.residuo.kcal)} in più. Puoi recuperarli anche altrove.`),
           h('div', { class: 'md-chip-gruppo', role: 'group', 'aria-label': 'Recupera il resto' },
-            [[null, 'Solo questo pasto'], ...opzioniRecupero.map((a) => [a, ETICHETTE[a]])].map(([a, et]) => h('button', {
+            [...(soloFuturi ? [] : [[null, 'Solo questo pasto']]), ...opzioniRecupero.map((a) => [a, ETICHETTE[a]])].map(([a, et]) => h('button', {
               class: `md-chip${ambito === a ? ' md-chip--attivo' : ''}`, type: 'button', 'aria-pressed': String(ambito === a), 'data-recupero': a ?? 'solo',
               onClick: () => { ambito = a; disegna(); } }, et)))),
       ];
@@ -401,14 +405,14 @@ export function creaFogli(api) {
       corpo.push(h('div', { class: 'oggi-barra' },
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => foglio.chiudi() }, 'Annulla'),
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
-          if (piano) api.applica((d) => applicaRecupero(d, piano), `${destinazione} e altri pasti ricalcolati`);
+          if (piano) api.applica((d) => applicaRecupero(d, piano), soloFuturi ? 'Recupero applicato ai prossimi giorni' : `${destinazione} e altri pasti ricalcolati`);
           else api.applica((d) => applicaRicalcolo(d, data, proposta), `${destinazione} ricalcolata`);
           foglio.chiudi();
         } }, 'Applica')));
       contenuto.replaceChildren(...corpo.filter(Boolean));
     };
     disegna();
-    foglio = apriFoglio({ titolo: `Ricalcola ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}`, contenuto, fine: false });
+    foglio = apriFoglio({ titolo: soloFuturi ? 'Recupera nei prossimi giorni' : `Ricalcola ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}`, contenuto, fine: false });
   }
 
   /* ---------- Copia da un altro giorno (F9) ---------- */

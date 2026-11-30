@@ -19,11 +19,14 @@
 //   proposteRecupero(contesto, proposta)                     { oggi, domani, giorni2 }  piani di recupero possibili (null se non c'è nulla da ridurre)
 //   proponiRecupero(contesto, proposta, ambito)              un piano { giorni, scritture, residuo, completo, ... } o null; ambito 'oggi' | 'domani' | 'giorni2'
 //   applicaRecupero(diario, piano)                           nuovo diario con tutte le scritture insieme (un solo Annulla per chi chiama)
+//   proponiSoloRecupero(vista, slot)                         pseudo-proposta (nessun pasto di oggi da ridurre) da passare a proposteRecupero, o null
+//   Il recupero su altri giorni è registrato nel diario del giorno dello sgarro (campo `recuperi`, vedi diario.js) e l'eccesso
+//   di oggi si calcola al netto: dopo "Applica" l'avviso sparisce o mostra solo il residuo vero.
 //   contesto = { catalogo, diario, data, opzioniDi(iso) }    opzioniDi(iso) = opzioni di vistaGiorno per quel giorno
 // Dopo aver scritto un pasto o aggiunto voci basta richiamare queste funzioni sulla nuova vista: il ricalcolo scatta da solo.
 import { arrotonda, zeroNutrienti } from '../nutrizione/calcolo.js';
 import { SLOT } from '../nutrizione/giornata.js';
-import { vistaGiorno, conVociPasto } from './diario.js';
+import { vistaGiorno, conVociPasto, conRecuperi, senzaRecuperiSpenti } from './diario.js';
 import { aggiungiGiorni, giornoSettimana, GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
 
 export const PASSO_G = 5;
@@ -123,6 +126,31 @@ export function riduciVoci(voci, vociBase, kcalDaTogliere, { massimo = Infinity 
 }
 
 /**
+ * Eccesso del pasto al netto di quanto già assorbito: dagli altri pasti ricalcolati dello stesso giorno e dai recuperi
+ * su altri giorni (`vista.recuperate`). -> { netto, kcalDaTogliere } (netto: kcal e macro, scalati se c'è un recupero su altri giorni).
+ */
+function eccessoNetto(vista, sorgente, eccesso) {
+  const assorbito = zeroNutrienti();
+  for (const q of vista.pasti) {
+    if (q.slot === sorgente.slot || q.stato === 'saltato' || q.origine !== 'ricalcolo') continue;
+    for (const k of CHIAVI) assorbito[k] += piu((q.totaliPiano?.[k] ?? 0) - (q.totaliReali ?? q.totali)[k]);
+  }
+  const netto = {};
+  for (const k of CHIAVI) netto[k] = piu(eccesso[k] - assorbito[k]);
+  // Si guida con le kcal; l'eccesso di soli grassi o carboidrati (kcal nel piano) conta solo se è netto, oltre MACRO_SOLO_G,
+  // così un residuo di pochi grammi che il pasto di destinazione non può recuperare non fa ripartire il ricalcolo.
+  const soloMacro = (netto.grassi > MACRO_SOLO_G ? 9 * netto.grassi : 0) + (netto.carboidrati > MACRO_SOLO_G ? 4 * netto.carboidrati : 0);
+  const lordo = Math.max(netto.kcal, soloMacro);
+  const recuperate = vista.recuperate?.kcal ?? 0;
+  const kcalDaTogliere = piu(lordo - recuperate);
+  if (recuperate > 0) {
+    const f = lordo > 0 ? kcalDaTogliere / lordo : 0;
+    for (const k of CHIAVI) netto[k] *= f;
+  }
+  return { netto, kcalDaTogliere };
+}
+
+/**
  * Proposta di ricalcolo per il pasto in eccesso `slot`, riducendo il pasto "successivo" o "precedente" (pranzo/cena non ancora mangiati).
  * `vistaPiano` (facoltativa): vista senza modifiche (vistaPianoPura) per il limite sulle proteine; senza, vale la quantità attuale.
  * Restituisce null se il pasto non supera l'obiettivo, non c'è un pasto di destinazione o non c'è nulla da ridurre.
@@ -136,17 +164,7 @@ export function proponiRicalcolo(vista, slot, direzione, { vistaPiano = null } =
   if (!supera) return null;
   const dest = pastoDestinazione(vista, slot, direzione);
   if (!dest) return null;
-  const assorbito = zeroNutrienti();
-  for (const q of vista.pasti) {
-    if (q.slot === slot || q.stato === 'saltato' || q.origine !== 'ricalcolo') continue;
-    for (const k of CHIAVI) assorbito[k] += piu((q.totaliPiano?.[k] ?? 0) - (q.totaliReali ?? q.totali)[k]);
-  }
-  const netto = {};
-  for (const k of CHIAVI) netto[k] = piu(eccesso[k] - assorbito[k]);
-  // Si guida con le kcal; l'eccesso di soli grassi o carboidrati (kcal nel piano) conta solo se è netto, oltre MACRO_SOLO_G,
-  // così un residuo di pochi grammi che il pasto di destinazione non può recuperare non fa ripartire il ricalcolo.
-  const soloMacro = (netto.grassi > MACRO_SOLO_G ? 9 * netto.grassi : 0) + (netto.carboidrati > MACRO_SOLO_G ? 4 * netto.carboidrati : 0);
-  const kcalDaTogliere = Math.max(netto.kcal, soloMacro);
+  const { netto, kcalDaTogliere } = eccessoNetto(vista, sorgente, eccesso);
   if (kcalDaTogliere < RESIDUO_TRASCURABILE_KCAL) return null;
   const base = vistaPiano?.pasti.find((p) => p.slot === dest.slot)?.voci ?? null;
   const r = riduciVoci(dest.voci, base, kcalDaTogliere);
@@ -168,6 +186,28 @@ export function proponiRicalcolo(vista, slot, direzione, { vistaPiano = null } =
     giorno: { prima: tondo(giornoPrima), dopo: tondo(giornoDopo), obiettivi: vista.obiettivi },
     residuo: { ...rimasto, kcal: residuoKcal },
     completo: residuoKcal < RESIDUO_TRASCURABILE_KCAL,
+  };
+}
+
+/**
+ * Pseudo-proposta per un pasto in eccesso quando oggi non c'è nessun pasto da ridurre (sgarro a cena con pranzo già mangiato,
+ * sgarro nell'ultimo pasto del giorno): niente scrittura oggi, solo il residuo da recuperare su altri giorni (`slot` null).
+ * Si passa a proposteRecupero/proponiRecupero (solo 'domani' e 'giorni2'). Null se il pasto non supera l'obiettivo o l'eccesso è assorbito.
+ */
+export function proponiSoloRecupero(vista, slot) {
+  const sorgente = vista.pasti.find((p) => p.slot === slot);
+  if (!sorgente) return null;
+  const { supera, eccesso } = pastoSupera(sorgente);
+  if (!supera) return null;
+  const { netto, kcalDaTogliere } = eccessoNetto(vista, sorgente, eccesso);
+  if (kcalDaTogliere < RESIDUO_TRASCURABILE_KCAL) return null;
+  const prima = tondoNutr(vista.totali.proiezione);
+  return {
+    daSlot: slot, slot: null, direzione: null, nome: null,
+    eccesso: tondoNutr(netto), kcalDaTogliere: arrotonda(kcalDaTogliere, 0),
+    modifiche: [], vociNuove: null, pasto: null,
+    giorno: { prima, dopo: prima, obiettivi: vista.obiettivi },
+    residuo: { kcal: arrotonda(kcalDaTogliere, 0) }, completo: false,
   };
 }
 
@@ -240,13 +280,15 @@ export function motivoRecupero(dataISO) {
  */
 export function proponiRecupero({ catalogo, diario, data, opzioniDi = () => ({}) }, proposta, ambito) {
   if (!proposta || !AMBITI_RECUPERO.includes(ambito)) return null;
+  const soloFuturi = !proposta.slot; // nessun pasto di oggi da ridurre
+  if (soloFuturi && ambito === 'oggi') return null;
   const vOggi = vistaGiorno(catalogo, diario, data, opzioniDi(data));
   const motivo = motivoRecupero(data);
   let resto = proposta.residuo.kcal;
   const giorni = [];
-  const scritture = [{ data, slot: proposta.slot, vociNuove: proposta.vociNuove, motivo: null }];
+  const scritture = soloFuturi ? [] : [{ data, slot: proposta.slot, vociNuove: proposta.vociNuove, motivo: null }];
   // Oggi: il pasto già ridotto dalla proposta + eventuali altri pasti.
-  const oggiPasti = [{ slot: proposta.slot, nome: proposta.nome, modifiche: proposta.modifiche, vociNuove: proposta.vociNuove, prima: proposta.pasto.prima, dopo: proposta.pasto.dopo }];
+  const oggiPasti = soloFuturi ? [] : [{ slot: proposta.slot, nome: proposta.nome, modifiche: proposta.modifiche, vociNuove: proposta.vociNuove, prima: proposta.pasto.prima, dopo: proposta.pasto.dopo }];
   const toltoOggi = zeroNutrienti();
   for (const k of CHIAVI) toltoOggi[k] = proposta.giorno.prima[k] - proposta.giorno.dopo[k];
   if (ambito === 'oggi') {
@@ -256,7 +298,7 @@ export function proponiRecupero({ catalogo, diario, data, opzioniDi = () => ({})
     for (const k of CHIAVI) toltoOggi[k] += r.tolte[k];
     resto -= r.tolte.kcal;
   }
-  giorni.push({ data, oggi: true, pasti: oggiPasti,
+  if (!soloFuturi) giorni.push({ data, oggi: true, pasti: oggiPasti,
     giorno: { prima: proposta.giorno.prima, dopo: tondoNutr(menoNutr(vOggi.totali.proiezione, toltoOggi)), obiettivi: vOggi.obiettivi, minimoKcal: null } });
   // Giorni successivi: metà del residuo iniziale per giorno.
   const offset = GIORNI_DOPO[ambito];
@@ -270,14 +312,14 @@ export function proponiRecupero({ catalogo, diario, data, opzioniDi = () => ({})
     const r = distribuisciSuPasti(pastiRicalcolabili(v), vistaPianoPura(catalogo, diario, iso, op), Math.min(quota, resto), massimo);
     resto -= r.tolte.kcal;
     if (!r.pasti.length) continue;
-    for (const p of r.pasti) scritture.push({ data: iso, slot: p.slot, vociNuove: p.vociNuove, motivo });
+    for (const p of r.pasti) scritture.push({ data: iso, slot: p.slot, vociNuove: p.vociNuove, motivo, kcal: arrotonda(p.prima.kcal - p.dopo.kcal, 0) });
     giorni.push({ data: iso, oggi: false, pasti: r.pasti,
       giorno: { prima: tondoNutr(v.totali.proiezione), dopo: tondoNutr(menoNutr(v.totali.proiezione, r.tolte)), obiettivi: v.obiettivi, minimoKcal: arrotonda(minimo, 0) } });
   }
-  if (scritture.length === 1) return null;
+  if (scritture.length === (soloFuturi ? 0 : 1)) return null;
   const residuoKcal = arrotonda(piu(resto), 0);
   return {
-    ambito, motivo, kcalDaTogliere: proposta.kcalDaTogliere, giorni, scritture,
+    ambito, motivo, data, kcalDaTogliere: proposta.kcalDaTogliere, giorni, scritture,
     residuo: { kcal: residuoKcal }, completo: residuoKcal < RESIDUO_TRASCURABILE_KCAL,
     recuperate: arrotonda(proposta.residuo.kcal - piu(resto), 0),
   };
@@ -288,9 +330,13 @@ export function proposteRecupero(contesto, proposta) {
   return Object.fromEntries(AMBITI_RECUPERO.map((a) => [a, proponiRecupero(contesto, proposta, a)]));
 }
 
-/** Scrive tutte le riduzioni del piano insieme (origine 'ricalcolo'; i giorni successivi con il motivo). Restituisce un nuovo diario. */
+/**
+ * Scrive tutte le riduzioni del piano insieme (origine 'ricalcolo'; i giorni successivi con il motivo) e registra nel diario del
+ * giorno dello sgarro quante kcal sono state recuperate su altri giorni (campo `recuperi`). Restituisce un nuovo diario.
+ */
 export function applicaRecupero(diario, piano) {
-  let d = diario;
+  let d = senzaRecuperiSpenti(diario);
   for (const s of piano.scritture) d = conVociPasto(d, s.data, s.slot, s.vociNuove, 'ricalcolo', s.motivo ?? undefined);
-  return d;
+  const altri = piano.scritture.filter((s) => s.data !== piano.data && s.kcal > 0).map((s) => ({ data: s.data, slot: s.slot, kcal: s.kcal }));
+  return conRecuperi(d, piano.data, altri);
 }

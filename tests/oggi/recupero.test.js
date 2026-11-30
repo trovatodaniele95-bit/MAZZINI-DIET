@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { catalogoProva } from '../aiuti/fixture.js';
-import { vistaGiorno, conExtra, conStatoPasto, conVociPasto, conScelta } from '../../app/oggi/diario.js';
+import { vistaGiorno, recuperiAttivi, conRecuperi, conExtra, conStatoPasto, conVociPasto, conScelta, copiaGiorno } from '../../app/oggi/diario.js';
 import {
-  proponiRicalcolo, proposteRecupero, proponiRecupero, applicaRecupero, residuoSignificativo, motivoRecupero, riduciVoci,
+  proponiRicalcolo, proponiSoloRecupero, proposteRecupero, proponiRecupero, applicaRecupero, residuoSignificativo, motivoRecupero, riduciVoci,
   vistaPianoPura, QUOTA_MIN_KCAL_GIORNO, QUOTA_MIN_PROTEINE,
 } from '../../app/oggi/ricalcolo.js';
 import { extraFuoriPiano } from '../../app/nutrizione/fuoripiano.js';
@@ -188,4 +188,91 @@ test('proposteRecupero: oggi non disponibile se non ci sono altri pasti; Annulla
   assert.equal(pasto(vista(ripristinato, DOMANI), 'pranzo').modificato, false);
   assert.equal(pasto(vista(ripristinato, DOMANI), 'pranzo').motivo, null);
   assert.equal(pasto(vista(ripristinato, DOMANI), 'cena').motivo, 'recupero di lunedì', 'gli altri restano');
+});
+
+/* ---------- G1c: recupero anche quando oggi non c'è un pasto da ridurre ---------- */
+const cenaSgarro = () => conStatoPasto(conSgarro('cena', { kcal: 900, carboidrati: 90, grassi: 40 }), DATA, 'pranzo', 'mangiato');
+
+test('sgarro a cena con pranzo mangiato: nessun ricalcolo di oggi, proposte solo su domani e 2 giorni', () => {
+  const d = cenaSgarro();
+  const v = vista(d);
+  assert.equal(proponiRicalcolo(v, 'cena', 'precedente', { vistaPiano: vistaPianoPura(cat, d, DATA, {}) }), null);
+  assert.equal(proponiRicalcolo(v, 'cena', 'successivo', {}), null);
+  const prop = proponiSoloRecupero(v, 'cena');
+  assert.ok(prop && prop.slot === null && prop.residuo.kcal > 500);
+  assert.equal(residuoSignificativo(v, prop), true);
+  const tutte = proposteRecupero(contesto(d), prop);
+  assert.equal(tutte.oggi, null);
+  assert.deepStrictEqual(tutte.domani.giorni.map((g) => g.data), [DOMANI], 'nessuna scrittura oggi');
+  assert.deepStrictEqual(tutte.giorni2.giorni.map((g) => g.data), [DOMANI, DOPO]);
+  assert.ok(tutte.domani.scritture.every((s) => s.data === DOMANI && s.kcal > 0));
+  assert.ok(tutte.domani.recuperate > 0);
+  // sgarro nell'ultimo pasto senza pasti da ridurre prima: lo stesso (pranzo saltato)
+  assert.ok(proponiSoloRecupero(vista(conStatoPasto(d, DATA, 'pranzo', 'saltato')), 'cena'));
+  // senza sgarro nessuna proposta
+  assert.equal(proponiSoloRecupero(vista({}), 'cena'), null);
+});
+
+test('recupero su domani: l\'eccesso di oggi si calcola al netto, l\'avviso sparisce o resta il residuo vero', () => {
+  const d = cenaSgarro();
+  const prop = proponiSoloRecupero(vista(d), 'cena');
+  const piano = proponiRecupero(contesto(d), prop, 'giorni2');
+  const nuovo = applicaRecupero(d, piano);
+  const rec = recuperiAttivi(nuovo, DATA);
+  assert.equal(rec.kcal, piano.recuperate, 'registrate le kcal recuperate');
+  assert.deepStrictEqual(rec.date, [DOMANI, DOPO]);
+  assert.ok(nuovo[DATA].recuperi.every((r) => r.slot && r.kcal > 0 && r.data !== DATA));
+  const dopo = proponiSoloRecupero(vista(nuovo), 'cena');
+  if (piano.completo) assert.equal(dopo, null, 'recuperato tutto: nessun avviso');
+  else assert.ok(Math.abs(dopo.kcalDaTogliere - (prop.kcalDaTogliere - piano.recuperate)) <= 2, `residuo vero ${dopo.kcalDaTogliere}`);
+  // un recupero registrato che copre tutto l'eccesso azzera l'avviso
+  const piccolo = conStatoPasto(conSgarro('cena', { kcal: 330, carboidrati: 35, grassi: 15 }), DATA, 'pranzo', 'mangiato');
+  const p1 = proponiSoloRecupero(vista(piccolo), 'cena');
+  assert.ok(p1);
+  const coperto = conRecuperi(conVociPasto(piccolo, DOMANI, 'pranzo', [{ alimentoId: 'pasta-semola', grammi: 50, ruolo: 'A' }], 'ricalcolo', motivoRecupero(DATA)), DATA, [{ data: DOMANI, slot: 'pranzo', kcal: p1.kcalDaTogliere }]);
+  assert.equal(proponiSoloRecupero(vista(coperto), 'cena'), null, 'avviso sparito');
+  assert.equal(vista(coperto).recuperate.kcal, p1.kcalDaTogliere);
+});
+
+test('Ripristina di un pasto recuperato: la quota torna non recuperata e l\'avviso ricompare', () => {
+  const piccolo = conStatoPasto(conSgarro('cena', { kcal: 330, carboidrati: 35, grassi: 15 }), DATA, 'pranzo', 'mangiato');
+  const prima = proponiSoloRecupero(vista(piccolo), 'cena');
+  const piano = proponiRecupero(contesto(piccolo), prima, 'domani');
+  const n1 = applicaRecupero(piccolo, piano);
+  const slotDomani = piano.scritture.map((s) => s.slot);
+  assert.ok(Math.abs(proponiSoloRecupero(vista(n1), 'cena').kcalDaTogliere - (prima.kcalDaTogliere - piano.recuperate)) <= 2);
+  let n2 = n1;
+  for (const slot of slotDomani) n2 = conVociPasto(n2, DOMANI, slot, null); // "Ripristina"
+  assert.equal(recuperiAttivi(n2, DATA).kcal, 0);
+  assert.equal(proponiSoloRecupero(vista(n2), 'cena').kcalDaTogliere, prima.kcalDaTogliere, 'tutta la quota torna da recuperare');
+  // ripristino di uno solo: torna solo la sua quota
+  if (slotDomani.length > 1) {
+    const n3 = conVociPasto(n1, DOMANI, slotDomani[0], null);
+    const attese = piano.scritture.filter((s) => s.slot !== slotDomani[0]).reduce((x, s) => x + s.kcal, 0);
+    assert.equal(recuperiAttivi(n3, DATA).kcal, attese);
+  }
+  // avviso sparito con un recupero che copre tutto, poi Ripristina lo fa ricomparire
+  const coperto = conRecuperi(conVociPasto(piccolo, DOMANI, 'pranzo', [{ alimentoId: 'pasta-semola', grammi: 50, ruolo: 'A' }], 'ricalcolo', motivoRecupero(DATA)), DATA, [{ data: DOMANI, slot: 'pranzo', kcal: prima.kcalDaTogliere }]);
+  assert.equal(proponiSoloRecupero(vista(coperto), 'cena'), null);
+  assert.ok(proponiSoloRecupero(vista(conVociPasto(coperto, DOMANI, 'pranzo', null)), 'cena'), 'avviso di nuovo');
+  // un recupero spento non rivive se il pasto viene ricalcolato di nuovo: applicaRecupero lo pota
+  const spento = conRecuperi(piccolo, DATA, [{ data: DOMANI, slot: 'pranzo', kcal: 999 }]);
+  const rinnovato = applicaRecupero(spento, proponiRecupero(contesto(spento), proponiSoloRecupero(vista(spento), 'cena'), 'domani'));
+  assert.ok(rinnovato[DATA].recuperi.every((r) => r.kcal < 999), 'quota spenta eliminata');
+});
+
+test('dati vecchi senza il campo recuperi: stesso comportamento di prima', () => {
+  const { d, v, proposta } = scenario();
+  assert.equal(d[DATA].recuperi, undefined);
+  assert.deepStrictEqual(v.recuperate, { kcal: 0, date: [] });
+  assert.equal(recuperiAttivi({}, DATA).kcal, 0);
+  assert.equal(recuperiAttivi(undefined, DATA).kcal, 0);
+  assert.ok(proposta && proposta.kcalDaTogliere > 500, 'ricalcolo normale invariato');
+  // il recupero registrato con un sgarro che ha pasto di destinazione riduce il residuo successivo
+  const piano = proponiRecupero(contesto(d), proposta, 'domani');
+  const nuovo = applicaRecupero(d, piano);
+  const dopo = proponiRicalcolo(vista(nuovo), 'pranzo', 'successivo', { vistaPiano: vistaPianoPura(cat, nuovo, DATA, {}) });
+  assert.ok(!dopo || dopo.kcalDaTogliere < 20 || dopo.kcalDaTogliere <= proposta.residuo.kcal - piano.recuperate + 25);
+  // copiare il giorno non porta con sé i recuperi
+  assert.equal(copiaGiorno(nuovo, DATA, '2026-12-10')['2026-12-10'].recuperi, undefined);
 });
