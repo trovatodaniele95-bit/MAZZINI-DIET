@@ -2,7 +2,7 @@
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
-const VERSIONE = 'v-912ecc911a';
+const VERSIONE = 'v-706b104dd6';
 const ELENCO = [
   './',
   './claude/claude.css',
@@ -26,19 +26,27 @@ const ELENCO = [
   './icone/icona-192.png',
   './icone/icona-512.png',
   './icone/icona-maskable-512.png',
+  './impostazioni/alimenti.js',
   './impostazioni/componenti.js',
   './impostazioni/impostazioni.css',
   './impostazioni/schermata.js',
   './index.html',
   './manifest.webmanifest',
+  './nucleo/alimenti-utente.js',
+  './nucleo/annulla.js',
+  './nucleo/backup.js',
   './nucleo/date.js',
   './nucleo/dati.js',
   './nucleo/icone.js',
   './nucleo/main.js',
+  './nucleo/migrazioni.js',
   './nucleo/numeri.js',
+  './nucleo/registro-errori.js',
   './nucleo/registro.js',
   './nucleo/router.js',
+  './nucleo/sicurezza.js',
   './nucleo/store.js',
+  './nucleo/tema-iniziale.js',
   './nucleo/ui.js',
   './nutrizione/calcolo.js',
   './nutrizione/giornata.js',
@@ -47,6 +55,8 @@ const ELENCO = [
   './oggi/diario.js',
   './oggi/oggi.css',
   './oggi/schermata.js',
+  './onboarding/onboarding.css',
+  './onboarding/schermata.js',
   './progressi/grafico.js',
   './progressi/progressi.css',
   './progressi/schermata.js',
