@@ -25,6 +25,7 @@ export async function monta(contenitore, ctx, rotta) {
   let origine = 'testo';
   let anteprima = null; // {risultato}
   let errore = '';
+  let svuotaAppunti = true; // dopo l'import da appunti, con consenso (casella), il testo con peso e sonno non resta negli appunti (W18)
 
   const area = h('textarea', {
     class: 'md-campo sa__testo', id: 'sa-testo', rows: '5', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off',
@@ -108,6 +109,9 @@ export async function monta(contenitore, ctx, rotta) {
         h('ul', { class: 'sa__elenco' }, righeAllenamenti),
         h('p', { class: 'sa__nota' }, 'In Oggi i giorni con allenamento potranno proporti il giorno ON.')),
       ...noteAnteprima(anteprima),
+      origine === 'appunti' && h('label', { class: 'sa__svuota' },
+        h('input', { type: 'checkbox', checked: svuotaAppunti, onChange: (e) => { svuotaAppunti = e.target.checked; } }),
+        h('span', {}, 'Svuota gli appunti dopo l\'import (i dati di Salute non restano copiati)')),
       h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Importa'),
     ].filter(Boolean));
   }
@@ -121,7 +125,11 @@ export async function monta(contenitore, ctx, rotta) {
       store.aggiorna('salute-log', (log) => [...(Array.isArray(log) ? log : []),
         { il: new Date().toISOString(), giorni: n, allenamenti: conta(anteprima.allenamenti), scartati: anteprima.scartati, origine }].slice(-20), []);
       const na = conta(anteprima.allenamenti);
-      toast(`Importati ${n} ${n === 1 ? 'giorno' : 'giorni'}${na ? ` e ${na} ${na === 1 ? 'allenamento' : 'allenamenti'}` : ''}`, { tipo: 'ok' });
+      let svuotati = false;
+      if (origine === 'appunti' && svuotaAppunti) {
+        try { navigator.clipboard.writeText('').catch(() => {}); svuotati = true; } catch { /* appunti non scrivibili */ }
+      }
+      toast(`Importati ${n} ${n === 1 ? 'giorno' : 'giorni'}${na ? ` e ${na} ${na === 1 ? 'allenamento' : 'allenamenti'}` : ''}${svuotati ? ' e appunti svuotati' : ''}`, { tipo: 'ok' });
       ctx.naviga('progressi');
     } catch (e) {
       toast(e.message, { tipo: 'errore' });

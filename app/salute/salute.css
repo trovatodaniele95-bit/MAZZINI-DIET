@@ -15,3 +15,5 @@
 .sa__nota { font-size: 0.875rem; color: var(--md-testo-2); }
 .sa__elenco { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--md-s1, 4px); font-size: 0.875rem; }
 .sa__allenamenti { display: flex; flex-direction: column; gap: var(--md-s2); }
+.sa__svuota { display: flex; align-items: center; gap: var(--md-s3); min-height: 44px; font-size: 0.875rem; }
+.sa__svuota input { width: 24px; height: 24px; flex: none; accent-color: var(--md-accento); }

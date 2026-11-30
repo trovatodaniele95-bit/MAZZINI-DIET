@@ -6,7 +6,7 @@ import { validaRicettaClaude, aggiungiARicetteUtente } from './ricetta.js';
 import { formattaData } from '../nucleo/date.js';
 import { formattaKcal, formattaNumero } from '../nucleo/numeri.js';
 
-const PROFILO_PREDEFINITO = { nome: 'Daniele', altezzaCm: null, annoNascita: null, note: '' };
+const PROFILO_PREDEFINITO = { nome: '', altezzaCm: null, annoNascita: null, note: '' };
 const ATTESA_RIPIEGO_MS = 1500;
 const DURATA_COPIATO_MS = 2000;
 const MODALITA = [
