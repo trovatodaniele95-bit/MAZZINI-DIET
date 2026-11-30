@@ -55,7 +55,9 @@ async function controlla(page, etichetta) {
       const cs = getComputedStyle(e); if (cs.visibility === 'hidden' || e.closest('[hidden]')) continue;
       if (e.type === 'checkbox' && e.closest('label') && e.closest('label').getBoundingClientRect().height >= 43.5) continue;
       const nome = (e.getAttribute('aria-label') || e.innerText || e.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 30);
-      if (r.width < 43.5 || r.height < 43.5) piccoli.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${Math.round(r.width)}×${Math.round(r.height)} "${nome}"`);
+      // L'interruttore .md-sw è 51×31 ma il bersaglio è esteso da ::before (inset -9px -4px): 59×49.
+      const piu = e.classList.contains('md-sw') ? [8, 18] : [0, 0];
+      if (r.width + piu[0] < 43.5 || r.height + piu[1] < 43.5) piccoli.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${Math.round(r.width)}×${Math.round(r.height)} "${nome}"`);
       if (/^(input|select|textarea)$/i.test(e.tagName) && parseFloat(cs.fontSize) < 16) zoom.push(`${e.tagName} ${cs.fontSize} "${nome}"`);
     }
     const largo = document.documentElement.scrollWidth - document.documentElement.clientWidth;

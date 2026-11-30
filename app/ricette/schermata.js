@@ -188,11 +188,11 @@ async function montaElenco(contenitore, ctx) {
     };
     campo.addEventListener('input', disegna);
     disegna();
-    const interruttore = h('button', { class: 'ric-interruttore', type: 'button', role: 'switch', 'aria-checked': String(maxMancanti === 1), onClick: () => {
-      maxMancanti = maxMancanti ? 0 : 1;
-      interruttore.setAttribute('aria-checked', String(maxMancanti === 1));
+    const sw = ctx.ui.interruttore({ acceso: maxMancanti === 1, etichetta: 'Anche con 1 ingrediente mancante', onCambio: (v) => {
+      maxMancanti = v ? 1 : 0;
       aggiornaConta();
-    } }, h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Anche con 1 ingrediente mancante');
+    } });
+    const interruttore = h('div', { class: 'md-riga ric-interruttore' }, h('span', { class: 'ric-interruttore__testo' }, 'Anche con 1 ingrediente mancante'), sw);
     let foglio;
     mostra.addEventListener('click', () => {
       frigo = { disponibili: new Set(selezione), maxMancanti };
@@ -287,8 +287,8 @@ async function montaDettaglio(contenitore, ctx, id) {
         const on = onPranzo[i];
         const cambia = !v.qb && on.grammi !== v.grammi;
         return h('tr', {}, h('td', {}, nomeAl(v.alimentoId)),
-          h('td', { class: 'ric-tabella__n md-num' }, v.qb ? 'q.b.' : formattaQuantita(v.grammi, { ml: ml(v.alimentoId) })),
-          h('td', { class: 'ric-tabella__n md-num' + (cambia ? ' ric-tabella__cambia' : '') }, v.qb ? 'q.b.' : formattaQuantita(on.grammi, { ml: ml(v.alimentoId) })));
+          h('td', { class: 'ric-tabella__n md-num', 'data-et': 'OFF' }, v.qb ? 'q.b.' : formattaQuantita(v.grammi, { ml: ml(v.alimentoId) })),
+          h('td', { class: 'ric-tabella__n md-num' + (cambia ? ' ric-tabella__cambia' : ''), 'data-et': 'Pranzo ON' }, v.qb ? 'q.b.' : formattaQuantita(on.grammi, { ml: ml(v.alimentoId) })));
       }),
       paneCena && h('tr', { class: 'ric-tabella__nota' }, h('td', { colspan: '3' }, `Cena ON: +${formattaQuantita(paneCena.grammi)} ${nomeAl(paneCena.alimentoId).toLowerCase()}`))));
 
@@ -381,8 +381,8 @@ async function montaDettaglio(contenitore, ctx, id) {
       èUtente && h('span', { class: 'md-badge md-badge--on' }, 'tua'),
       èModificata && h('span', { class: 'md-badge md-badge--off' }, 'modificata')),
     h('section', { class: 'md-card md-pila' }, kcalLinea('OFF', tOff), kcalLinea('Pranzo ON', tOnP), kcalLinea('Cena ON', tOnC)),
-    h('section', { class: 'md-card' }, h('h2', { class: 'md-card__titolo' }, 'Ingredienti'), tabella),
-    r.procedimento && h('section', { class: 'md-card' }, h('h2', { class: 'md-card__titolo' }, 'Procedimento'), h('p', {}, r.procedimento)),
+    h('section', { class: 'md-card' }, h('h2', { class: 'md-card__titolo ric-ch' }, 'Ingredienti'), tabella),
+    r.procedimento && h('section', { class: 'md-card' }, h('h2', { class: 'md-card__titolo ric-ch' }, 'Procedimento'), h('p', {}, r.procedimento)),
     (r.tag ?? []).length > 0 && h('div', { class: 'md-chip-gruppo' }, r.tag.map((t) => h('span', { class: 'md-chip' }, t))),
     r.nota && avviso('info', r.nota),
     h('div', { class: 'ric-dettaglio__azioni' },

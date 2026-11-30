@@ -258,11 +258,10 @@ summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
 label:has(> input[type="checkbox"], > input[type="radio"]) { min-height: 44px; }
 input[type="checkbox"], input[type="radio"] { min-width: 22px; min-height: 22px; }
 
-/* Barre fisse delle schermate (ricette, spesa, costruttore, oggi): vetro al posto del fondo pieno, finché D4 non le porta nei loro file. */
-.ric-fisso, .sp__testata, .sp__barra-fissa, .cos-barra, .oggi-barra {
+/* Barre fisse: le regole di Ricette, Spesa e Costruttore stanno ora nei CSS delle loro schermate (D4); resta solo quella di Oggi, gestita dalla sua schermata. */
+.oggi-barra {
   background: var(--md-vetro-barra); -webkit-backdrop-filter: var(--md-bf); backdrop-filter: var(--md-bf);
 }
-.sp__barra-fissa::before { background: none; }
 
 /* Interruttore (role="switch"): 51×31 come nel riferimento; il bersaglio è esteso a 44 px con ::before. Vedi interruttore() in nucleo/ui.js. */
 .md-sw {

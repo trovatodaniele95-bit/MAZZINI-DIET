@@ -1,21 +1,24 @@
 /* Schermata Spesa (SPEC §6.4). Solo token del design system. */
 .sp { display: flex; flex-direction: column; gap: var(--md-s4); }
 .sp__corpo, .sp__sezione { display: flex; flex-direction: column; gap: var(--md-s3); }
-.sp__giorno { display: flex; flex-direction: column; gap: var(--md-s2); padding: var(--md-s3); }
+.sp__giorno { display: flex; flex-direction: column; gap: var(--md-s2); }
+.sp__giorno-testa strong { font-size: var(--md-t-titoletto); font-weight: var(--md-w-semibold); }
 .sp__giorno-testa { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); flex-wrap: wrap; }
 .sp__pasti { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--md-s2) var(--md-s3); }
 .sp__ab-gruppo { display: flex; gap: var(--md-s2); }
 .sp__ab { min-width: 44px; min-height: 44px; justify-content: center; }
 .sp__etichetta { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
 .sp__nomi { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
-.sp__opzioni { display: flex; flex-direction: column; gap: var(--md-s3); padding: var(--md-s3); }
+.sp__opzioni { display: flex; flex-direction: column; gap: var(--md-s3); }
 .sp__riga { display: flex; align-items: center; gap: var(--md-s3); }
 .sp__riga .sp__dolce { flex: 1; min-width: 0; }
-.sp__check { display: inline-flex; align-items: center; gap: var(--md-s2); min-height: 44px; }
+.sp__check { display: flex; align-items: center; gap: var(--md-s3); min-height: 48px; }
+.sp__check-etichetta { flex: 1; min-width: 0; }
 .sp__check input { width: 22px; height: 22px; accent-color: var(--md-accento); flex: none; }
 .sp__riepilogo, .sp__nota { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
 .sp__reparto { display: flex; flex-direction: column; gap: var(--md-s2); }
-.sp__reparto-titolo { font-size: var(--md-t-nota); font-weight: var(--md-w-bold); letter-spacing: .08em; text-transform: uppercase; color: var(--md-testo-2); margin: 0; }
+.sp__reparto-titolo { font-size: var(--md-t-nota); font-weight: var(--md-w-semibold); color: var(--md-testo-2); margin: 0 var(--md-s1); } /* intestazione di sezione (.ch del riferimento) */
+.md-card > .sp__reparto-titolo { margin: 0; }
 .sp__quantita { font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
 /* Segmentato a 3 voci (A14): a testo molto grande le voci vanno a capo invece di sovrapporsi (C1). */
 .sp .md-seg { flex-wrap: wrap; }
@@ -30,28 +33,25 @@
 .sp__scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .sp__scorc { min-height: 44px; }
 .sp__scorc--azzera { color: var(--md-testo-2); }
-/* Barra fissa sopra la tab bar: l'azione principale resta sempre a portata di pollice (U18). */
+/* Barra fissa sopra la tab bar: l'azione principale resta sempre a portata di pollice (U18). Capsula di vetro (la sfocatura è dichiarata qui, non nel blocco di compatibilità). */
 .sp__barra-fissa {
   position: sticky; z-index: 5; bottom: calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom) + var(--md-s2));
-  padding: var(--md-s2) 0; background: var(--md-sfondo, var(--md-superficie)); border-radius: var(--md-raggio-s);
+  padding: var(--md-s2); border-radius: 34px;
+  background: var(--md-vetro-barra); -webkit-backdrop-filter: var(--md-bf); backdrop-filter: var(--md-bf);
 }
-/* Sfumatura sopra il pulsante: le card che scorrono sotto non vengono tagliate di netto (A14). */
-.sp__barra-fissa::before {
-  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; pointer-events: none;
-  background: linear-gradient(to top, var(--md-sfondo) 0%, transparent 100%);
-}
-.sp__menu-voce { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; min-height: 56px; }
+.sp__menu-voce { min-height: 64px; }
+.sp__menu-voce .md-voce__corpo { display: flex; flex-direction: column; gap: 2px; }
+.sp__menu-voce > .md-icona { width: 20px; height: 20px; color: var(--md-testo-2); }
 .sp__menu-titolo { font-weight: var(--md-w-semibold); }
-.sp__menu-dettaglio { font-size: var(--md-t-nota); color: var(--md-testo-2); font-weight: var(--md-w-normale); }
 .sp__sotto { display: flex; flex-direction: column; }
 /* Lista: riga interamente toccabile (U8), casella con bordo forte, testata fissa con avanzamento e Condividi (U19). */
 .sp__testata {
   position: sticky; z-index: 5; top: calc(var(--md-alt-header) + env(safe-area-inset-top));
-  display: flex; align-items: center; gap: var(--md-s3); padding: var(--md-s2) 0;
-  background: var(--md-sfondo); border-bottom: 1px solid var(--md-bordo);
+  display: flex; align-items: center; gap: var(--md-s3); padding: var(--md-s2) var(--md-s2) var(--md-s2) var(--md-s4); border-radius: var(--md-raggio);
+  background: var(--md-vetro-barra); -webkit-backdrop-filter: var(--md-bf); backdrop-filter: var(--md-bf);
 }
 .sp__testata-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sp__avanzamento { font-size: var(--md-t-titoletto); }
+.sp__avanzamento { font-size: var(--md-t-titoletto); font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
 .sp__voce--tocco { padding: 0; min-height: 56px; }
 .sp__tocco {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--md-s3); min-height: 56px; padding: var(--md-s2) var(--md-s4);
@@ -85,6 +85,7 @@
 /* Ospiti per pasto: "Aggiungi persona" oppure − N ospiti + (pulsanti da 44 px). */
 .sp__ospiti-riga { grid-column: 1 / -1; display: flex; }
 .sp__ospiti { display: inline-flex; align-items: center; gap: var(--md-s1); flex: none; }
+.sp__ospiti .md-btn--icona { border-radius: 50%; padding: 0; font-size: var(--md-t-titolo-2); line-height: 1; color: var(--md-accento-testo); }
 .sp__ospiti-valore { min-width: 5.6em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: var(--md-w-semibold); }
 .sp__ospiti-aggiungi { color: var(--md-accento-testo); }
 .sp__ospiti-multi { display: flex; justify-content: center; }
@@ -103,3 +104,7 @@
 .sp__dolce-chip { min-height: 44px; }
 .sp__dolce-riga .sp__dolce { flex: 1 1 12em; min-width: 0; min-height: 44px; }
 .sp__dolce-persone { flex: 1 1 100%; justify-content: flex-end; }
+
+/* Righe dentro un <li> (menu «Altro», fogli): il filo sfumato sta sulla riga, non sull'ultimo figlio. */
+.md-lista > li > .md-voce { border-bottom: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
+.md-lista > li:last-child > .md-voce { border-bottom: 0; }

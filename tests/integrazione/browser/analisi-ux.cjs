@@ -126,7 +126,9 @@ async function bersagliPagina(page) {
       const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
       const cs = getComputedStyle(e); if (cs.visibility === 'hidden') continue;
       const nome = (e.getAttribute('aria-label') || e.innerText || e.placeholder || '').trim().replace(/\s+/g, ' ').slice(0, 36);
-      if (r.width < 43.5 || r.height < 43.5) piccoli.push({ el: e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : ''), w: Math.round(r.width), h: Math.round(r.height), nome });
+      // L'interruttore .md-sw è 51×31 ma il bersaglio è esteso da ::before (inset -9px -4px): 59×49.
+      const piu = e.classList.contains('md-sw') ? [8, 18] : [0, 0];
+      if (r.width + piu[0] < 43.5 || r.height + piu[1] < 43.5) piccoli.push({ el: e.tagName.toLowerCase() + (e.className ? '.' + String(e.className).split(' ')[0] : ''), w: Math.round(r.width), h: Math.round(r.height), nome });
       if (/^(input|select|textarea)$/i.test(e.tagName) && parseFloat(cs.fontSize) < 16) zoom.push({ el: e.tagName, px: cs.fontSize, nome });
       if (/^(input|select|textarea)$/i.test(e.tagName) && e.type !== 'hidden') {
         const lab = e.getAttribute('aria-label') || e.getAttribute('aria-labelledby') || (e.id && document.querySelector(`label[for="${e.id}"]`)) || e.closest('label');

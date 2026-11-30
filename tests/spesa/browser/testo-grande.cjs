@@ -57,9 +57,10 @@ const esiti = [];
       assert.equal(await page.locator('.md-foglio .sp__menu-voce').count(), 2);
       await foto('spesa-34px-altro');
       await page.locator('.md-foglio button', { hasText: 'Chiudi' }).tap();
-      const sfumatura = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.sp__barra-fissa'), '::before'); return { img: s.backgroundImage, h: s.height }; });
-      assert.match(sfumatura.img, /linear-gradient/);
-      assert.equal(sfumatura.h, '24px');
+      // La barra fissa è una capsula di vetro (D4): sfocatura dichiarata nel CSS della Spesa.
+      const barra = await page.evaluate(() => { const e = document.querySelector('.sp__barra-fissa'); const c = getComputedStyle(e); return { bf: c.backdropFilter || c.webkitBackdropFilter, pos: c.position }; });
+      assert.equal(barra.pos, 'sticky');
+      assert.match(barra.bf, /blur/);
     });
 
     await prova('Ricetta e editor: un solo Indietro e un solo titolo (A2), nessuno scorrimento orizzontale a 34 px', async () => {
