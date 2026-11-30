@@ -144,7 +144,12 @@ export async function monta(contenitore, ctx, rotta) {
         segmentato({ etichetta: 'Tipo di giorno', valore: v.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
           onCambio: (t) => scriviDiario((d) => conScelta(d, data, { tipo: t })) }),
         h('button', { class: 'oggi-pizza', type: 'button', role: 'checkbox', 'aria-checked': String(v.pizza),
-          onClick: () => scriviDiario((d) => conScelta(d, data, { pizza: !v.pizza })) },
+          onClick: () => scriviDiario((d) => {
+            const ammessi = ctx.catalogo.menu.pizza.dolciAmmessi ?? [];
+            const cambio = { pizza: !v.pizza };
+            if (!v.pizza && v.scelte.dolce && !ammessi.includes(v.scelte.dolce)) cambio.dolce = ammessi[0] ?? null;
+            return conScelta(d, data, cambio);
+          }) },
         h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Stasera pizza')));
   }
 
@@ -228,7 +233,7 @@ export async function monta(contenitore, ctx, rotta) {
 
   function schedaDolce(v) {
     const dolci = ctx.catalogo.piano.dolci;
-    const ammessi = v.pizza ? dolci.filter((d) => (ctx.catalogo.menu.pizza.dolciAmmessi ?? []).includes(d.id)) : dolci;
+    const ammessi = v.pizza ? dolci.filter((d) => (ctx.catalogo.menu.pizza.dolciAmmessi ?? []).includes(d.id) || d.id === v.scelte.dolce) : dolci;
     const pasto = v.pasti.find((p) => p.slot === 'dolce');
     const selettore = h('select', { class: 'md-campo', 'aria-label': 'Dolce' },
       h('option', { value: '' }, 'Nessun dolce'),
