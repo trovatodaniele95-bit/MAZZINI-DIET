@@ -4,7 +4,9 @@ import { PREFERITI_PREDEFINITO, normalizzaPreferiti, èRicettaPreferita, alterna
 import { disegnaEditor, prendiBozza, RICETTE_UTENTE_PREDEFINITO, TAG_VOCABOLARIO, CUCINE, nuovoId } from './editor.js';
 import { vociPasto } from '../nutrizione/pasti.js';
 import { calcolaVoci, sommaNutrienti, arrotondaNutrienti } from '../nutrizione/calcolo.js';
-import { conScelta, conVociPasto } from '../oggi/diario.js';
+import { conScelta, conVociPasto, vistaGiorno, vociPerse } from '../oggi/diario.js';
+import { opzioniVista } from '../oggi/opzioni.js';
+import { conPianoDaVista } from '../piano/settimana.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 
 export const titolo = 'Ricette';
@@ -288,19 +290,31 @@ async function montaDettaglio(contenitore, ctx, id) {
   const usaOggi = async (slot) => {
     try {
       const oggi = ctx.oggiISO();
-      const giorno = ctx.store.leggi('diario', {})[oggi] ?? {};
-      if (giorno.pizza && slot === 'pranzo') {
+      const diario = ctx.store.leggi('diario', {});
+      const op = opzioniVista(ctx.store, oggi);
+      // Stessi valori che Oggi mostra: tipo e pizza possono venire dal piano della settimana o dai giorni ON abituali, non solo dal diario.
+      const prima = vistaGiorno(cat, diario, oggi, op);
+      let nuovo; let messaggio;
+      if (prima.pizza && slot === 'pranzo') {
         // Giorno pizza: il pranzo diventa questa ricetta (voci del pasto), la pizza resta per cena.
-        const voci = vociPasto(cat, id, { tipo: giorno.tipo ?? 'OFF', pasto: 'pranzo' });
-        ctx.store.scrivi('diario', conVociPasto(ctx.store.leggi('diario', {}), oggi, 'pranzo', voci, 'ricetta'));
-        toast('Impostata come pranzo di oggi; stasera resta la pizza', { tipo: 'ok' });
-        ctx.naviga('oggi');
-        return;
+        const voci = vociPasto(cat, id, { tipo: prima.tipo, pasto: 'pranzo' });
+        nuovo = conVociPasto(diario, oggi, 'pranzo', voci, 'ricetta');
+        messaggio = 'Impostata come pranzo di oggi; stasera resta la pizza';
+        if (prima.pasti.find((p) => p.slot === 'pranzo')?.modificato
+          && !(await conferma('I grammi modificati del pranzo tornano al piano. Continuare?', { ok: 'Continua' }))) return;
+      } else {
+        if (prima.pizza && !(await conferma('Stasera è prevista la pizza: vuoi sostituirla con questa ricetta?', { ok: 'Sostituisci' }))) return;
+        nuovo = conScelta(diario, oggi, prima.pizza ? { cena: id, pizza: false } : { [slot]: id }, { tipo: prima.tipo, pizza: prima.pizza });
+        messaggio = `Impostata come ${slot} di oggi`;
+        const perse = vociPerse(prima, vistaGiorno(cat, nuovo, oggi, op));
+        if (perse.length && !(await conferma(`I grammi modificati di ${perse.map((p) => p.nome.toLowerCase()).join(' e ')} tornano al piano. Continuare?`, { ok: 'Continua' }))) return;
       }
-      if (giorno.pizza && !(await conferma('Stasera è prevista la pizza: vuoi sostituirla con questa ricetta?', { ok: 'Sostituisci' }))) return;
-      const scelta = giorno.pizza ? { cena: id, pizza: false } : { [slot]: id };
-      ctx.store.scrivi('diario', conScelta(ctx.store.leggi('diario', {}), oggi, scelta));
-      toast(`Impostata come ${slot} di oggi`, { tipo: 'ok' });
+      const dopo = vistaGiorno(cat, nuovo, oggi, op);
+      // Diario e piano della settimana restano allineati (come "Altra…" in Oggi): la Spesa "dalla settimana" vede la nuova ricetta.
+      ctx.annullabile(['diario', 'pianoSettimana'], () => {
+        ctx.store.scrivi('diario', nuovo);
+        ctx.store.scrivi('pianoSettimana', conPianoDaVista(ctx.store.leggi('pianoSettimana', {}), dopo));
+      }, messaggio);
       ctx.naviga('oggi');
     } catch (e) { toast(e.message, { tipo: 'errore' }); }
   };
