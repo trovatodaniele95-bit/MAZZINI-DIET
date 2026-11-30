@@ -1,5 +1,5 @@
 // Schermata Oggi (SPEC §6.1).
-import { statoKcalConSoglia, vistaGiorno, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse } from './diario.js';
+import { statoKcalConSoglia, vistaGiorno, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse, dolciSceglibili, etichettaDolce } from './diario.js';
 import { opzioniVista } from './opzioni.js';
 import { pastoSupera, proposteRicalcolo, vistaPianoPura } from './ricalcolo.js';
 import { creaFogli } from './fogli.js';
@@ -321,12 +321,11 @@ export async function monta(contenitore, ctx, rotta) {
   }
 
   function schedaDolce(v) {
-    const dolci = ctx.catalogo.piano.dolci;
-    const ammessi = v.pizza ? dolci.filter((d) => (ctx.catalogo.menu.pizza.dolciAmmessi ?? []).includes(d.id) || d.id === v.scelte.dolce) : dolci;
+    const ammessi = dolciSceglibili(ctx.catalogo, { pizza: v.pizza, corrente: v.scelte.dolce });
     const pasto = v.pasti.find((p) => p.slot === 'dolce');
     const selettore = h('select', { class: 'md-campo', 'aria-label': 'Dolce' },
       h('option', { value: '' }, 'Nessun dolce'),
-      ammessi.map((d) => h('option', { value: d.id, selected: v.scelte.dolce === d.id }, d.nome)));
+      ammessi.map((d) => h('option', { value: d.id, selected: v.scelte.dolce === d.id }, etichettaDolce(d))));
     selettore.addEventListener('change', () => cambiaScelta({ dolce: selettore.value || null }, selettore.value ? 'Dolce cambiato' : 'Dolce tolto'));
     if (!pasto) {
       return h('article', { class: 'md-card oggi-pasto', dataset: { slot: 'dolce' } },
