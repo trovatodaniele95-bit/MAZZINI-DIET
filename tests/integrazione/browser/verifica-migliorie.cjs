@@ -172,8 +172,7 @@ const sicuro = async (nome, fn) => { try { await fn(); } catch (e) { risultati.p
     const fogli = [['grammi', () => page.locator('article[data-slot="pranzo"]').getByRole('button', { name: 'Modifica grammi' })],
       ['altra', () => page.locator('article[data-slot="pranzo"] .md-seg__opt', { hasText: 'Altra' })],
       ['extra', () => page.getByRole('button', { name: 'Aggiungi alimento extra' })],
-      ['fuori-casa', () => page.getByRole('button', { name: 'Fuori casa' })],
-      ['copia', () => page.getByRole('button', { name: 'Copia da…' })],
+      ['altro', () => page.locator('.oggi-strumenti').getByRole('button', { name: 'Altro' })],
       ['frequenze', () => page.locator('.oggi-settimana')],
       ['claude', () => page.getByRole('button', { name: 'Chiedi a Claude' })]];
     for (const [nome, loc] of fogli) {

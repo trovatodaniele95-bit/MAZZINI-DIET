@@ -9,10 +9,10 @@ import { PRESET_FUORI_CASA, extraFuoriCasa } from '../nutrizione/fuoricasa.js';
 import { effettoCenaON } from '../nutrizione/cena-on.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
+import { COLORE_STATO } from '../nucleo/ui.js';
 import { elencoFiltrato } from '../ricette/filtri.js';
 import { normalizzaPreferiti, alternaAlimento, ultimiAlimenti, scorciatoie } from '../ricette/preferiti.js';
 
-const COLORE = { sotto: 'var(--md-testo-2)', ok: 'var(--md-ok)', sopra: 'var(--md-attenzione)' };
 
 export function creaFogli(api) {
   const { ctx, data } = api;
@@ -251,7 +251,7 @@ export function creaFogli(api) {
       h('p', { class: 'md-secondario' }, `Settimana dal ${formattaData(lun)}: pasti previsti o mangiati (i saltati non contano). Gli indicatori non sono blocchi.`),
       h('ul', { class: 'oggi-freq' }, righe.map((r) => h('li', { class: 'oggi-freq__riga' },
         h('span', {}, r.etichetta),
-        h('span', { class: 'md-num', style: `color:${COLORE[r.stato]}` }, `${r.n}/${r.min === r.max ? r.max : `${r.min}–${r.max}`}`),
+        h('span', { class: 'md-num', style: `color:${COLORE_STATO[r.stato]}` }, `${r.n}/${r.min === r.max ? r.max : `${r.min}–${r.max}`}`),
         h('span', { class: 'md-secondario' }, r.stato === 'sopra' ? 'oltre il piano' : r.stato === 'ok' ? 'nel piano' : 'da fare')))),
       avvisi.map((a) => h('div', { class: 'md-avviso md-avviso--attenzione' }, icona('info'), h('div', {}, a.testo))),
       h('a', { class: 'md-btn md-btn--secondario md-btn--blocco', href: '#/oggi/settimana', onClick: () => foglio.chiudi() }, 'Pianifica la settimana'),
@@ -261,5 +261,15 @@ export function creaFogli(api) {
     foglio = apriFoglio({ titolo: 'Frequenze della settimana', contenuto });
   }
 
-  return { grammi, ricetta, frutto, extra, fuoriCasa, copia, settimana };
+  /* ---------- Altro: azioni secondarie del giorno (A6) ---------- */
+  function altro() {
+    let foglio;
+    const voce = (testo, dettaglio, apri) => h('li', {}, h('button', { class: 'md-voce', type: 'button', onClick: () => { foglio.chiudi(); apri(); } },
+      h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, testo), h('span', { class: 'md-voce__dettaglio' }, dettaglio))));
+    foglio = apriFoglio({ titolo: 'Altro', contenuto: h('ul', { class: 'md-lista' },
+      voce('Copia da…', 'Riprendi i pasti di un altro giorno', copia),
+      voce('Fuori casa', 'Aggiungi un pasto o una bevanda fuori casa', fuoriCasa)) });
+  }
+
+  return { grammi, ricetta, frutto, extra, fuoriCasa, copia, settimana, altro };
 }

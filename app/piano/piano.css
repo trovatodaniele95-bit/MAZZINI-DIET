@@ -1,15 +1,15 @@
 /* Piano della settimana (prefisso piano-; riusa le classi oggi- per data e pizza) */
 .piano { gap: var(--md-s3); }
-.piano__freq { display: flex; flex-direction: column; gap: var(--md-s1); font-size: 0.875rem; }
-.piano__avviso { color: var(--md-attenzione); font-weight: 600; }
+.piano__freq { display: flex; flex-direction: column; gap: var(--md-s1); font-size: var(--md-t-sottotitolo); }
+.piano__avviso { color: var(--md-attenzione); font-weight: var(--md-w-semibold); }
 .piano__azioni { display: flex; gap: var(--md-s2); }
 .piano__azioni .md-btn { flex: 1; padding: 0 var(--md-s2); }
 .piano__giorno { display: flex; flex-direction: column; gap: var(--md-s2); }
 .piano__giorno--oggi { border-color: var(--md-accento); }
 .piano__testa { display: flex; justify-content: space-between; align-items: baseline; gap: var(--md-s3); }
-.piano__nome { font-weight: 650; font-size: 1.0625rem; color: var(--md-testo); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
-.piano__kcal { font-weight: 600; }
+.piano__nome { font-weight: var(--md-w-semibold); font-size: var(--md-t-titoletto); color: var(--md-testo); text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+.piano__kcal { font-weight: var(--md-w-semibold); }
 .piano__riga { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); }
 .piano__scelta { display: flex; align-items: center; gap: var(--md-s3); }
-.piano__etichetta { width: 52px; flex: none; color: var(--md-testo-2); font-size: 0.875rem; }
+.piano__etichetta { width: 52px; flex: none; color: var(--md-testo-2); font-size: var(--md-t-sottotitolo); }
 .piano__scelta .md-seg__opt { min-width: 48px; }
