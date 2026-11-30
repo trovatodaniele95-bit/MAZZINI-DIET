@@ -115,9 +115,14 @@ const foto = async (page, nome) => { if (CARTELLA) await page.waitForTimeout(400
       await page.evaluate(() => { window.__esito = null; import('./nucleo/ui.js').then((u) => u.conferma('Non si può annullare.', { titolo: 'Eliminare la ricetta?', ok: 'Elimina', pericolo: true }).then((v) => { window.__esito = v; })); });
       const dlg = page.getByRole('alertdialog');
       await dlg.waitFor();
+      // attesa su condizione: il focus iniziale è assegnato dopo l'apertura, quindi aspetta che stia dentro la finestra
+      await page.waitForFunction(() => { const d = document.querySelector('[role="alertdialog"]'); return !!d && d.contains(document.activeElement); });
       assert.equal(await dlg.getByRole('heading', { name: 'Eliminare la ricetta?' }).count(), 1);
       assert.equal(await dlg.getByRole('button', { name: 'Chiudi' }).count(), 0);
-      assert.equal(await page.evaluate(() => document.activeElement?.tagName), 'DIV', 'il focus non è su un pulsante');
+      const focoSuPulsante = await page.evaluate(() => document.activeElement?.tagName === 'BUTTON');
+      const focoDentro = await dlg.evaluate((d) => d.contains(document.activeElement));
+      assert.equal(focoSuPulsante, false, 'il focus non è su un pulsante');
+      assert.equal(focoDentro, true, 'il focus sta dentro la finestra di conferma');
       await foto(page, `${schema}-conferma`);
       await dlg.getByRole('button', { name: 'Annulla' }).click();
       await page.waitForFunction(() => window.__esito === false);

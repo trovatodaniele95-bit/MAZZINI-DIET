@@ -36,6 +36,8 @@ const segna = (id, ok, dettaglio = '') => esiti.push({ id, ok, dettaglio });
   await pulisci();
   await imposta('diario', { [oggi]: { scelte: { cena: 'utente-sparita-0001' } } });
   await apri('#/oggi');
+  // attesa su condizione: la vista si compone dopo il caricamento (testo vuoto se letta troppo presto)
+  await page.waitForFunction(() => { const v = document.querySelector('#md-vista'); return !!v && (!!v.querySelector('[data-slot="cena"]') || v.innerText.includes('Non riesco a comporre la giornata')); }, null, { timeout: 15000 });
   const testoOggi = await page.locator('#md-vista').innerText();
   segna('V1', !testoOggi.includes('Non riesco a comporre la giornata') && (await page.locator('[data-slot="cena"]').count()) === 1, testoOggi.slice(0, 80));
   await foto('V1-oggi');
