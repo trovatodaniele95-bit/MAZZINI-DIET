@@ -22,6 +22,14 @@ function esito(codice, extra = {}) {
   };
 }
 
+/** Ultima forza ('su' | 'stabile' | 'giu') inserita dal lunedì della settimana di `oggi` fino a `oggi` compreso; altrimenti null. */
+export function forzaSettimana(misure, oggi) {
+  const giorni = misure?.giorni ?? {};
+  const lun = lunediDi(oggi);
+  const date = Object.keys(giorni).filter((d) => d >= lun && d <= oggi && giorni[d]?.forza).sort();
+  return date.length ? giorni[date[date.length - 1]].forza : null;
+}
+
 export function suggerisciAggiustamento(misure, { oggi, dataInizioPiano = null, forza = null } = {}) {
   const giorni = misure?.giorni ?? {};
   const lun = lunediDi(oggi);

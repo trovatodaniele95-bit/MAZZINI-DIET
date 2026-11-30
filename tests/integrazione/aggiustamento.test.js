@@ -51,7 +51,7 @@ test('V3: non esiste più la copia locale app/claude/aggiustamento.js e claude/d
   assert.match(leggiTesto('app/claude/dati.js'), /from '\.\.\/salute\/aggiustamento\.js'/);
 });
 
-test('V4: forzaSettimana(misure, oggi) restituisce l\'ultima forza inserita dal lunedì della settimana di oggi fino a oggi', { todo: 'V4' }, async () => {
+test('V4: forzaSettimana(misure, oggi) restituisce l\'ultima forza inserita dal lunedì della settimana di oggi fino a oggi', async () => {
   const { forzaSettimana } = await import('../../app/salute/aggiustamento.js');
   assert.equal(typeof forzaSettimana, 'function');
   const misure = { giorni: { '2026-11-27': { forza: 'su' }, '2026-11-30': { forza: 'giu' }, '2026-12-01': { peso: 70 } } };

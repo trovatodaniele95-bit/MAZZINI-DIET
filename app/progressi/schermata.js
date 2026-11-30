@@ -1,7 +1,7 @@
 // Progressi (SPEC §6.5): grafici, tabella settimanale, suggerimento di aggiustamento, inserimento manuale.
 import { graficoLinea, graficoBarre } from './grafico.js';
 import { medieSettimanali, serie } from '../salute/medie.js';
-import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO } from '../salute/aggiustamento.js';
+import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana } from '../salute/aggiustamento.js';
 import { aggiungiGiorni, formattaData } from '../nucleo/date.js';
 import { formattaNumero } from '../nucleo/numeri.js';
 
@@ -222,15 +222,15 @@ export async function monta(contenitore, ctx) {
   }
 
   function cardSuggerimento(misure, imp, oggi) {
-    const giornoOggi = misure.giorni?.[oggi] ?? {};
-    const sug = suggerisciAggiustamento(misure, { oggi, dataInizioPiano: imp.dataInizioPiano ?? null, forza: giornoOggi.forza ?? null });
+    const forzaSett = forzaSettimana(misure, oggi);
+    const sug = suggerisciAggiustamento(misure, { oggi, dataInizioPiano: imp.dataInizioPiano ?? null, forza: forzaSett });
     const t = TESTI_AGGIUSTAMENTO[sug.codice];
     const numeri = [];
     if (sug.pesoSettimanale !== null) numeri.push(`${SEGNO(sug.pesoSettimanale, 2)} kg/sett`);
     if (sug.deltaVita !== null) numeri.push(`vita ${SEGNO(sug.deltaVita, 1)} cm`);
     const seg = segmentato({
       opzioni: [{ valore: 'su', etichetta: 'Su' }, { valore: 'stabile', etichetta: 'Stabile' }, { valore: 'giu', etichetta: 'Giù' }],
-      valore: giornoOggi.forza ?? null, etichetta: 'Forza in palestra',
+      valore: forzaSett, etichetta: 'Forza in palestra',
       onCambio: (v) => { salvaMisura({ data: oggi, peso: null, vita: null, massaGrassa: null, forza: v, nota: '' }); },
     });
     return h('section', { class: `md-card pr-suggerimento pr-suggerimento--${sug.codice}`, 'aria-live': 'polite' },
