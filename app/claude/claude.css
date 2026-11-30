@@ -25,7 +25,7 @@
 /* U26/F17: chip, anteprima, import ricetta. Bersagli >= 44 px e testo dei campi >= 16 px. */
 .claude-rapide, .claude-modalita { gap: var(--md-s2); }
 .claude-rapide .md-chip, .claude-modalita .md-chip { min-height: 44px; }
-.claude-ricetta .md-campo, .claude-domanda { font-size: 16px; }
+.claude-ricetta .md-campo, .claude-domanda { font-size: 1rem; }
 .claude-inclusioni { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--md-testo-2); font-size: 0.85rem; }
 .claude-anteprima {
   max-height: 14rem; overflow: auto; margin: 0; padding: var(--md-s2); white-space: pre-wrap; word-break: break-word;

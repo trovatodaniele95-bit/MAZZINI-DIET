@@ -4,8 +4,8 @@
 
 .oggi-data { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); }
 .oggi-data__testo { flex: 1; min-width: 0; text-align: center; display: flex; flex-direction: column; align-items: center; }
-.oggi-data__titolo { font-size: 20px; font-weight: 700; line-height: 1.2; }
-.oggi-data__torna { min-height: 44px; padding: 0 var(--md-s2); font-size: 14px; }
+.oggi-data__titolo { font-size: 1.25rem; font-weight: 700; line-height: 1.2; }
+.oggi-data__torna { min-height: 44px; padding: 0 var(--md-s2); font-size: 0.875rem; }
 
 .oggi-pizza {
   display: inline-flex; align-items: center; gap: var(--md-s2); min-height: 44px; padding: 0 var(--md-s2);
@@ -19,29 +19,29 @@
 /* Strumenti del giorno, prossimo pasto, note */
 .oggi-strumenti { display: flex; gap: var(--md-s1); justify-content: space-between; }
 .oggi-strumenti .md-btn { flex: 1 1 0; padding: 0 var(--md-s2); }
-.oggi-nota { font-size: 14px; margin: 0; }
+.oggi-nota { font-size: 0.875rem; margin: 0; }
 .oggi-prossimo { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s3); border-color: var(--md-accento); }
-.oggi-prossimo__testo { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
-.oggi-prossimo__testo strong { font-size: 17px; }
+.oggi-prossimo__testo { display: flex; flex-direction: column; min-width: 0; font-size: 0.875rem; }
+.oggi-prossimo__testo strong { font-size: 1.0625rem; }
 .oggi-prossimo .md-btn { flex: none; min-width: 110px; }
 
 /* Riepilogo (U27): il numero grande è ciò che si è mangiato */
 .oggi-riepilogo__kcal { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--md-s1); margin-bottom: var(--md-s2); }
-.oggi-riepilogo__numero { font-size: 40px; font-weight: 700; line-height: 1; color: var(--md-testo); }
-.oggi-riepilogo__restano { margin: 0 0 var(--md-s3); font-size: 15px; }
+.oggi-riepilogo__numero { font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--md-testo); }
+.oggi-riepilogo__restano { margin: 0 0 var(--md-s3); font-size: 0.9375rem; }
 .oggi-riepilogo__barre { gap: var(--md-s3); }
 .oggi-riepilogo .md-btn--blocco { margin-top: var(--md-s3); }
 
 /* Riga della settimana e divario */
 .oggi-settimana { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; font: inherit; color: inherit; min-height: 44px; }
-.oggi-settimana__testo { font-size: 14px; }
-.oggi-settimana__avviso { font-size: 13px; color: var(--md-attenzione); font-weight: 600; }
+.oggi-settimana__testo { font-size: 0.875rem; }
+.oggi-settimana__avviso { font-size: 0.8125rem; color: var(--md-attenzione); font-weight: 600; }
 .oggi-divario { display: flex; flex-direction: column; gap: var(--md-s2); border-color: var(--md-attenzione); }
 .oggi-divario .md-chip { min-height: 44px; }
 
 .oggi-pasto { display: flex; flex-direction: column; gap: var(--md-s2); }
 .oggi-pasto__testa { display: flex; align-items: baseline; justify-content: space-between; gap: var(--md-s3); }
-.oggi-pasto__titolo { font-size: 17px; font-weight: 650; min-width: 0; }
+.oggi-pasto__titolo { font-size: 1.0625rem; font-weight: 650; min-width: 0; }
 .oggi-pasto__kcal { white-space: nowrap; color: var(--md-accento); font-weight: 600; }
 .oggi-pasto--mangiato { border-color: color-mix(in srgb, var(--md-ok) 55%, var(--md-bordo)); }
 .oggi-pasto--saltato { opacity: .65; }
@@ -54,13 +54,13 @@
 .oggi-pasto--compatto { padding: 0; }
 .oggi-compatto { display: flex; align-items: center; gap: var(--md-s3); width: 100%; min-height: 48px; padding: var(--md-s2) var(--md-s4); background: none; border: 0; color: inherit; font: inherit; text-align: left; }
 .oggi-compatto__spunta { color: var(--md-ok); font-weight: 700; }
-.oggi-compatto__nome { flex: 1; min-width: 0; font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oggi-compatto__nome { flex: 1; min-width: 0; font-weight: 600; font-size: 0.9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .oggi-punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--md-s2); vertical-align: middle; background: var(--md-ok); }
 .oggi-punto--attenzione { background: var(--md-attenzione); }
 
-.oggi-dettaglio summary { cursor: pointer; color: var(--md-testo-2); font-size: 14px; min-height: 44px; display: flex; align-items: center; }
+.oggi-dettaglio summary { cursor: pointer; color: var(--md-testo-2); font-size: 0.875rem; min-height: 44px; display: flex; align-items: center; }
 .oggi-voci { list-style: none; margin: var(--md-s1) 0 0; padding: 0; }
-.oggi-voce { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--md-s3); padding: 6px 0; border-top: 1px solid var(--md-bordo); font-size: 14px; }
+.oggi-voce { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--md-s3); padding: 6px 0; border-top: 1px solid var(--md-bordo); font-size: 0.875rem; }
 .oggi-voce__nome { min-width: 0; overflow-wrap: anywhere; }
 .oggi-voce__q { color: var(--md-testo-2); text-align: right; }
 .oggi-voce__kcal { min-width: 36px; text-align: right; }
@@ -80,21 +80,21 @@
 /* Da fare oggi */
 .oggi-dafare { display: flex; flex-direction: column; gap: var(--md-s2); }
 .oggi-dafare__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--md-s3); }
-.oggi-dafare__riga { display: flex; flex-direction: column; gap: var(--md-s2); font-size: 15px; padding-top: var(--md-s3); border-top: 1px solid var(--md-bordo); }
+.oggi-dafare__riga { display: flex; flex-direction: column; gap: var(--md-s2); font-size: 0.9375rem; padding-top: var(--md-s3); border-top: 1px solid var(--md-bordo); }
 .oggi-dafare__riga:first-child { border-top: 0; padding-top: 0; }
 .oggi-dafare__az { display: flex; gap: var(--md-s2); flex-wrap: wrap; }
 
 /* Foglio "Modifica grammi" (U5) */
 .oggi-modifica { display: flex; flex-direction: column; }
-.oggi-modifica__totale { margin: 0; font-size: 15px; font-weight: 600; padding: var(--md-s1) 0; }
+.oggi-modifica__totale { margin: 0; font-size: 0.9375rem; font-weight: 600; padding: var(--md-s1) 0; }
 .oggi-modifica__riga { display: flex; flex-direction: column; gap: var(--md-s1); padding: var(--md-s2) 0; border-top: 1px solid var(--md-bordo); }
 .oggi-modifica__riga:first-child { border-top: 0; }
 .oggi-modifica__nome { font-weight: 600; overflow-wrap: anywhere; }
 .oggi-modifica__comandi { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); }
 .oggi-porzione { display: flex; align-items: center; gap: var(--md-s2); flex: 1; min-width: 0; }
-.oggi-porzione__bottone { flex: none; width: 48px; height: 48px; border-radius: var(--md-raggio-s); border: 1px solid var(--md-bordo); background: var(--md-superficie-2); color: var(--md-testo); font-size: 24px; line-height: 1; touch-action: manipulation; }
+.oggi-porzione__bottone { flex: none; width: 48px; height: 48px; border-radius: var(--md-raggio-s); border: 1px solid var(--md-bordo); background: var(--md-superficie-2); color: var(--md-testo); font-size: 1.5rem; line-height: 1; touch-action: manipulation; }
 .oggi-porzione__bottone:active { background: var(--md-premuto); }
-.oggi-porzione__campo { flex: 1; min-width: 0; width: 100%; text-align: center; font-size: 18px; font-family: var(--md-font-num); min-height: 48px; }
+.oggi-porzione__campo { flex: 1; min-width: 0; width: 100%; text-align: center; font-size: 1.125rem; font-family: var(--md-font-num); min-height: 48px; }
 .oggi-porzione__unita { color: var(--md-testo-2); min-width: 14px; }
 .oggi-barra { position: sticky; bottom: 0; display: flex; gap: var(--md-s2); padding: var(--md-s3) 0 var(--md-s1); background: var(--md-superficie); border-top: 1px solid var(--md-bordo); margin-top: var(--md-s3); z-index: 1; }
 .oggi-barra > * { flex: 1; }
@@ -104,17 +104,17 @@
 .oggi-chip .md-chip { flex: none; min-height: 44px; }
 .oggi-ricetta { align-items: flex-start; }
 .oggi-ricetta .md-voce__titolo, .oggi-ricetta .md-voce__dettaglio { display: block; }
-.oggi-ricetta__num { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: 14px; }
+.oggi-ricetta__num { display: flex; flex-direction: column; align-items: flex-end; white-space: nowrap; font-size: 0.875rem; }
 .oggi-ricetta__num strong { color: var(--md-testo); }
 .oggi-ricetta__gia { color: var(--md-attenzione); display: block; }
 
 /* Fogli: campi e frequenze */
-.oggi-campo { display: flex; flex-direction: column; gap: var(--md-s1); font-size: 14px; color: var(--md-testo-2); }
-.oggi-campo--riga { flex-direction: row; align-items: center; gap: var(--md-s3); min-height: 44px; font-size: 16px; color: var(--md-testo); }
+.oggi-campo { display: flex; flex-direction: column; gap: var(--md-s1); font-size: 0.875rem; color: var(--md-testo-2); }
+.oggi-campo--riga { flex-direction: row; align-items: center; gap: var(--md-s3); min-height: 44px; font-size: 1rem; color: var(--md-testo); }
 .oggi-campo--riga input { width: 24px; height: 24px; }
-.oggi-sezione { font-size: 14px; color: var(--md-testo-2); margin: 0; font-weight: 600; }
+.oggi-sezione { font-size: 0.875rem; color: var(--md-testo-2); margin: 0; font-weight: 600; }
 .oggi-freq { list-style: none; margin: 0; padding: 0; }
 .oggi-freq__riga { display: grid; grid-template-columns: 1fr auto 96px; gap: var(--md-s3); align-items: center; min-height: 44px; border-top: 1px solid var(--md-bordo); }
 .oggi-freq__riga:first-child { border-top: 0; }
-.oggi-freq__riga span:last-child { font-size: 13px; text-align: right; }
+.oggi-freq__riga span:last-child { font-size: 0.8125rem; text-align: right; }
 .oggi-cenaon summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--md-accento); font-weight: 600; }
