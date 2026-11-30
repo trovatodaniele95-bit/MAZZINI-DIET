@@ -5,6 +5,7 @@ import { oggiISO } from '../nucleo/date.js';
 
 export const titolo = 'Impostazioni';
 
+const SEZIONI_ELENCO = ['persone', 'dispensa', 'salute-log']; // le altre sezioni del backup sono oggetti
 export const PROFILO_PREDEFINITO = { nome: 'Daniele', altezzaCm: null, annoNascita: null, note: '' };
 export const IMPOSTAZIONI_PREDEFINITE = {
   tema: 'auto', dataInizioPiano: null, aggiustamentoKcal: 0, storicoAggiustamenti: [],
@@ -166,7 +167,17 @@ export async function monta(contenitore, ctx) {
       toast('Il file non è un backup di Mazzini Diet', { tipo: 'errore' });
       return;
     }
-    const chiavi = CHIAVI.filter((k) => Object.hasOwn(backup.dati ?? {}, k));
+    const dati = backup.dati && typeof backup.dati === 'object' && !Array.isArray(backup.dati) ? backup.dati : {};
+    const chiavi = CHIAVI.filter((k) => Object.hasOwn(dati, k));
+    if (!chiavi.length) {
+      toast('Il backup non contiene nessuna sezione di dati da importare', { tipo: 'errore' });
+      return;
+    }
+    const nonValide = chiavi.filter((k) => !(SEZIONI_ELENCO.includes(k) ? Array.isArray(dati[k]) : dati[k] && typeof dati[k] === 'object' && !Array.isArray(dati[k])));
+    if (nonValide.length) {
+      toast(`Il backup contiene dati non validi in: ${nonValide.join(', ')}. Non è stato modificato nulla`, { tipo: 'errore' });
+      return;
+    }
     const ok = await conferma(`Importare il backup? Sostituirà i dati attuali di: ${chiavi.join(', ') || 'nessuna chiave'}.`, { ok: 'Importa', pericolo: true });
     if (!ok) return;
     try {
