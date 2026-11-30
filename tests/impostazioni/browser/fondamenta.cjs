@@ -214,11 +214,11 @@ const PRODOTTO = {
       assert.deepEqual(misure.areaTocco, ['-8px', '-8px', '-8px', '-8px']);
     });
 
-    await prova(etichetta('foglio: pulsante Fine e toast in alto sopra il foglio'), async () => {
+    await prova(etichetta('foglio: pulsante Fine (opzione fine: true) e toast in alto sopra il foglio'), async () => {
       await page.goto(base + '#/impostazioni');
       await page.getByRole('button', { name: 'Aggiungi un alimento' }).click();
       await page.waitForSelector('.md-foglio');
-      await page.evaluate(() => import('./nucleo/ui.js').then((u) => { u.toast('Prova in alto', { tipo: 'ok' }); u.apriFoglio({ titolo: 'Con Fine', contenuto: document.createTextNode('contenuto') }); }));
+      await page.evaluate(() => import('./nucleo/ui.js').then((u) => { u.toast('Prova in alto', { tipo: 'ok' }); u.apriFoglio({ titolo: 'Con Fine', contenuto: document.createTextNode('contenuto'), fine: true }); }));
       // fine delle animazioni di ingresso: la posizione del pulsante Fine resta uguale per due letture consecutive
       await page.waitForFunction(() => {
         const f = [...document.querySelectorAll('.md-foglio')].find((x) => x.textContent.includes('Con Fine'));

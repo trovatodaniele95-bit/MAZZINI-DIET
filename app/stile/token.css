@@ -1,5 +1,21 @@
 /* Token del design system "tech" (SPEC §7.1). :root = chiaro; scuro se il sistema lo chiede
-   (salvo impostazione manuale "chiaro") oppure se l'impostazione manuale è "scuro". */
+   (salvo impostazione manuale "chiaro") oppure se l'impostazione manuale è "scuro".
+
+   NOVITÀ del pacchetto Design P2 (revisione docs/revisione-apple-design.md). I nomi esistenti restano validi come alias.
+   Scala tipografica (text style iOS, in rem sulla base -apple-system-body = 17 pt, quindi segue Dynamic Type):
+     --md-t-titolo-grande 2rem (34) · --md-t-titolo-1 1.647rem (28) · --md-t-titolo-2 1.294rem (22) · --md-t-titolo-3 1.176rem (20)
+     --md-t-titoletto 1rem (17, semibold) · --md-t-corpo 1rem · --md-t-sottotitolo .882rem (15) · --md-t-nota .765rem (13) · --md-t-didascalia .706rem (12)
+     Alias vecchi: --md-t-xs = didascalia, --md-t-s = sottotitolo, --md-t-l = titolo-2, --md-t-xl = titolo-1.
+   Pesi: solo --md-w-normale 400, --md-w-semibold 600, --md-w-bold 700 (niente 500 né 650).
+   Cifre: --md-font-num = SF Pro (come il testo), con font-variant-numeric: tabular-nums (le cifre di SF Pro sono tabellari).
+     Il monospazio resta solo come tratto di marca sul numero grande delle kcal: --md-font-mono (.md-anello__numero, .oggi-riepilogo__numero).
+   Stato → colore, un'unica mappa: sotto → --md-testo-2, ok → --md-ok, sopra → --md-attenzione. --md-errore solo per errori veri.
+     In JS: COLORE_STATO esportato da nucleo/ui.js (stessi valori).
+   Colori dei macro (--md-p = --md-acqua, --md-c, --md-g, --md-fibre): riservati a grafici e vetrina, mai a stati; distinti da ok e attenzione.
+   Toast: --md-toast-sfondo, --md-toast-testo, --md-toast-bordo (bordo visibile solo nel tema scuro), --md-toast-ok / -attenzione / -errore
+     (tinte per tipo, leggibili sullo sfondo del toast in entrambi i temi).
+   Bagliore delle card attive tolto (N1): --md-bagliore resta definito come "none" solo per compatibilità.
+   Varianti per le impostazioni di accessibilità: prefers-contrast: more (testo secondario e bordi più forti), in fondo al file. */
 :root {
   color-scheme: light;
   --md-sfondo: #F4F6FA;
@@ -19,11 +35,18 @@
   --md-attenzione: #B45309;
   --md-errore: #B91C1C;
   --md-p: #0369A1;
-  --md-c: #B45309;
+  --md-acqua: var(--md-p);
+  --md-c: #9A3412;
   --md-g: #BE185D;
-  --md-fibre: #4D7C0F;
+  --md-fibre: #0F766E;
   --md-ombra: 0 4px 16px rgb(15 23 42 / .08);
   --md-premuto: #E4E9F1;
+  --md-toast-sfondo: var(--md-testo);
+  --md-toast-testo: var(--md-sfondo);
+  --md-toast-bordo: transparent;
+  --md-toast-ok: #34D399;
+  --md-toast-attenzione: #FBBF24;
+  --md-toast-errore: #F87171;
 
   --md-raggio: 14px;
   --md-raggio-s: 8px;
@@ -33,16 +56,29 @@
   --md-s4: 16px;
   --md-s5: 24px;
   --md-s6: 32px;
-  --md-bagliore: 0 0 0 1px var(--md-accento), 0 0 18px color-mix(in srgb, var(--md-accento) 35%, transparent);
+  --md-bagliore: none; /* tolto (N1): le card attive si distinguono per il bordo */
 
   --md-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
-  --md-font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --md-font-num: var(--md-font); /* cifre tabellari con font-variant-numeric: tabular-nums */
+  --md-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; /* solo il numero grande delle kcal */
 
   /* Dimensioni del testo in rem: seguono Dynamic Type (html usa -apple-system-body su iOS). Non usare px per i testi. */
-  --md-t-xs: .75rem;
-  --md-t-s: .875rem;
-  --md-t-l: 1.25rem;
-  --md-t-xl: 1.75rem;
+  --md-t-titolo-grande: 2rem;
+  --md-t-titolo-1: 1.647rem;
+  --md-t-titolo-2: 1.294rem;
+  --md-t-titolo-3: 1.176rem;
+  --md-t-titoletto: 1rem;
+  --md-t-corpo: 1rem;
+  --md-t-sottotitolo: .882rem;
+  --md-t-nota: .765rem;
+  --md-t-didascalia: .706rem;
+  --md-t-xs: var(--md-t-didascalia);
+  --md-t-s: var(--md-t-sottotitolo);
+  --md-t-l: var(--md-t-titolo-2);
+  --md-t-xl: var(--md-t-titolo-1);
+  --md-w-normale: 400;
+  --md-w-semibold: 600;
+  --md-w-bold: 700;
 
   --md-alt-header: 52px;
   --md-alt-tabbar: 58px;
@@ -68,11 +104,14 @@
     --md-attenzione: #FBBF24;
     --md-errore: #F87171;
     --md-p: #38BDF8;
-    --md-c: #FBBF24;
+    --md-c: #FB923C;
     --md-g: #F472B6;
-    --md-fibre: #A3E635;
+    --md-fibre: #2DD4BF;
     --md-ombra: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .25);
     --md-premuto: #1E2B3D;
+    --md-toast-sfondo: var(--md-superficie-2);
+    --md-toast-testo: var(--md-testo);
+    --md-toast-bordo: var(--md-bordo-forte);
   }
 }
 
@@ -95,9 +134,32 @@
   --md-attenzione: #FBBF24;
   --md-errore: #F87171;
   --md-p: #38BDF8;
-  --md-c: #FBBF24;
+  --md-c: #FB923C;
   --md-g: #F472B6;
-  --md-fibre: #A3E635;
+  --md-fibre: #2DD4BF;
   --md-ombra: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .25);
   --md-premuto: #1E2B3D;
+  --md-toast-sfondo: var(--md-superficie-2);
+  --md-toast-testo: var(--md-testo);
+  --md-toast-bordo: var(--md-bordo-forte);
+}
+
+/* Aumenta contrasto (A13): testo secondario e separatori più forti. */
+@media (prefers-contrast: more) {
+  :root {
+    --md-testo-2: #3B4859; /* 8,6:1 su #F4F6FA */
+    --md-bordo: var(--md-bordo-forte);
+  }
+}
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root:not([data-tema="chiaro"]) {
+    --md-testo-2: #B4C1D0; /* 10,57:1 su #0A0E14 */
+    --md-bordo: var(--md-bordo-forte);
+  }
+}
+@media (prefers-contrast: more) {
+  :root[data-tema="scuro"] {
+    --md-testo-2: #B4C1D0;
+    --md-bordo: var(--md-bordo-forte);
+  }
 }
