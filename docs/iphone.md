@@ -152,6 +152,8 @@ Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì al
 
 **Acqua.** In **Oggi** tocca **+250 ml** o **+500 ml** ogni volta che bevi. Il **−250** serve a correggere un errore.
 
+**Fuori piano e ricalcolo.** In **Oggi**, nel pasto, tocca **Aggiungi fuori piano** e scegli **Alimento** (anche tra i tuoi), **Ricetta** oppure **Voce rapida** (nome, kcal e, se vuoi, macro). La voce resta nel pasto con l'etichetta "fuori piano"; con la matita la modifichi, con il cestino la elimini (puoi annullare). Se il pasto supera l'obiettivo compare un avviso: **Ricalcola il pasto successivo** o **precedente**. Vedi l'anteprima (prima → dopo e totali del giorno) e tocca **Applica**; **Annulla** dal messaggio rimette tutto come prima.
+
 **Allenamenti.** Dopo il Comando rapido (sezione 4), in **Progressi** → **Importa da Salute** → **Incolla dagli appunti** → **Importa**, gli allenamenti compaiono nell'anteprima con tipo e minuti. Se il giorno è ancora OFF, **Oggi** ti propone di segnarlo come ON.
 
 ## Pubblicazione (per il coordinatore)

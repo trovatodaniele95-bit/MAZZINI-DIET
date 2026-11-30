@@ -137,3 +137,14 @@
 .oggi-riepilogo { touch-action: pan-y; }
 .oggi-riepilogo__azioni { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); margin-top: var(--md-s3); }
 .oggi-riepilogo__azioni .md-btn { flex: 1 1 200px; }
+
+/* Fuori piano e ricalcolo (G1) */
+.oggi-voce--fp { grid-template-columns: 1fr auto auto; }
+.oggi-voce__az { display: inline-flex; gap: 0; }
+.oggi-fp-badge { font-size: var(--md-t-xs); letter-spacing: .04em; font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
+.oggi-eccesso { align-items: flex-start; }
+.oggi-eccesso__corpo { display: flex; flex-direction: column; gap: var(--md-s2); min-width: 0; flex: 1; }
+.oggi-eccesso__testo { margin: 0; }
+.oggi-ricalcolo__lista { list-style: none; margin: 0; padding: 0; }
+.oggi-ricalcolo__riga { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--md-s1) var(--md-s3); padding: 6px 0; border-top: 1px solid var(--md-bordo); font-size: var(--md-t-sottotitolo); }
+.oggi-ricalcolo__riga > :first-child { min-width: 0; overflow-wrap: anywhere; }

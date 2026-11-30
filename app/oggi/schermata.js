@@ -1,6 +1,7 @@
 // Schermata Oggi (SPEC §6.1).
 import { statoKcalConSoglia, vistaGiorno, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse } from './diario.js';
 import { opzioniVista } from './opzioni.js';
+import { pastoSupera, proposteRicalcolo, vistaPianoPura } from './ricalcolo.js';
 import { creaFogli } from './fogli.js';
 import { acquaDelGiorno, conAcqua, obiettivoAcqua, formattaAcqua, PASSI_ACQUA } from './acqua.js';
 import { promemoriaOggi, rimandaPromemoriOggi } from './promemoria.js';
@@ -49,6 +50,9 @@ export async function monta(contenitore, ctx, rotta) {
   };
   const nomeAlimento = (id) => ctx.catalogo.alimenti.get(id)?.nome ?? id;
   const espansi = new Set(); // pasti mangiati riaperti a mano (U2c)
+  // Vista senza modifiche ai pasti principali: base del limite sulle proteine nel ricalcolo (G1). Una per disegno.
+  let vistaPianoCache = null;
+  const vistaPiano = () => (vistaPianoCache ??= vistaPianoPura(ctx.catalogo, leggiDiario(), data, opzioni()));
 
   const radice = h('div', { class: 'oggi md-pila' });
   contenitore.append(radice);
@@ -228,8 +232,36 @@ export async function monta(contenitore, ctx, rotta) {
     return { q, testo };
   }
 
+  /** Voci fuori piano del pasto (G1): marcate, con modifica ed eliminazione (Annulla dal toast). */
+  function listaFuoriPiano(v, p) {
+    if (!p.fuoriPiano.length) return null;
+    return h('ul', { class: 'oggi-voci oggi-fuoripiano', 'aria-label': 'Fuori piano' }, p.fuoriPiano.map((e) => h('li', { class: 'oggi-voce oggi-voce--fp' },
+      h('span', { class: 'oggi-voce__nome' }, e.nome, h('span', { class: 'md-badge oggi-voce__on oggi-fp-badge' }, 'fuori piano'), ' ',
+        h('span', { class: 'md-secondario' }, e.voci.filter((x) => x.alimentoId).map((x) => formattaQuantita(x.grammi, { ml: !!ctx.catalogo.alimenti.get(x.alimentoId)?.ml })).join(' + '))),
+      h('span', { class: 'oggi-voce__kcal md-num' }, formattaKcal(e.totali.kcal)),
+      h('span', { class: 'oggi-voce__az' },
+        h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Modifica ${e.nome}`, onClick: () => fogli.fuoriPiano(p.slot, v.tipo, e) }, icona('modifica')),
+        h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Elimina ${e.nome}`,
+          onClick: () => applica((d) => conExtra(d, data, (d[data]?.extra ?? []).filter((x) => x.id !== e.id)), `${e.nome} eliminato`) }, icona('elimina'))))));
+  }
+
+  /** Avviso nel pasto che supera il suo obiettivo, con le azioni "Ricalcola il pasto successivo/precedente" solo se possibili (G1). */
+  function avvisoEccesso(v, p) {
+    if (!pastoSupera(p).supera) return null;
+    const prop = proposteRicalcolo(v, p.slot, { vistaPiano: vistaPiano() });
+    const azioni = [['successivo', 'Ricalcola il pasto successivo'], ['precedente', 'Ricalcola il pasto precedente']].filter(([d]) => prop[d]);
+    if (!azioni.length) return null;
+    const e = azioni[0] && prop[azioni[0][0]].eccesso;
+    const parti = [e.kcal >= 20 && `${formattaNumero(e.kcal)} kcal`, e.grassi >= 4 && `${formattaMacro(e.grassi)} g di grassi`, e.carboidrati >= 4 && `${formattaMacro(e.carboidrati)} g di carboidrati`, e.proteine >= 4 && `${formattaMacro(e.proteine)} g di proteine`].filter(Boolean);
+    return h('div', { class: 'md-avviso md-avviso--attenzione oggi-eccesso', role: 'status' }, icona('info'),
+      h('div', { class: 'oggi-eccesso__corpo' },
+        h('p', { class: 'oggi-eccesso__testo' }, `Questo pasto supera l'obiettivo${parti.length ? ` di circa ${parti.join(', ')}` : ''}. Puoi recuperare ${azioni.length === 2 ? 'dal pasto successivo o da quello precedente' : azioni[0][0] === 'successivo' ? `dal pasto successivo (${NOMI_SLOT[prop.successivo.slot].toLowerCase()})` : `dal pasto precedente (${NOMI_SLOT[prop.precedente.slot].toLowerCase()})`}.`),
+        h('div', { class: 'oggi-azioni' }, azioni.map(([d, testo]) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'data-ricalcolo': d,
+          'aria-label': `${testo}: ${NOMI_SLOT[prop[d].slot]}`, onClick: () => fogli.ricalcolo(prop[d]) }, testo)))));
+  }
+
   function schedaPasto(v, p) {
-    const T = p.totali;
+    const T = p.totaliReali;
     const fissi = ctx.catalogo.piano.pastiFissi;
     const ora = fissi[p.slot]?.ora;
     const mangiato = p.stato === 'mangiato';
@@ -241,7 +273,8 @@ export async function monta(contenitore, ctx, rotta) {
         h('button', { class: 'oggi-compatto', type: 'button', 'aria-expanded': 'false', 'aria-label': `${nomeVisto}, mangiato. Mostra i dettagli`, onClick: () => { espansi.add(p.slot); disegna(); } },
           h('span', { class: 'oggi-compatto__spunta', 'aria-hidden': 'true' }, '✓'),
           h('span', { class: 'oggi-compatto__nome' }, nomeVisto),
-          h('span', { class: 'oggi-pasto__kcal md-num' }, formattaKcal(T.kcal))));
+          h('span', { class: 'oggi-pasto__kcal md-num' }, formattaKcal(T.kcal))),
+        avvisoEccesso(v, p));
     }
     let scelta = null;
     if (principale && !v.pizza) {
@@ -266,7 +299,9 @@ export async function monta(contenitore, ctx, rotta) {
       scelta,
       h('div', { class: 'oggi-pasto__macro md-secondario md-num' },
         `P ${formattaMacro(arrotonda(T.proteine, 1))} · C ${formattaMacro(arrotonda(T.carboidrati, 1))} · G ${formattaMacro(arrotonda(T.grassi, 1))}`,
-        p.modificato && h('span', { class: 'oggi-modificato' }, '✎ modificato')),
+        p.modificato && h('span', { class: 'oggi-modificato' }, p.origine === 'ricalcolo' ? '↻ ricalcolato' : '✎ modificato')),
+      listaFuoriPiano(v, p),
+      avvisoEccesso(v, p),
       adeg && h('div', { class: 'md-secondario oggi-nota' }, `Porzione adeguata all'aggiustamento: ${adeg}`),
       h('details', { class: 'oggi-dettaglio' }, h('summary', {}, `${p.voci.length} ${p.voci.length === 1 ? 'alimento' : 'alimenti'}`), righeVoci(p), ql && h('p', { class: 'md-secondario oggi-nota' }, ql.testo)),
       h('div', { class: 'oggi-azioni' },
@@ -277,6 +312,7 @@ export async function monta(contenitore, ctx, rotta) {
           onClick: () => applica((d) => conStatoPasto(d, data, p.slot, saltato ? 'previsto' : 'saltato'), saltato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} saltato`) },
         saltato ? 'Saltato' : 'Salta'),
         h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.grammi(p) }, icona('modifica'), 'Modifica grammi'),
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-haspopup': 'dialog', onClick: () => fogli.fuoriPiano(p.slot, v.tipo) }, icona('aggiungi'), 'Aggiungi fuori piano'),
         principale && !v.pizza && p.voci.length > 0 && quantePersone(ctx) > 1 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => {
           // Grammi del piano senza adeguamento (la porzione adeguata è solo della persona principale).
           const daPiano = new Map(p.voci.map((x) => [x.alimentoId, p.adeguamento?.modifiche?.find((m) => m.alimentoId === x.alimentoId)?.da ?? x.grammi]));
@@ -303,10 +339,12 @@ export async function monta(contenitore, ctx, rotta) {
   }
 
   function extraCard(v) {
-    if (!v.extra.length) return null;
+    // Le voci fuori piano stanno nel loro pasto; qui restano quelle senza pasto (o di un pasto che oggi non c'è).
+    const extra = v.extra.filter((e) => !e.slot || !v.pasti.some((p) => p.slot === e.slot));
+    if (!extra.length) return null;
     return h('section', { class: 'md-card oggi-extra' },
       h('h2', { class: 'oggi-pasto__titolo' }, 'Extra mangiati'),
-      h('ul', { class: 'oggi-voci' }, v.extra.map((e) => h('li', { class: 'oggi-voce' },
+      h('ul', { class: 'oggi-voci' }, extra.map((e) => h('li', { class: 'oggi-voce' },
         h('span', { class: 'oggi-voce__nome' }, e.nome, ' ', h('span', { class: 'md-secondario' }, e.voci.filter((x) => x.alimentoId).map((x) => formattaQuantita(x.grammi, { ml: !!ctx.catalogo.alimenti.get(x.alimentoId)?.ml })).join(' + '))),
         h('span', { class: 'oggi-voce__kcal md-num' }, formattaKcal(e.totali.kcal)),
         h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${e.nome}`,
@@ -389,6 +427,7 @@ export async function monta(contenitore, ctx, rotta) {
       radice.replaceChildren(avviso('errore', `Non riesco a comporre la giornata: ${e.message}`));
       return;
     }
+    vistaPianoCache = null;
     const ordine = v.pasti.filter((p) => p.slot !== 'dolce');
     // "Da fare oggi" dopo il riepilogo: "Segna tutto" resta nella prima schermata (W10).
     const figli = [intestazione(v), prossimo(v), riepilogo(v), daFare(v, vIeri), rigaSettimana(v), divario(v)];

@@ -1,0 +1,127 @@
+// Pacchetto G1 — prova nel browser delle voci fuori piano e del ricalcolo dei pasti (390×844, chiaro e scuro).
+// Uso: node tests/oggi/browser/fuori-piano.cjs [cartella-screenshot]     (serve Playwright/Chromium già installati)
+const { chromium } = require('playwright');
+const path = require('node:path');
+const fs = require('node:fs');
+const { opzioniIphone, avviaServer, osservaPagina } = require('../../integrazione/browser/aiuti-browser.cjs');
+
+const OUT = process.argv[2] ?? null;
+if (OUT) fs.mkdirSync(OUT, { recursive: true });
+const esiti = [];
+const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`${ok ? 'PASSA   ' : 'FALLISCE'} ${nome} ${dett}`); };
+
+(async () => {
+  const srv = await avviaServer();
+  const browser = await chromium.launch();
+  for (const tema of ['light', 'dark']) {
+    const ctxB = await browser.newContext(opzioniIphone({ colorScheme: tema, deviceScaleFactor: 2 }));
+    const page = await ctxB.newPage();
+    const problemi = osservaPagina(page, tema);
+    const foto = async (n, pieno = false) => { if (OUT) await page.screenshot({ path: path.join(OUT, `${tema}-${n}.png`), fullPage: pieno }); };
+    const tap = async (loc) => { await loc.first().scrollIntoViewIfNeeded(); await loc.first().tap(); await page.waitForTimeout(250); };
+    // Più toast possono essere visibili insieme: l'Annulla da usare è quello dell'ultima azione.
+    const tapAnnulla = async () => { const l = page.locator('.md-toast__azione').last(); await l.tap(); await page.waitForTimeout(250); };
+    const diario = () => page.evaluate(() => JSON.parse(localStorage.getItem('md1:diario') || '{}'));
+    const kcalPasto = async (slot) => Number((await page.locator(`[data-slot="${slot}"] .oggi-pasto__kcal`).first().innerText()).replace(/[^\d]/g, ''));
+
+    await page.goto(srv.base + 'app/');
+    await page.evaluate(() => {
+      localStorage.clear();
+      const d = new Date(Date.now() - 6 * 86400000);
+      const ieriMis = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      localStorage.setItem('md1:impostazioni', JSON.stringify({ tema: 'auto', aggiustamentoKcal: 0, dataInizioPiano: null }));
+      localStorage.setItem('md1:misure', JSON.stringify({ giorni: { [ieriMis]: { peso: 80 } } }));
+    });
+    await page.goto(srv.base + 'app/#/oggi');
+    await page.reload();
+    await page.waitForSelector('.oggi .md-card');
+    await page.waitForTimeout(300);
+    const cena0 = await kcalPasto('cena');
+    const pranzo0 = await kcalPasto('pranzo');
+    segna(`${tema}: nessun avviso a giornata in regola`, (await page.locator('.oggi-eccesso').count()) === 0);
+
+    // Voce rapida a pranzo che supera l'obiettivo
+    await tap(page.locator('[data-slot="pranzo"] button:has-text("Aggiungi fuori piano")'));
+    await foto('foglio-menu');
+    segna(`${tema}: foglio con alimento, ricetta e voce rapida`, (await page.locator('.md-sipario .md-voce').count()) === 3);
+    await tap(page.locator('.md-sipario .md-voce:has-text("Voce rapida")'));
+    await page.fill('.md-sipario input[name="nome"]', 'Pizza con gli amici');
+    await page.fill('.md-sipario input[name="kcal"]', '350');
+    await page.fill('.md-sipario input[name="carboidrati"]', '40');
+    await page.fill('.md-sipario input[name="grassi"]', '14');
+    await foto('foglio-rapida');
+    await tap(page.locator('.md-sipario button[type="submit"]'));
+    segna(`${tema}: voce fuori piano nel pasto con etichetta`, /fuori piano/.test(await page.locator('[data-slot="pranzo"] .oggi-fuoripiano').innerText()));
+    segna(`${tema}: kcal del pranzo aumentate di 350`, (await kcalPasto('pranzo')) === pranzo0 + 350, `${pranzo0} → ${await kcalPasto('pranzo')}`);
+    segna(`${tema}: avviso con ricalcolo successivo (e non precedente)`, (await page.locator('[data-slot="pranzo"] [data-ricalcolo="successivo"]').count()) === 1 && (await page.locator('[data-slot="pranzo"] [data-ricalcolo="precedente"]').count()) === 0);
+    segna(`${tema}: voce non duplicata tra gli extra`, (await page.locator('.oggi-extra').count()) === 0);
+    await foto('avviso', true);
+
+    // Anteprima
+    await tap(page.locator('[data-slot="pranzo"] [data-ricalcolo="successivo"]'));
+    await page.waitForTimeout(400);
+    const testoAnteprima = await page.locator('.oggi-ricalcolo').innerText();
+    segna(`${tema}: anteprima con prima → dopo e totali del giorno`, /→/.test(testoAnteprima) && /Totali del giorno/.test(testoAnteprima) && /obiettivo/.test(testoAnteprima));
+    await foto('anteprima');
+    await tap(page.locator('.oggi-ricalcolo button:has-text("Applica")'));
+    const cena1 = await kcalPasto('cena');
+    segna(`${tema}: cena ridotta dopo Applica`, cena1 < cena0, `${cena0} → ${cena1}`);
+    segna(`${tema}: cena marcata come ricalcolata`, /ricalcolato/.test(await page.locator('[data-slot="cena"]').innerText()));
+    segna(`${tema}: toast con Annulla`, (await page.locator('.md-toast__azione').count()) >= 1);
+    await foto('applicato', true);
+    segna(`${tema}: eccesso assorbito, nessun nuovo avviso`, (await page.locator('[data-slot="pranzo"] .oggi-eccesso').count()) === 0);
+    await tapAnnulla();
+    segna(`${tema}: Annulla ripristina la cena`, (await kcalPasto('cena')) === cena0 && (await page.locator('[data-slot="cena"] .oggi-modificato').count()) === 0);
+    segna(`${tema}: Annulla lascia la voce fuori piano`, (await page.locator('[data-slot="pranzo"] .oggi-fuoripiano').count()) === 1);
+
+    // Cena in eccesso, pranzo non mangiato → "precedente" ricalcola il pranzo
+    await tap(page.locator('[data-slot="cena"] button:has-text("Aggiungi fuori piano")'));
+    await tap(page.locator('.md-sipario .md-voce:has-text("Alimento")'));
+    await page.fill('.md-sipario input[type="search"]', 'pane');
+    await tap(page.locator('.md-sipario .md-selettore__risultati .md-voce').first());
+    const campoG = page.locator('.md-sipario .oggi-porzione__campo');
+    await campoG.fill('200'); await campoG.press('Enter');
+    await tap(page.locator('.md-sipario button:has-text("Aggiungi")'));
+    segna(`${tema}: alimento con grammi aggiunto alla cena`, (await page.locator('[data-slot="cena"] .oggi-fuoripiano .oggi-voce').count()) === 1);
+    segna(`${tema}: dalla cena si offre il pasto precedente`, (await page.locator('[data-slot="cena"] [data-ricalcolo="precedente"]').count()) === 1);
+
+    // Modifica ed eliminazione con Annulla
+    await tap(page.locator('[data-slot="cena"] .oggi-fuoripiano button[aria-label^="Modifica"]'));
+    const campoMod = page.locator('.md-sipario .oggi-porzione__campo').first();
+    await campoMod.fill('50'); await campoMod.press('Enter');
+    await tap(page.locator('.md-sipario button:has-text("Salva")'));
+    const d1 = await diario();
+    const oggiChiave = Object.keys(d1).find((k) => d1[k].extra?.length);
+    segna(`${tema}: modifica salva i nuovi grammi`, d1[oggiChiave].extra.find((e) => e.slot === 'cena').voci[0].grammi === 50);
+    await tap(page.locator('[data-slot="cena"] .oggi-fuoripiano button[aria-label^="Elimina"]'));
+    segna(`${tema}: elimina rimuove la voce`, (await page.locator('[data-slot="cena"] .oggi-fuoripiano').count()) === 0);
+    await tapAnnulla();
+    segna(`${tema}: Annulla rimette la voce eliminata`, (await page.locator('[data-slot="cena"] .oggi-fuoripiano .oggi-voce').count()) === 1);
+
+    // Ricetta dell'app
+    await tap(page.locator('[data-slot="cena"] button:has-text("Aggiungi fuori piano")'));
+    await tap(page.locator('.md-sipario .md-voce:has-text("Ricetta")'));
+    await tap(page.locator('.md-sipario ul.md-lista .md-voce'));
+    await tap(page.locator('.md-sipario .md-chip:has-text("½ porzione")'));
+    await foto('foglio-ricetta');
+    await tap(page.locator('.md-sipario button:has-text("Aggiungi")'));
+    segna(`${tema}: ricetta aggiunta come fuori piano`, (await page.locator('[data-slot="cena"] .oggi-fuoripiano .oggi-voce').count()) === 2);
+
+    // Compatibilità: dati vecchi senza campo slot
+    await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('md1:diario')); for (const g of Object.values(d)) for (const e of g.extra ?? []) delete e.slot; localStorage.setItem('md1:diario', JSON.stringify(d)); });
+    await page.reload(); await page.waitForSelector('.oggi .md-card');
+    segna(`${tema}: extra senza slot restano tra gli extra mangiati`, (await page.locator('.oggi-extra .oggi-voce').count()) >= 3);
+
+    const piccoli = await page.evaluate(() => [...document.querySelectorAll('.oggi button, .oggi a.md-btn')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.height < 43.5 || r.width < 43.5); }).map((e) => `${e.textContent.trim().slice(0, 20)} ${Math.round(e.getBoundingClientRect().width)}x${Math.round(e.getBoundingClientRect().height)}`));
+    segna(`${tema}: bersagli tattili >= 44`, piccoli.length === 0, JSON.stringify(piccoli.slice(0, 5)));
+    const largo = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    segna(`${tema}: nessuno scorrimento orizzontale`, !largo);
+    segna(`${tema}: nessun errore in pagina`, problemi.filter((p) => p.tipo !== 'http').length === 0, JSON.stringify(problemi.slice(0, 2)));
+    await ctxB.close();
+  }
+  await browser.close();
+  srv.ferma();
+  const fallite = esiti.filter((e) => !e.ok).length;
+  console.log(`\n${esiti.length - fallite}/${esiti.length} controlli passati`);
+  process.exit(fallite ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });
