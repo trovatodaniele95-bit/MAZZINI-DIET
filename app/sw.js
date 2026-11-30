@@ -2,7 +2,7 @@
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
-const VERSIONE = 'v-bef075c9f4';
+const VERSIONE = 'v-c233063f9a';
 const ELENCO = [
   './',
   './claude/claude.css',
@@ -93,6 +93,7 @@ const ELENCO = [
   './spesa/dispensa.js',
   './spesa/genera.js',
   './spesa/icone.js',
+  './spesa/ospiti.js',
   './spesa/schermata.js',
   './spesa/selezione.js',
   './spesa/spesa.css',
