@@ -45,7 +45,7 @@ async function semina(page, d) {
     localStorage.clear();
     const s = (k, v) => localStorage.setItem('md1:' + k, JSON.stringify(v));
     s('diario', d.diario); s('misure', d.misure); s('ricette-utente', d.ricetteUtente); s('dispensa', d.dispensa); s('persone', d.persone);
-    s('impostazioni', { tema: 'auto', aggiustamentoKcal: 0, storicoAggiustamenti: [], fontiAttivita: ['fitbit', 'google'], schemaClaude: 'claude', ...d.impostazioni });
+    s('impostazioni', { onboardingFatto: true, tema: 'auto', aggiustamentoKcal: 0, storicoAggiustamenti: [], fontiAttivita: ['fitbit', 'google'], schemaClaude: 'claude', ...d.impostazioni });
     s('profilo', { nome: 'Daniele', altezzaCm: null, annoNascita: null, note: '' });
   }, d);
 }
@@ -79,7 +79,8 @@ function flusso(page, nome) {
   return api;
 }
 let base; let tema = 'light';
-const sicuro = async (nome, fn) => { try { await fn(); } catch (e) { risultati.note.push(`FLUSSO ${nome} FALLITO: ${e.message.split('\n')[0]}`); console.log('FALLITO', nome, e.message.split('\n')[0]); } };
+const SOLO = process.env.MD_FLUSSI ? process.env.MD_FLUSSI.split(',') : null; // es. MD_FLUSSI=grammi,spesa per provare solo alcuni flussi
+const sicuro = async (nome, fn) => { if (SOLO && !SOLO.some((x) => nome.startsWith(x))) return; try { await fn(); } catch (e) { risultati.note.push(`FLUSSO ${nome} FALLITO: ${e.message.split('\n')[0]}`); console.log('FALLITO', nome, e.message.split('\n').slice(0, 14).join(' | ')); } };
 
 /* ---------- Contrasto WCAG calcolato dai colori effettivi ---------- */
 const FUNZIONI_COLORE = `
@@ -152,7 +153,7 @@ async function statoPagina(page) {
   const browser = await chromium.launch();
   const dati = datiDiProva();
 
-  for (const schema of ['light', 'dark']) {
+  for (const schema of (process.env.MD_TEMI ? process.env.MD_TEMI.split(',') : ['light', 'dark'])) {
     tema = schema;
     const ctx = await browser.newContext(opzioniIphone({ colorScheme: schema, deviceScaleFactor: 1 }));
     const page = await ctx.newPage();
@@ -174,7 +175,7 @@ async function statoPagina(page) {
         cdp.on('Network.loadingFinished', (e) => { byte += e.encodedDataLength; });
         const t0 = Date.now();
         await page.goto(base, { waitUntil: 'commit' });
-        await page.waitForSelector('.oggi .md-card', { timeout: 60000 });
+        await page.waitForSelector('[data-schermata="benvenuto"] h1, .oggi .md-card', { timeout: 60000 });
         const tMostra = Date.now() - t0;
         await page.waitForLoadState('networkidle');
         const tIdle = Date.now() - t0;
@@ -188,7 +189,7 @@ async function statoPagina(page) {
       await semina(page, dati);
       const t1 = Date.now(); await page.goto(base); await page.waitForSelector('.oggi .md-card'); risultati.avvio[`${schema}/ricarico con dati`] = { primaSchermataMs: Date.now() - t1 };
       // primo avvio: cosa si vede, c'è un'introduzione?
-      await page.evaluate(() => localStorage.clear()); await page.goto(base); await page.waitForSelector('.oggi .md-card');
+      await page.evaluate(() => localStorage.clear()); await page.goto(base); await page.waitForSelector('[data-schermata="benvenuto"] h1, .oggi .md-card');
       const testo = await page.locator('#md-vista').innerText();
       risultati.avvio[`${schema}/primo-avvio-testo`] = { onboarding: /benvenut|inizia|primo/i.test(testo), righe: testo.split('\n').slice(0, 8) };
       await page.screenshot({ path: path.join(OUT, `${schema}-primo-avvio-oggi.png`) });
@@ -229,8 +230,8 @@ async function statoPagina(page) {
       f.chiudi();
       // Seconda prova: segnare solo il pasto appena consumato (caso tipico) = 1 tocco, ma con scorrimento fino al pasto
       const g = flusso(page, 'segna-un-pasto-pomeriggio');
-      await page.goto(base + '#/oggi'); await page.waitForSelector('.oggi .md-card');
-      await g.tap(page.locator('.oggi-pasto').nth(3).locator('button:has-text("Mangiato"), button:has-text("✓ Mangiato")'), 'Mangiato cena');
+      await page.goto(base); await semina(page, dati); await page.goto(base + '#/oggi'); await page.waitForSelector('.oggi .md-card');
+      await g.tap(page.locator('.oggi-pasto', { hasText: 'Cena' }).locator('button:has-text("Mangiato")'), 'Mangiato cena');
       g.chiudi();
     });
 
@@ -240,7 +241,7 @@ async function statoPagina(page) {
       const f = flusso(page, 'cambia-grammi');
       await f.tap(page.locator('.oggi-pasto').nth(2).locator('button:has-text("Modifica grammi")'), 'Modifica grammi pranzo');
       await page.waitForSelector('.md-foglio'); await f.foto('1-foglio');
-      const campo = page.locator('.md-foglio .md-grammi__campo').first();
+      const campo = page.locator('.md-foglio .oggi-porzione__campo').first();
       const prima = await campo.inputValue();
       await f.scrivi(campo, '130', 'grammi 130 col tastierino');
       f.m.note = [`valore iniziale ${prima} g; con i pulsanti ±5 servirebbero ${Math.abs(130 - parseFloat(prima)) / 5} tocchi`];
@@ -345,9 +346,9 @@ async function statoPagina(page) {
       const nVoci = await page.locator('.sp__voce').count();
       f.m.note.push(`lista: ${nVoci} voci, pagina alta ${altezza}px (${Math.ceil(altezza / VH)} schermate)`);
       // spuntare 3 voci mentre si fa la spesa
-      for (let i = 0; i < 3; i++) await f.tap(page.locator('.sp__voce .md-spunta').nth(i), `spunta voce ${i + 1}`);
+      for (let i = 0; i < 3; i++) await f.tap(page.locator('.sp__voce .sp__tocco').nth(i), `spunta voce ${i + 1}`);
       await f.foto('3-spuntate');
-      await f.tap(page.locator('button:has-text("Condividi su WhatsApp")'), 'Condividi su WhatsApp');
+      await f.tap(page.locator('button[aria-label="Condividi su WhatsApp"]'), 'Condividi su WhatsApp');
       await page.waitForTimeout(300);
       const cond = await page.evaluate(() => window.__condivisi?.[0]?.text ?? null);
       f.m.note.push('testo condiviso (prime righe): ' + (cond ? cond.split('\n').slice(0, 6).join(' / ') : 'nessuno'));
@@ -492,12 +493,18 @@ async function statoPagina(page) {
       ex.chiudiPos = chiudi ? { x: Math.round(chiudi.x), y: Math.round(chiudi.y), w: Math.round(chiudi.width), h: Math.round(chiudi.height) } : null;
       await page.mouse.click(200, 30); await page.waitForTimeout(300);
       ex.sfondoChiude = (await page.locator('.md-foglio').count()) === 0;
+      if (!ex.sfondoChiude) { await page.locator('.md-foglio [aria-label="Chiudi"]').tap(); await page.locator('.md-foglio').waitFor({ state: 'detached' }); } // misura, poi prosegue
       // c) cambiare ON/OFF dopo aver modificato i grammi: le modifiche si perdono in silenzio?
       await page.locator('.oggi-pasto').nth(2).locator('button:has-text("Modifica grammi")').tap(); await page.waitForTimeout(400);
-      await page.locator('.md-foglio .md-grammi__campo').first().fill('130'); await page.locator('.md-foglio button:has-text("Salva")').tap(); await page.waitForTimeout(300);
+      await page.locator('.md-foglio .oggi-porzione__campo').first().fill('130'); await page.locator('.md-foglio button:has-text("Salva")').tap(); await page.waitForTimeout(300);
       ex.modificatoPrima = await page.locator('.oggi-modificato').count();
       await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('.md-seg__opt', { hasText: 'ON' }).first().tap(); await page.waitForTimeout(300);
       ex.modificatoDopoCambioON = await page.locator('.oggi-modificato').count(); ex.toastDopoCambioON = await page.locator('.md-toast').count(); ex.confermaDopoCambioON = await page.locator('.md-sipario').count();
+      if (ex.confermaDopoCambioON) { // c'è una richiesta di conferma: la chiude con "Annulla" (o Escape) e aspetta che sparisca
+        const annulla = page.locator('.md-sipario button', { hasText: /Annulla|No|Chiudi/ }).first();
+        if (await annulla.count()) await annulla.tap(); else await page.keyboard.press('Escape');
+        await page.locator('.md-sipario').first().waitFor({ state: 'detached', timeout: 5000 });
+      }
       // d) a fine giornata: quanto serve scorrere per vedere il riepilogo mentre si segnano i pasti?
       await page.evaluate(() => window.scrollTo(0, 1500)); await page.waitForTimeout(100);
       ex.riepilogoVisibileInFondo = await page.evaluate(() => { const r = document.querySelector('.oggi-riepilogo').getBoundingClientRect(); return r.bottom > 52 && r.top < 786; });
@@ -518,17 +525,17 @@ async function statoPagina(page) {
       await page.locator('.md-seg__opt', { hasText: 'Persone' }).tap(); await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(OUT, 'light-extra-spesa-persone.png') });
       // g) Spesa: lista, dove si trova la condivisione rispetto alla lunghezza
-      await page.locator('.md-seg__opt', { hasText: 'Seleziona' }).tap();
+      await page.locator('.md-seg__opt', { hasText: 'Pasti' }).tap();
       await page.locator('button', { hasText: 'Giorno intero' }).first().tap(); await page.locator('button:has-text("Genera lista")').tap(); await page.waitForTimeout(500);
-      ex.condividiY = await page.locator('button:has-text("Condividi su WhatsApp")').evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
-      ex.spuntaHitArea = await page.locator('.sp__voce .md-spunta').first().evaluate((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; });
+      ex.condividiY = await page.locator('button[aria-label="Condividi su WhatsApp"]').evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
+      ex.spuntaHitArea = await page.locator('.sp__voce .sp__tocco').first().evaluate((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; });
       ex.rigaSpuntaTappabile = await page.evaluate(() => { const li = document.querySelector('.sp__voce'); const r = li.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width - 60, r.y + r.height / 2); return el?.closest('button') ? 'si' : 'no (solo la casella da 28 px)'; });
       // h) Importa: dimensione del carattere dell'area di testo e avviso "false"
       await page.goto(base + '#/importa'); await page.waitForSelector('textarea');
       ex.importaTesto = (await page.locator('#md-vista').innerText()).split('\n').slice(0, 2);
       ex.importaTextareaPx = await page.locator('textarea').evaluate((e) => getComputedStyle(e).fontSize);
       await page.goto(base + '#/ricette'); await page.waitForSelector('a[href^="#/ricette/"]');
-      await page.locator('button:has-text("Cosa ho in frigo")').tap(); await page.waitForSelector('.md-foglio'); await page.locator('button:has-text("Mostra ricette")').tap(); await page.waitForTimeout(400);
+      await page.locator('button:has-text("Cosa ho in frigo")').tap(); await page.waitForSelector('.md-foglio'); const mostra = page.locator('.md-foglio button', { hasText: /Mostra \d*\s*ricett/ }); if (await mostra.count() && await mostra.first().isEnabled()) await mostra.first().tap(); else await page.keyboard.press('Escape'); await page.waitForTimeout(400);
       ex.ricetteFrigoUltimoTesto = (await page.locator('#md-vista').innerText()).trim().split('\n').slice(-2);
       // i) Costruttore: dove si vede il totale quando si cambia la verdura?
       await page.goto(base + '#/costruttore'); await page.waitForSelector('select');
