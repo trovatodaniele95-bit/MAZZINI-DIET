@@ -16,6 +16,6 @@ test('ogni file elencato nel precache di app/sw.js esiste', () => {
   for (const u of elenco) assert.ok(existsSync(new URL(`../../app/${u === './' ? 'index.html' : u.slice(2)}`, import.meta.url)), u);
 });
 
-test('V13: la pagina di radice dichiara un\'icona, così il browser non chiede /favicon.ico (404)', { todo: 'V13' }, () => {
+test('V13: la pagina di radice dichiara un\'icona, così il browser non chiede /favicon.ico (404)', () => {
   assert.match(leggiTesto('index.html'), /<link rel="icon"[^>]+href="app\/icone\/icona-192\.png"/);
 });
