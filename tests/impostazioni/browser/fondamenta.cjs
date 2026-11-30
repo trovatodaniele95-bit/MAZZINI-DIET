@@ -147,7 +147,7 @@ const PRODOTTO = {
       await page.getByRole('button', { name: 'Elimina Yogurt di prova' }).click();
       await toastVisibile(page, 'eliminato');
       assert.equal((await leggiChiave(page, 'alimentiUtente')).length, 0);
-      await page.locator('.md-toast__azione', { hasText: 'Annulla' }).click();
+      await page.locator('.md-toast__azione', { hasText: 'Annulla' }).last().click();
       assert.equal((await leggiChiave(page, 'alimentiUtente')).length, 1);
       // Usato nel diario: non si elimina
       await page.evaluate(() => localStorage.setItem('md1:diario', JSON.stringify({ '2026-11-01': { tipo: 'ON', extra: [{ id: 'e1', nome: 'x', voci: [{ alimentoId: 'u-yogurt-di-prova', grammi: 100 }] }] } })));
@@ -219,7 +219,16 @@ const PRODOTTO = {
       await page.getByRole('button', { name: 'Aggiungi un alimento' }).click();
       await page.waitForSelector('.md-foglio');
       await page.evaluate(() => import('./nucleo/ui.js').then((u) => { u.toast('Prova in alto', { tipo: 'ok' }); u.apriFoglio({ titolo: 'Con Fine', contenuto: document.createTextNode('contenuto') }); }));
-      await page.waitForTimeout(500); // fine delle animazioni di ingresso
+      // fine delle animazioni di ingresso: la posizione del pulsante Fine resta uguale per due letture consecutive
+      await page.waitForFunction(() => {
+        const f = [...document.querySelectorAll('.md-foglio')].find((x) => x.textContent.includes('Con Fine'));
+        const r = f?.querySelector('button')?.getBoundingClientRect();
+        if (!r) return false;
+        const k = `${Math.round(r.top * 10)}`;
+        const stabile = window.__posFine === k;
+        window.__posFine = k;
+        return stabile;
+      }, null, { polling: 100 });
       const t = await page.locator('.md-toast', { hasText: 'Prova in alto' }).boundingBox();
       assert.ok(t.y < 120, `toast in alto, y=${t.y}`);
       const fine = page.locator('.md-foglio', { hasText: 'Con Fine' }).getByRole('button', { name: 'Fine' });
@@ -267,7 +276,18 @@ const PRODOTTO = {
       await p2.evaluate(() => localStorage.setItem('md1:diario', JSON.stringify({ '2026-11-01': { tipo: 'ON' } })));
       await p2.reload();
       await p2.waitForSelector('h2:has-text("Backup")');
-      await p2.waitForTimeout(600);
+      // la copia interna (IndexedDB) deve già sapere che ci sono dati
+      await p2.waitForFunction(() => new Promise((ok) => {
+        const r = indexedDB.open('mazzini-diet-sicurezza', 1);
+        r.onerror = () => ok(false);
+        r.onsuccess = () => {
+          const db = r.result;
+          if (!db.objectStoreNames.contains('kv')) { db.close(); return ok(false); }
+          const g = db.transaction('kv').objectStore('kv').get('sentinella');
+          g.onsuccess = () => { db.close(); ok(g.result?.haDati === true); };
+          g.onerror = () => { db.close(); ok(false); };
+        };
+      }), null, { polling: 150, timeout: 8000 });
       // il sistema cancella localStorage ma non IndexedDB
       await p2.evaluate(() => localStorage.clear());
       await p2.reload();
