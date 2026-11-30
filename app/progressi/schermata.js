@@ -10,6 +10,7 @@ import {
 } from '../salute/mantenimento.js';
 import { aggiungiGiorni, formattaData } from '../nucleo/date.js';
 import { formattaNumero } from '../nucleo/numeri.js';
+import { generaIcs, consegnaIcs } from './promemoria-ics.js';
 
 export const titolo = 'Progressi';
 
@@ -229,8 +230,24 @@ export async function monta(contenitore, ctx) {
       h('div', { class: 'pr-coppia' }, carteSonno, carteCal),
       !inEvidenza && cardMant,
       dettaglioSettimane(misure, da, stat),
+      schedaCalendario(oggi),
       h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: apriInserimento }, '+ Inserisci misura'),
     ];
+  }
+
+  /** W20: promemoria ricorrenti come file .ics da aggiungere al Calendario di iOS (generato in locale). */
+  function schedaCalendario(oggi) {
+    const aggiungi = async () => {
+      try {
+        const esito = await consegnaIcs(generaIcs({ oggi }));
+        if (esito === 'condiviso') toast('Scegli "Calendario" per aggiungere i promemoria', { tipo: 'ok' });
+        else if (esito === 'scaricato') toast('File scaricato: aprilo per aggiungerlo al Calendario', { tipo: 'ok' });
+      } catch (e) { toast(`Non riesco a preparare i promemoria: ${e.message}`, { tipo: 'errore' }); }
+    };
+    return h('section', { class: 'md-card pr-scheda pr-calendario', 'aria-label': 'Promemoria sul Calendario' },
+      h('h2', { class: 'pr-scheda__titolo' }, 'Promemoria sul Calendario'),
+      h('p', { class: 'md-secondario' }, 'Pesata ogni mattina, vita il lunedì, backup il primo del mese: il file si crea qui, sul telefono, e li aggiunge al Calendario con un avviso.'),
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: aggiungi }, 'Aggiungi promemoria al Calendario'));
   }
 
   function statisticheDi(periodoValore, imp) {
