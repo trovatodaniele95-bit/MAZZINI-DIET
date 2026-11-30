@@ -1,6 +1,8 @@
 // Versione dello schema dei dati, migrazioni e validazione delle forme (F23). Modulo puro: niente DOM, niente store.
 // I dati sono un oggetto { chiave → valore } (le chiavi dello store senza prefisso). Ogni migrazione è pura.
 
+import { alimentoUtenteValido } from './alimenti-utente.js';
+
 /** Versione corrente dello schema dei dati salvati. Il backup la riporta nel campo `schema`. */
 export const SCHEMA_CORRENTE = 2;
 
@@ -58,7 +60,12 @@ export function validaSezione(chiave, valore) {
   const no = (motivo) => ({ ok: false, motivo });
   const si = (v, ripuliti = 0) => ({ ok: true, valore: v, ripuliti });
   switch (chiave) {
-    case 'persone': case 'dispensa': case 'salute-log': case 'alimentiUtente': case 'storicoSpese':
+    case 'alimentiUtente': {
+      if (!Array.isArray(valore)) return no('deve essere un elenco');
+      const buoni = valore.map(alimentoUtenteValido).filter(Boolean);
+      return si(buoni, valore.length - buoni.length);
+    }
+    case 'persone': case 'dispensa': case 'salute-log': case 'storicoSpese':
       return Array.isArray(valore) ? si(valore) : no('deve essere un elenco');
     case 'giorniOnAbituali':
       return Array.isArray(valore) && valore.length === 7 && valore.every((x) => typeof x === 'boolean') ? si(valore) : no('deve essere un elenco di 7 sì/no');
