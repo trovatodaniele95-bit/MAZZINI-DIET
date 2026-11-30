@@ -58,7 +58,7 @@ test('con una domanda di 20.000 caratteri il prompt reale resta nel limite e ris
   assert.equal(p.livello, 0);
 });
 
-test('V12: gli ingredienti q.b. compaiono come "q.b." e non come "0 g"', { todo: 'V12' }, () => {
+test('V12: gli ingredienti q.b. compaiono come "q.b." e non come "0 g"', () => {
   // giovedì: la pasta al tonno del menù ha l'origano q.b.
   const dati = costruisciDatiPrompt({ catalogo: cat, oggi: '2026-12-03', diario: {}, misure: {}, profilo: { nome: '' }, impostazioni: {}, domanda: '' });
   const testo = promptAdattato(dati).testo;

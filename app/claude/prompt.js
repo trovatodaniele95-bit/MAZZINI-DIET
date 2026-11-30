@@ -24,7 +24,7 @@ function righePasti(dati, livello) {
   for (const p of dati.pasti) {
     righe.push(`[${p.stato}] ${p.nome}: ${riepilogoMacro(p.totali)}`);
     if (livello >= 3 && p.voci?.length) {
-      righe.push(`  ${p.voci.map((v) => `${v.nome} ${formattaQuantita(v.grammi)}`).join(', ')}`);
+      righe.push(`  ${p.voci.map((v) => (v.qb ? `${v.nome} q.b.` : `${v.nome} ${formattaQuantita(v.grammi)}`)).join(', ')}`);
     }
   }
   return righe;
