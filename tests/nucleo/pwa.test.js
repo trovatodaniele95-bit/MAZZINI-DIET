@@ -15,8 +15,8 @@ function dimensioniPNG(percorso) {
 
 test('manifest: campi di SPEC §7.5 e icone con le dimensioni esatte', () => {
   const m = JSON.parse(readFileSync(APP + 'manifest.webmanifest', 'utf8'));
-  assert.equal(m.name, 'Mazzini Diet');
-  assert.equal(m.short_name, 'Mazzini');
+  assert.equal(m.name, 'Diet');
+  assert.equal(m.short_name, 'Diet');
   assert.equal(m.lang, 'it');
   assert.equal(m.start_url, './#/oggi');
   assert.equal(m.scope, './');
@@ -34,7 +34,7 @@ test('manifest: campi di SPEC §7.5 e icone con le dimensioni esatte', () => {
 
 test('app/index.html: meta PWA e fogli di stile', () => {
   const html = readFileSync(APP + 'index.html', 'utf8');
-  for (const s of ['lang="it"', 'viewport-fit=cover', 'apple-mobile-web-app-capable', 'content="Mazzini"',
+  for (const s of ['lang="it"', 'viewport-fit=cover', 'apple-mobile-web-app-capable', 'content="Diet"',
     'icone/icona-180.png', 'manifest.webmanifest', 'stile/token.css', 'stile/base.css', 'stile/componenti.css', 'nucleo/main.js']) {
     assert.ok(html.includes(s), s);
   }

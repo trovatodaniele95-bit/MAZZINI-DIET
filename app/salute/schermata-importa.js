@@ -29,7 +29,7 @@ export async function monta(contenitore, ctx, rotta) {
 
   const area = h('textarea', {
     class: 'md-campo sa__testo', id: 'sa-testo', rows: '5', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off',
-    placeholder: 'Incolla qui il testo copiato dal Comando rapido "Mazzini Salute"',
+    placeholder: 'Incolla qui il testo copiato dal Comando rapido "Diet Salute"',
     onInput: () => { origine = 'testo'; aggiorna(); },
   });
   const zonaEsito = h('div', { class: 'sa__anteprima', 'aria-live': 'polite' });
@@ -162,7 +162,7 @@ export async function monta(contenitore, ctx, rotta) {
   radice.append(...[
     (daFrammento && inSafari) && avviso('attenzione', AVVISO_SAFARI),
     h('div', { class: 'md-card sa__passi' },
-      h('p', { class: 'md-secondario' }, 'Esegui il Comando rapido "Mazzini Salute" sull\'iPhone: copia i dati negli appunti. Poi tocca "Incolla dagli appunti". Rifare l\'import non crea doppioni.'),
+      h('p', { class: 'md-secondario' }, 'Esegui il Comando rapido "Diet Salute" sull\'iPhone: copia i dati negli appunti. Poi tocca "Incolla dagli appunti". Rifare l\'import non crea doppioni.'),
       h('div', { class: 'sa__azioni' },
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: incolla }, 'Incolla dagli appunti'),
         ...((daFrammento && inSafari) ? [h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: copiaPerApp }, 'Copia per l\'app')] : [])),

@@ -1,4 +1,4 @@
-// Service worker di Mazzini Diet (SPEC §7.5): precache completa, cache prima della rete, avvio offline.
+// Service worker di Diet (SPEC §7.5): precache completa, cache prima della rete, avvio offline.
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano

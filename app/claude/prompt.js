@@ -133,7 +133,7 @@ export function costruisciPrompt(dati, { livello = 3 } = {}) {
   const domanda = domandaDi(dati);
   const modalita = dati.modalita ?? 'giornata';
 
-  const intro = `${nome ? `Ciao Claude! Sono ${nome} e uso` : 'Ciao Claude! Uso'} l'app Mazzini Diet per seguire il mio piano alimentare (ricomposizione corporea). Ecco il riepilogo; rispondi in italiano.`;
+  const intro = `${nome ? `Ciao Claude! Sono ${nome} e uso` : 'Ciao Claude! Uso'} l'app Diet per seguire il mio piano alimentare (ricomposizione corporea). Ecco il riepilogo; rispondi in italiano.`;
 
   const giornata = [
     ['== GIORNATA ==', [

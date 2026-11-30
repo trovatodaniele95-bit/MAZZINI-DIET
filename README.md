@@ -1,6 +1,6 @@
-# Mazzini Diet
+# Diet
 
-Mazzini Diet è una piccola app (PWA) per seguire il piano alimentare: cosa mangiare oggi, come comporre i piatti, la lista della spesa, le ricette e l'andamento di peso, vita, passi e sonno. Funziona su iPhone come un'app installata sulla Home e anche senza connessione, una volta aperta.
+Diet è una piccola app (PWA) per seguire il piano alimentare: cosa mangiare oggi, come comporre i piatti, la lista della spesa, le ricette e l'andamento di peso, vita, passi e sonno. Funziona su iPhone come un'app installata sulla Home e anche senza connessione, una volta aperta.
 
 ## Usare l'app
 

@@ -1,4 +1,4 @@
-# Mazzini Diet su iPhone
+# Diet su iPhone
 
 Questa guida spiega come installare l'app sull'iPhone, come collegarla ai dati di Salute con il Comando rapido, come fare il backup e cosa fare se qualcosa non va.
 
@@ -9,8 +9,19 @@ Serve Safari (non Chrome o altri browser: su iPhone installano solo da Safari).
 1. Apri Safari e vai su https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/
 2. Tocca il pulsante **Condividi** (il quadrato con la freccia verso l'alto, in basso).
 3. Scorri e tocca **Aggiungi alla schermata Home**.
-4. Lascia il nome "Mazzini" e tocca **Aggiungi** in alto a destra.
-5. Chiudi Safari e apri **Mazzini** dalla Home: si apre a schermo intero, come un'app.
+4. Lascia il nome "Diet" e tocca **Aggiungi** in alto a destra.
+5. Chiudi Safari e apri **Diet** dalla Home: si apre a schermo intero, come un'app.
+
+### Se hai già l'app con il vecchio nome ("Mazzini")
+
+Dal 30/11/2026 l'app si chiama **Diet** e ha una nuova icona. Sulla Home il nome e l'icona restano quelli vecchi finché non la reinstalli:
+
+1. Apri l'app → **Impostazioni** → **Backup** → **Esporta** e salva il file in **File**.
+2. Tieni premuta l'icona sulla Home → **Rimuovi app** → **Elimina app**.
+3. In Safari riapri l'indirizzo del punto 1 e ripeti **Condividi** → **Aggiungi alla schermata Home**: il nome proposto ora è "Diet".
+4. Apri la nuova app. Se i tuoi dati ci sono già (l'indirizzo non è cambiato, quindi di solito restano), non fare altro. Solo se l'app è vuota, vai in **Impostazioni** → **Backup** → **Importa** e scegli il file salvato: i backup vecchi si importano senza problemi.
+
+Il Comando rapido "Mazzini Salute", se l'hai già creato, continua a funzionare: il nome è solo un'etichetta e puoi lasciarlo com'è.
 
 ## 2. Primo avvio
 
@@ -29,13 +40,13 @@ Per tornare indietro usa la freccia in alto a sinistra, oppure scorri dal bordo 
 
 Dopo il primo avvio con connessione, l'app si salva sull'iPhone e si apre anche senza rete. Tutti i dati si registrano sul dispositivo, quindi funzionano senza connessione.
 
-## 4. Comando rapido "Mazzini Salute" (Salute → Mazzini Diet)
+## 4. Comando rapido "Diet Salute" (Salute → Diet)
 
-Il Comando legge da Salute peso, percentuale di grasso, passi, energia attiva e a riposo, sonno e allenamenti degli ultimi giorni, e li copia negli appunti in un formato che l'app capisce. Poi tu li incolli in Mazzini Diet. Prerequisito: Fitbit sincronizzato con Salute (tramite Google Health), e le bilance che scrivono in Salute.
+Il Comando legge da Salute peso, percentuale di grasso, passi, energia attiva e a riposo, sonno e allenamenti degli ultimi giorni, e li copia negli appunti in un formato che l'app capisce. Poi tu li incolli in Diet. Prerequisito: Fitbit sincronizzato con Salute (tramite Google Health), e le bilance che scrivono in Salute.
 
 ### A. Creare il comando
 
-Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **Mazzini Salute**.
+Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **Diet Salute**.
 
 1. Per ciascuna delle sette voci qui sotto, aggiungi un blocco (passi 2–4):
 
@@ -72,7 +83,7 @@ Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **
    {"formato":"mazzini-salute","versione":1,"generatoIl":"[Data attuale]","campioni":[[Testo combinato]]}
    ```
 7. Aggiungi **Copia negli appunti** (testo del passo 6).
-8. Aggiungi **Mostra notifica**: "Dati Salute copiati. Apri Mazzini Diet → Progressi → Importa da Salute → Incolla."
+8. Aggiungi **Mostra notifica**: "Dati Salute copiati. Apri Diet → Progressi → Importa da Salute → Incolla."
 9. Al primo avvio iOS chiede il permesso di leggere i dati di Salute: consenti tutto e scegli **Consenti sempre** quando Comandi chiede l'accesso ai dati, così l'automazione non si ferma.
 10. Se il comando si ferma con un avviso sulla quantità di dati (soprattutto con "negli ultimi 60 giorni"), vai in **Impostazioni** → **Comandi Rapidi** → **Avanzate** e attiva **Consenti condivisione di grandi quantità di dati**.
 
@@ -85,14 +96,14 @@ Per il primo import dello storico: duplica il comando, imposta "negli ultimi 60 
 Apri **Comandi** → scheda **Automazione** → **+** (in alto a destra) → **Crea automazione personale**.
 
 1. Scegli **Ora del giorno** → `21:30` → Ripetizione **Giornaliera** → **Avanti**.
-2. Aggiungi l'azione **Esegui comando rapido** → **Mazzini Salute** → **Avanti**.
+2. Aggiungi l'azione **Esegui comando rapido** → **Diet Salute** → **Avanti**.
 3. Disattiva **Chiedi prima di eseguire** e tocca **Non chiedere** per confermare, poi **Fine**. Senza questo passaggio iOS mostra solo una notifica da toccare.
 
-Alternativa più comoda: automazione personale **App** → **Scegli** → **Fitdays** (o **Scale Up**) → **Viene chiusa** → **Esegui comando rapido** "Mazzini Salute" (anche qui "Chiedi prima di eseguire" disattivato). Così il peso appena misurato è già negli appunti. Attenzione: con l'iPhone bloccato i dati di Salute non si leggono e il comando fallisce. Scegli un orario in cui di solito usi il telefono, oppure lancialo a mano dalla scheda Comandi.
+Alternativa più comoda: automazione personale **App** → **Scegli** → **Fitdays** (o **Scale Up**) → **Viene chiusa** → **Esegui comando rapido** "Diet Salute" (anche qui "Chiedi prima di eseguire" disattivato). Così il peso appena misurato è già negli appunti. Attenzione: con l'iPhone bloccato i dati di Salute non si leggono e il comando fallisce. Scegli un orario in cui di solito usi il telefono, oppure lancialo a mano dalla scheda Comandi.
 
-### C. Importare in Mazzini Diet
+### C. Importare in Diet
 
-1. Apri **Mazzini** → **Progressi** → **Importa da Salute**.
+1. Apri **Diet** → **Progressi** → **Importa da Salute**.
 2. Tocca **Incolla dagli appunti** (oppure incolla a mano nel riquadro).
 3. Controlla l'anteprima (giorni, peso, massa grassa, passi, calorie, sonno ed eventuali allenamenti) e tocca **Importa**.
 
@@ -104,10 +115,10 @@ Il backup è l'unica copia dei dati se cambi iPhone o cancelli l'app. Fallo una 
 
 **Esportare**
 
-1. In Mazzini tocca l'ingranaggio in alto a destra → **Impostazioni**.
+1. In Diet tocca l'ingranaggio in alto a destra → **Impostazioni**.
 2. Nella sezione **Backup** tocca **Esporta**.
 3. Nel foglio di condivisione scegli **Salva su File** e poi **iCloud Drive** (o **Sul mio iPhone**).
-4. Il file si chiama `mazzini-diet-backup-AAAA-MM-GG.json`.
+4. Il file si chiama `diet-AAAA-MM-GG.json`.
 
 **Importare su un nuovo iPhone**
 
@@ -122,7 +133,7 @@ Quando esce una nuova versione compare un avviso **"Nuova versione disponibile"*
 
 ## 7. Risoluzione problemi
 
-- **Dopo "Copia negli appunti" non trovo nulla da incollare.** Il comando forse non è partito, o l'iPhone era bloccato. Lancia "Mazzini Salute" a mano dalla scheda Comandi con lo schermo sbloccato, poi riprova.
+- **Dopo "Copia negli appunti" non trovo nulla da incollare.** Il comando forse non è partito, o l'iPhone era bloccato. Lancia "Diet Salute" a mano dalla scheda Comandi con lo schermo sbloccato, poi riprova.
 - **Il comando dice che non ci sono dati o si ferma.** Apri l'app **Salute** → **Riepilogo** → tocca la tua immagine o le iniziali → sotto **Privacy** tocca **App** → **Comandi Rapidi** e attiva la lettura delle voci che servono (peso, grasso, passi, energia, sonno). Nel comando, toccando **i** → **Privacy**, controlla che l'accesso non sia stato negato.
 - **Non compare il peso appena misurato.** La bilancia deve aver scritto in Salute; apri Salute e controlla che la misura ci sia. Poi rilancia il comando.
 - **I dati dell'app installata sulla Home non ci sono dopo aver usato Safari.** Safari e l'app installata hanno spazi di memoria separati. Usa sempre gli appunti dall'app installata, oppure la versione di Safari solo per la consultazione.
@@ -138,7 +149,7 @@ Le funzioni sono descritte nel [README](../README.md#funzioni-principali). Qui s
 **Promemoria sul Calendario.**
 1. Apri **Progressi** → **Promemoria sul Calendario** → **Aggiungi promemoria al Calendario**.
 2. Se si apre il foglio di condivisione, scegli **Calendario**.
-3. Se il foglio non si apre, il file `promemoria-mazzini-diet.ics` viene scaricato: apri l'app **File**, tocca il file e scegli di aggiungerlo a **Calendario** (su iPhone compare di solito un pulsante per aggiungere tutti gli eventi).
+3. Se il foglio non si apre, il file `promemoria-diet.ics` viene scaricato: apri l'app **File**, tocca il file e scegli di aggiungerlo a **Calendario** (su iPhone compare di solito un pulsante per aggiungere tutti gli eventi).
 
 Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì alle 7:40, backup il primo del mese alle 20:00. Ogni evento ha un avviso. I nomi dei pulsanti dipendono dalla versione di iOS: se non corrispondono, cerca la voce più simile.
 
@@ -165,7 +176,7 @@ Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì al
 ## Pubblicazione (per il coordinatore)
 
 - GitHub Pages è già attivo: branch `main`, cartella radice. L'app è all'indirizzo https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/
-- Per verificare che la pubblicazione risponde, apri https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/manifest.webmanifest: deve mostrare il file JSON dell'app ("Mazzini Diet").
+- Per verificare che la pubblicazione risponde, apri https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/manifest.webmanifest: deve mostrare il file JSON dell'app ("Diet").
 - Dopo ogni unione su `main`, verifica che la versione nella cache offline sia aggiornata: `node tools/genera-precache.mjs --check` deve dare esito 0.
 
 ## Da controllare al primo uso

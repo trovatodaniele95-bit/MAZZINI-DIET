@@ -105,12 +105,12 @@ const PRODOTTO = {
       await foto(page, `${schema}-impostazioni`);
     });
 
-    await prova(etichetta('esporta: scarica mazzini-diet-AAAA-MM-GG.json e aggiorna "Ultimo backup"'), async () => {
+    await prova(etichetta('esporta: scarica diet-AAAA-MM-GG.json e aggiorna "Ultimo backup"'), async () => {
       await page.evaluate(() => localStorage.setItem('md1:diario', JSON.stringify({ '2026-11-01': { tipo: 'ON' } })));
       await page.reload();
       await page.waitForSelector('h2:has-text("Backup")');
       const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Esporta' }).click()]);
-      assert.match(download.suggestedFilename(), /^mazzini-diet-\d{4}-\d{2}-\d{2}\.json$/);
+      assert.match(download.suggestedFilename(), /^diet-\d{4}-\d{2}-\d{2}\.json$/);
       await toastVisibile(page, 'Backup scaricato');
       assert.match(await page.locator('.imp-ultimo').innerText(), /oggi/);
       const ultimo = await leggiChiave(page, 'ultimoBackup');

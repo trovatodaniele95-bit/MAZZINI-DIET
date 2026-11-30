@@ -6,6 +6,8 @@ export const CHIAVI = [
   'profilo', 'impostazioni', 'diario', 'misure', 'persone', 'spesa', 'dispensa', 'ricette-utente', 'salute-log',
   'alimentiUtente', 'giorniOnAbituali', 'pianoSettimana', 'allenamenti', 'acqua', 'storicoSpese', 'ultimoBackup', 'piatti-miei',
 ];
+/** Valori ammessi di `formato` all'import: il vecchio nome (backup fatti prima del cambio in Diet) e il nuovo. */
+const FORMATI_BACKUP = ['mazzini-diet-backup', 'diet-backup'];
 const MAX_COPIE_CORROTTE = 3;
 
 /** Backend in memoria con la stessa interfaccia di localStorage (per i test). */
@@ -110,7 +112,7 @@ export function creaStore({ backend = globalThis.localStorage, prefisso = 'md1:'
   function esporta(ora = new Date()) {
     const dati = {};
     for (const k of chiaviDati()) if (!CHIAVI_FUORI_DAL_BACKUP.includes(k)) dati[k] = leggi(k);
-    return { formato: 'mazzini-diet-backup', versione: 1, schema: SCHEMA_CORRENTE, esportatoIl: ora.toISOString(), dati };
+    return { formato: 'diet-backup', versione: 1, schema: SCHEMA_CORRENTE, esportatoIl: ora.toISOString(), dati };
   }
 
   /**
@@ -118,8 +120,8 @@ export function creaStore({ backend = globalThis.localStorage, prefisso = 'md1:'
    * Lancia un errore leggibile se il file non è un backup valido. → { schema, validi, scartate, ripuliti, applicate }
    */
   function esamina(backup) {
-    if (!backup || typeof backup !== 'object' || backup.formato !== 'mazzini-diet-backup') {
-      throw new Error('Il file non è un backup di Mazzini Diet.');
+    if (!backup || typeof backup !== 'object' || !FORMATI_BACKUP.includes(backup.formato)) {
+      throw new Error('Il file non è un backup di Diet.');
     }
     if (backup.versione !== 1) throw new Error(`Versione del backup non supportata: ${backup.versione}.`);
     if (!backup.dati || typeof backup.dati !== 'object' || Array.isArray(backup.dati)) throw new Error('Il backup non contiene dati.');

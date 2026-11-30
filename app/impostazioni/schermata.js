@@ -264,7 +264,7 @@ export async function monta(contenitore, ctx) {
   }
 
   async function copiaRegistro() {
-    const testo = ctx.registroErrori.testo(`Mazzini Diet ${info.versione}`);
+    const testo = ctx.registroErrori.testo(`Diet ${info.versione}`);
     try { await navigator.clipboard.writeText(testo); toast('Registro copiato', { tipo: 'ok' }); } catch { toast('Non riesco a copiare il registro', { tipo: 'errore' }); }
   }
 
