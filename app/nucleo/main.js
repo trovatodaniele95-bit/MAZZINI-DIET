@@ -33,9 +33,17 @@ function applicaTema() {
 /** Dynamic Type (U28, C1): su iOS il testo segue le impostazioni di sistema, fino a 34 px (200 % della dimensione predefinita di 17 px). */
 const LIMITE_TESTO_PX = 34;
 function limitaDimensioneTesto() {
+  const radice = document.documentElement;
+  const segna = () => {
+    // Oltre ~141 % (24 px) l'intestazione non ha spazio per l'etichetta di Indietro (vedi base.css).
+    radice.classList.toggle('md-testo-grande', parseFloat(getComputedStyle(radice).fontSize) >= 24);
+  };
   try {
-    const px = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    if (px > LIMITE_TESTO_PX) document.documentElement.style.fontSize = `${LIMITE_TESTO_PX}px`;
+    const px = parseFloat(getComputedStyle(radice).fontSize);
+    if (px > LIMITE_TESTO_PX) radice.style.fontSize = `${LIMITE_TESTO_PX}px`;
+    segna();
+    // Se la dimensione cambia dopo l'avvio (prove, strumenti per sviluppatori) la classe si riallinea.
+    new MutationObserver(segna).observe(radice, { attributes: true, attributeFilter: ['style'] });
   } catch { /* facoltativo */ }
 }
 

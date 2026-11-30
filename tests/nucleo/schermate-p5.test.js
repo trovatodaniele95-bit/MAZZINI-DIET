@@ -47,3 +47,9 @@ test('Residui: titolo Importa breve e icona errore presente', () => {
   assert.match(leggi('nucleo/icone.js'), /^\s+errore: '/m);
   assert.doesNotMatch(leggi('nucleo/ui.js'), /ripiega su 'info'/);
 });
+
+test('C1: a testo molto grande l\'intestazione nasconde l\'etichetta di Indietro e fissa il titolo', () => {
+  assert.match(leggi('stile/base.css'), /html\.md-testo-grande \.md-header__indietro span \{ display: none; \}/);
+  assert.match(leggi('stile/base.css'), /html\.md-testo-grande \.md-header__titolo \{ font-size: 28px;/);
+  assert.match(leggi('nucleo/main.js'), /classList\.toggle\('md-testo-grande'/);
+});

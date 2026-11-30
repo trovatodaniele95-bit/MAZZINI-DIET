@@ -37,10 +37,13 @@ img, svg { display: block; max-width: 100%; }
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--md-bordo);
 }
-.md-header__titolo { flex: 1; min-width: 0; font-size: var(--md-t-l); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-header__titolo { flex: 1; min-width: 0; font-size: min(var(--md-t-l), 1.75rem); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .md-header__indietro { padding: 0 var(--md-s2); gap: 2px; margin-left: calc(var(--md-s2) * -1); }
 .md-header__indietro .md-icona { width: 20px; height: 20px; }
 .md-header__azioni { display: flex; gap: var(--md-s1); }
+/* Testo molto ingrandito: Indietro mostra solo ‹ (il nome accessibile resta nell'aria-label) e il titolo ha lo spazio. */
+html.md-testo-grande .md-header__indietro span { display: none; }
+html.md-testo-grande .md-header__titolo { font-size: 28px; } /* altezza fissa: il titolo smette di crescere */
 
 #md-vista:focus { outline: none; }
 #md-vista {
