@@ -48,7 +48,7 @@ export async function monta(contenitore, ctx) {
   const zonaC = h('div', {});
   const zonaD = h('div', {});
   const zonaParm = h('div', {});
-  const zonaRisultato = h('div', {});
+  const zonaRisultato = h('div', { class: 'md-pila' });
   const zonaBarra = h('div', { class: 'cos-barra' });
   // La barra fissa cresce col testo ingrandito: se ne misura l'altezza reale perché non copra la fine della pagina.
   const misuraBarra = () => radice.style.setProperty('--cos-barra-h', `${Math.ceil(zonaBarra.getBoundingClientRect().height)}px`);
@@ -69,7 +69,7 @@ export async function monta(contenitore, ctx) {
     return s;
   };
 
-  const riga = (lettera, etichetta, ...figli) => h('div', { class: 'cos-riga' },
+  const riga = (lettera, etichetta, ...figli) => h('div', { class: 'md-card cos-riga' },
     h('div', { class: 'cos-riga__testa' }, h('span', { class: 'cos-riga__lettera' }, lettera), h('h2', { class: 'md-etichetta' }, etichetta)),
     ...figli);
 
@@ -150,11 +150,10 @@ export async function monta(contenitore, ctx) {
     const p = cat.piano.regole.parmigianoPrimo;
     const forzato = bLegumi();
     const attivo = forzato || stato.parmigiano;
-    zonaParm.replaceChildren(h('button', {
-      class: 'cos-parm', type: 'button', role: 'checkbox', 'aria-checked': String(attivo), disabled: forzato,
-      onClick: () => { stato.parmigiano = !stato.parmigiano; disegnaParmigiano(); ricalcola(); },
-    }, h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')),
-    `${nome(p.alimentoId)} sul primo (${formattaQuantita(p.grammi)})`, forzato && h('span', { class: 'md-secondario' }, ' · sempre con i legumi')));
+    const sw = ctx.ui.interruttore({ acceso: attivo, etichetta: `${nome(p.alimentoId)} sul primo`, onCambio: () => { stato.parmigiano = !stato.parmigiano; disegnaParmigiano(); ricalcola(); } });
+    sw.disabled = forzato;
+    zonaParm.replaceChildren(h('div', { class: 'cos-parm' },
+      h('span', { class: 'cos-parm__testo' }, `${nome(p.alimentoId)} sul primo (${formattaQuantita(p.grammi)})`, forzato && h('span', { class: 'md-secondario' }, ' · sempre con i legumi')), sw));
   }
 
   function calcola() {
@@ -189,7 +188,8 @@ export async function monta(contenitore, ctx) {
         h('ul', { class: 'cos-voci' }, r.voci.map((v) => h('li', {},
           h('span', {}, v.nome, v.aggiuntaON && h('span', { class: 'md-badge md-badge--on cos-voci__on' }, 'ON')),
           h('span', { class: 'md-num md-secondario' }, formattaQuantita(v.grammi, { ml: !!alimento(v.alimentoId)?.ml }))))),
-        r.avvisi.map((a) => avviso(a === 'senza-d' ? 'info' : 'attenzione', TESTI_AVVISI[a] ?? a))),
+      ),
+      ...r.avvisi.map((a) => avviso(a === 'senza-d' ? 'info' : 'attenzione', TESTI_AVVISI[a] ?? a)),
       h('div', { class: 'cos-azioni' },
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => usa(stato.pasto === 'pranzo' ? 'cena' : 'pranzo') }, `Usa a ${stato.pasto === 'pranzo' ? 'cena' : 'pranzo'} oggi`),
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: salvaRicetta }, icona('aggiungi'), 'Salva come ricetta')),

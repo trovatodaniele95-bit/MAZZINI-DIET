@@ -50,7 +50,7 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     await aggiungi('olio', 30);
     await page.waitForTimeout(200);
     const kcal = await page.locator('.cos-modo:not([hidden]) .cos-risultato__numero').innerText();
-    segna(`${et}: valori calcolati subito (${kcal} kcal) e avvisi visibili`, Number(kcal.replace(/\./g, '')) > 650 && (await page.locator('.cos-modo:not([hidden]) .cos-risultato .md-avviso').count()) >= 2);
+    segna(`${et}: valori calcolati subito (${kcal} kcal) e avvisi visibili`, Number(kcal.replace(/\./g, '')) > 650 && (await page.locator('.cos-modo:not([hidden]) .md-avviso').count()) >= 2);
     segna(`${et}: gli avvisi non bloccano "Aggiungi a un pasto"`, await page.locator('.cos-barra__usa').isEnabled());
     await foto('con-avvisi');
     await senzaScorrimento('libero con avvisi');
