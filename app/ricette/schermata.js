@@ -7,6 +7,7 @@ import { calcolaVoci, sommaNutrienti, arrotondaNutrienti } from '../nutrizione/c
 import { conScelta, conVociPasto, vistaGiorno, vociPerse } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { conPianoDaVista } from '../piano/settimana.js';
+import { apriCucinaPer, quantePersone } from '../spesa/cucina-per-foglio.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 
 export const titolo = 'Ricette';
@@ -384,6 +385,8 @@ async function montaDettaglio(contenitore, ctx, id) {
     (r.tag ?? []).length > 0 && h('div', { class: 'md-chip-gruppo' }, r.tag.map((t) => h('span', { class: 'md-chip' }, t))),
     r.nota && avviso('info', r.nota),
     h('div', { class: 'ric-dettaglio__azioni' },
+      quantePersone(ctx) > 1 && h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => apriCucinaPer(ctx, { titolo: `Cucina per ${quantePersone(ctx)}`, varianti: [
+        { chiave: 'off', etichetta: 'OFF', voci: off }, { chiave: 'onp', etichetta: 'Pranzo ON', voci: onPranzo }, { chiave: 'onc', etichetta: 'Cena ON', voci: onCena }] }) }, `Cucina per ${quantePersone(ctx)}`),
       (r.pasti ?? []).includes('pranzo') && h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usaOggi('pranzo') }, 'Usa oggi a pranzo'),
       (r.pasti ?? []).includes('cena') && h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usaOggi('cena') }, 'Usa oggi a cena'),
       h('a', { class: 'md-btn md-btn--secondario', href: `#/ricette/${encodeURIComponent(id)}/modifica` }, icona('modifica'), 'Modifica'),

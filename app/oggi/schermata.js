@@ -12,6 +12,7 @@ import { formattaNumero, formattaMacro, formattaKcal, formattaQuantita } from '.
 import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
 import { conPianoDaVista, giorniDellaSettimana } from '../piano/settimana.js';
 import { statoBackup } from '../nucleo/backup.js';
+import { apriCucinaPer, quantePersone } from '../spesa/cucina-per-foglio.js';
 
 export const titolo = 'Oggi';
 
@@ -275,7 +276,12 @@ export async function monta(contenitore, ctx, rotta) {
         h('button', { class: `md-btn ${saltato ? 'md-btn--primario' : 'md-btn--secondario'}`, type: 'button', 'aria-pressed': String(saltato),
           onClick: () => applica((d) => conStatoPasto(d, data, p.slot, saltato ? 'previsto' : 'saltato'), saltato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} saltato`) },
         saltato ? 'Saltato' : 'Salta'),
-        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.grammi(p) }, icona('modifica'), 'Modifica grammi')));
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.grammi(p) }, icona('modifica'), 'Modifica grammi'),
+        principale && !v.pizza && p.voci.length > 0 && quantePersone(ctx) > 1 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => {
+          // Grammi del piano senza adeguamento (la porzione adeguata è solo della persona principale).
+          const daPiano = new Map(p.voci.map((x) => [x.alimentoId, p.adeguamento?.modifiche?.find((m) => m.alimentoId === x.alimentoId)?.da ?? x.grammi]));
+          apriCucinaPer(ctx, { titolo: `Cucina per ${quantePersone(ctx)}: ${p.slot === 'pranzo' ? 'pranzo' : 'cena'}`, varianti: [{ chiave: 'oggi', etichetta: 'Oggi', voci: p.voci, daPiano }] });
+        } }, `Cucina per ${quantePersone(ctx)}`)));
   }
 
   function schedaDolce(v) {
