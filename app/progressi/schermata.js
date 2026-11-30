@@ -239,8 +239,8 @@ export async function monta(contenitore, ctx) {
   function rigaSintesi(sx) {
     const parti = [];
     if (sx.pesoMedio !== null) parti.push(`Peso medio ${formattaNumero(sx.pesoMedio, 1)} kg`);
-    if (sx.variazioneSettimanale !== null) parti.push(`${SEGNO(sx.variazioneSettimanale, 2)} kg/sett.`);
-    if (sx.deltaVita !== null) parti.push(`vita ${SEGNO(sx.deltaVita, 1)} cm`);
+    if (sx.variazioneSettimanale !== null) parti.push(`${SEGNO(sx.variazioneSettimanale, 2)} kg nell'ultima settimana`);
+    if (sx.deltaVita !== null) parti.push(`vita ${SEGNO(sx.deltaVita, 1)} cm nel periodo`);
     if (!parti.length) return null;
     return h('p', { class: 'md-card pr-sintesi' }, parti.join(' · '));
   }
@@ -356,8 +356,8 @@ export async function monta(contenitore, ctx) {
     const ob = obiettiviOggi(imp);
     const conAggiustamento = (Number(imp.aggiustamentoKcal) || 0) !== 0;
     const numeri = [];
-    if (sug.pesoSettimanale !== null) numeri.push(`${SEGNO(sug.pesoSettimanale, 2)} kg/sett`);
-    if (sug.deltaVita !== null) numeri.push(`vita ${SEGNO(sug.deltaVita, 1)} cm`);
+    if (sug.pesoSettimanale !== null) numeri.push(`media 3 settimane ${SEGNO(sug.pesoSettimanale, 2)} kg/sett`);
+    if (sug.deltaVita !== null) numeri.push(`vita ${SEGNO(sug.deltaVita, 1)} cm in 3 settimane`);
     const seg = segmentato({
       opzioni: [{ valore: 'su', etichetta: 'Su' }, { valore: 'stabile', etichetta: 'Stabile' }, { valore: 'giu', etichetta: 'Giù' }],
       valore: forzaSett, etichetta: 'Forza in palestra questa settimana',
