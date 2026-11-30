@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-30 14:29 UTC
+Ultimo aggiornamento: 2026-11-30 (ripresa)
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -21,6 +21,6 @@ Fase "problemi aperti": completata. Valori alimenti verificati (121 CREA, 10 Ope
 Fase "migliorie" (richiesta di Daniele: correggere U1–U29 e realizzare F1–F26), piano in docs/analisi/piano-lavori.md.
 - Unite: A, B, C, D, E e l'allineamento Claude/Progressi. 420 test verdi.
 - Verifica fatta (docs/verifica-2.md). Corretti e uniti: W1–W7, W9–W16, W18, W19, W21, W20 (parte Progressi). 452 test verdi.
-- SESSIONE INTERROTTA su richiesta di Daniele (30/11 ~14:10 UTC): nessun sotto-agente attivo, nessun promemoria programmato.
+- Ripresa (30/11): in corso W17 (branch correzioni-w17), W8 globale (correzioni-w8), documentazione (doc-funzioni-nuove). In coda: W1 "Azzera" + W20 in Impostazioni, sezione esito in verifica-2, verifica finale.
 
 Prossima azione: riprendere da docs/RIPRESA.md (W17 dal branch correzioni-fondamenta, W8 globale, W1 "Azzera", W20 in Impostazioni, documentazione, verifica finale).
