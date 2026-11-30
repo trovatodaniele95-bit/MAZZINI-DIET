@@ -5,7 +5,8 @@
   "description": "Web app PWA per il piano alimentare (nessuna dipendenza, nessun passaggio di build).",
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "test:browser": "node tests/integrazione/browser/schermate.cjs && node tests/integrazione/browser/backup.cjs && node tests/impostazioni/browser/fondamenta.cjs"
   },
   "engines": {
     "node": ">=22"

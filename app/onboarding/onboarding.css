@@ -1,0 +1,8 @@
+/* Benvenuto (U21) */
+.benv { display: flex; flex-direction: column; gap: var(--md-s4); }
+.benv__passi { display: flex; gap: var(--md-s2); }
+.benv__punto { width: 28px; height: 6px; border-radius: 999px; background: var(--md-bordo-forte); opacity: .5; }
+.benv__punto--attivo { background: var(--md-accento); opacity: 1; }
+.benv__azioni { display: flex; flex-direction: column; gap: var(--md-s2); margin-top: var(--md-s2); }
+.benv__elenco { margin: 0; padding-left: var(--md-s5); display: flex; flex-direction: column; gap: var(--md-s3); }
+#benv-titolo:focus { outline: none; }

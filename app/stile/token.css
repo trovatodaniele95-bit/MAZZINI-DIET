@@ -6,9 +6,12 @@
   --md-superficie: #FFFFFF;
   --md-superficie-2: #EDF1F7;
   --md-bordo: #D5DCE6;
+  --md-bordo-forte: #7C8BA0; /* bordo dei componenti interattivi: ≥ 3:1 (WCAG 1.4.11); --md-bordo resta per i separatori */
   --md-testo: #0E1726;
   --md-testo-2: #55657A;
   --md-accento: #0E7490;
+  --md-accento-testo: #0B617A; /* testo dei controlli selezionati su tinta: 5,05:1 */
+  --md-on-testo: #3F6212; /* testo ON su tinta: 5,17:1 */
   --md-su-accento: #FFFFFF;
   --md-on: #4D7C0F;
   --md-off: #6D28D9;
@@ -46,9 +49,12 @@
     --md-superficie: #111823;
     --md-superficie-2: #17212F;
     --md-bordo: #243244;
+    --md-bordo-forte: #5B6E86;
     --md-testo: #E6EDF5;
     --md-testo-2: #8A9BB0;
     --md-accento: #22D3EE;
+    --md-accento-testo: #22D3EE;
+    --md-on-testo: #A3E635;
     --md-su-accento: #04212A;
     --md-on: #A3E635;
     --md-off: #A78BFA;
@@ -70,9 +76,12 @@
   --md-superficie: #111823;
   --md-superficie-2: #17212F;
   --md-bordo: #243244;
+  --md-bordo-forte: #5B6E86;
   --md-testo: #E6EDF5;
   --md-testo-2: #8A9BB0;
   --md-accento: #22D3EE;
+  --md-accento-testo: #22D3EE;
+  --md-on-testo: #A3E635;
   --md-su-accento: #04212A;
   --md-on: #A3E635;
   --md-off: #A78BFA;

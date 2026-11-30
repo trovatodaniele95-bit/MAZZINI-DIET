@@ -138,7 +138,7 @@ async function importaFile(page, percorso) {
         file = { nome: download.suggestedFilename(), testo: fs.readFileSync(p, 'utf8') };
         assert.equal((await page.evaluate(() => window.__condivisi)).length, 0);
       }
-      assert.equal(file.nome, `mazzini-diet-backup-${oggi}.json`);
+      assert.equal(file.nome, `mazzini-diet-${oggi}.json`);
       const backup = JSON.parse(file.testo);
       assert.equal(backup.formato, 'mazzini-diet-backup');
       assert.equal(backup.versione, 1);

@@ -60,7 +60,7 @@ test('analizzaRotta: esempi di SPEC §5.12', () => {
   assert.deepEqual(analizzaRotta(undefined), oggi);
 });
 
-test('registro: 7 schermate, 5 nella tab bar', () => {
-  assert.equal(SCHERMATE.length, 7);
+test('registro: 8 schermate, 5 nella tab bar', () => {
+  assert.equal(SCHERMATE.length, 8);
   assert.equal(SCHERMATE.filter((s) => s.tab).length, 5);
 });

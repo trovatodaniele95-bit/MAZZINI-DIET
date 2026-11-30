@@ -58,7 +58,7 @@ async function istantanea(page) {
     const out = {};
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
-      if (k.startsWith('md1:')) out[k.slice(4)] = JSON.parse(localStorage.getItem(k));
+      if (k.startsWith('md1:') && !k.startsWith('md1:_') && k !== 'md1:ultimoBackup') out[k.slice(4)] = JSON.parse(localStorage.getItem(k));
     }
     return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
   });
