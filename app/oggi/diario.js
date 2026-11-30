@@ -54,8 +54,14 @@ export function vistaGiorno(catalogo, diario, dataISO, {
   });
   const extra = (rec.extra ?? []).map((e) => {
     const voci = calcolaVoci(catalogo.alimenti, conRuolo(e.voci));
-    return { id: e.id, nome: e.nome, preset: e.preset ?? null, origine: e.origine ?? null, voci, totali: sommaNutrienti(voci.map((v) => v.nutrienti)) };
+    return { id: e.id, nome: e.nome, preset: e.preset ?? null, origine: e.origine ?? null, slot: e.slot ?? null, voci, totali: sommaNutrienti(voci.map((v) => v.nutrienti)) };
   });
+  // Voci fuori piano (G1): gli extra con `slot` appartengono a quel pasto. `totali` resta quello delle voci del pasto;
+  // `totaliReali` = pasto + fuori piano: è il valore da confrontare con l'obiettivo del pasto, qualunque sia l'origine delle voci.
+  for (const p of pasti) {
+    p.fuoriPiano = extra.filter((e) => e.slot === p.slot);
+    p.totaliReali = p.fuoriPiano.length ? sommaNutrienti([p.totali, ...p.fuoriPiano.map((e) => e.totali)]) : p.totali;
+  }
   const totExtra = extra.map((e) => e.totali);
   const mangiato = sommaNutrienti(pasti.filter((p) => p.stato === 'mangiato').map((p) => p.totali).concat(totExtra));
   const proiezione = sommaNutrienti(pasti.filter((p) => p.stato !== 'saltato').map((p) => p.totali).concat(totExtra));
@@ -170,6 +176,7 @@ export function conExtra(diario, data, extra) {
       };
       if (e.preset) o.preset = e.preset;
       if (e.origine) o.origine = e.origine;
+      if (e.slot) o.slot = e.slot;
       return o;
     });
     return pulisci(rec);
