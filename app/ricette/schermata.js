@@ -280,7 +280,7 @@ async function montaDettaglio(contenitore, ctx, id) {
       h('a', { class: 'md-btn md-btn--secondario', href: `#/ricette/${encodeURIComponent(id)}/modifica` }, icona('modifica'), 'Modifica'),
       h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: duplica }, 'Duplica'),
       èModificata && h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: ripristina }, 'Ripristina originale'),
-      h('button', { class: 'md-btn md-btn--pericolo', type: 'button', onClick: elimina }, èUtente ? 'Elimina' : 'Nascondi'))));
+      (èUtente || r.categoria !== 'menu') && h('button', { class: 'md-btn md-btn--pericolo', type: 'button', onClick: elimina }, èUtente ? 'Elimina' : 'Nascondi'))));
 }
 
 /* ---------- Editor (nuova / modifica) ---------- */
