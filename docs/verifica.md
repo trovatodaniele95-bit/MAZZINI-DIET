@@ -395,3 +395,28 @@ Il verificatore ha confrontato 53 alimenti con valori di riferimento (CREA a mem
 | `alimenti-valori.test.js` | 53 alimenti contro riferimenti CREA/USDA (10 %) | V7 (1), V8 (6) |
 | `radice.test.js` | reindirizzamento della radice; ogni file del precache esiste | V13 |
 | `browser/resa.cjs` | controlli nel browser di V1, V2, V5, V6, V9, V10, V11 (non in `npm test`) | – |
+
+---
+
+## Esito correzioni
+
+Correzioni della Tappa 8 sul branch `tappa-8-correzioni` (un commit per problema, prefisso "Tappa 8 (V<n>):"). Stato finale: `npm test` 178 test superati, 0 falliti, 0 todo; `controlla-alimenti` OK; `controlla-ricette --rigoroso` 0 (120 ricette, nessuna fuori misura); `genera-precache --check` e `calcola-attesi --check` aggiornati; `resa.cjs` a 390×844: PASSA su V1, V2, V5, V6, V9, V10, V11.
+
+| Problema | Esito | Note |
+|---|---|---|
+| V1 | corretto | `vistaGiorno` ripiega su opzione valida / nessun dolce / niente pizza |
+| V2 | corretto | niente "Nascondi" per le ricette del menù |
+| V3 | corretto | `app/claude/aggiustamento.js` eliminato, il prompt usa `app/salute/aggiustamento.js` |
+| V4 | corretto | `forzaSettimana` in Progressi e nel prompt |
+| V5 | corretto | pranzo in giorno pizza = voci del pasto, cena = conferma |
+| V6 | corretto | dolce non ammesso sostituito con la crema proteica; resta visibile nel selettore |
+| V7 | corretto | patate 85 kcal/100 g (CREA) |
+| V8 | corretto | salmone affumicato, cozze, lattuga, champignon (USDA), sardine, bulgur (USDA); `veloci-pane-salmone-affumicato` pane integrale 125 -> 130 g (in `docs/ricette-correzioni.md`) |
+| V9 | corretto | |
+| V10 | corretto | tabelle 340/340 e 358/358 px |
+| V11 | corretto | |
+| V12 | corretto | |
+| V13 | corretto | `<link rel="icon">` aggiunto; i 404 non riprodotti, da verificare in DevTools con un browser con interfaccia |
+| V14 | corretto | alone attorno all'etichetta (non verificato a vista in tema scuro) |
+
+**Effetto sullo scarto dal documento** (calcolato dal codice con `componiGiorno`, crema proteica, 14 combinazioni giorno/opzione): scarto medio OFF da −97,5 a −66,7 kcal, ON da −147,2 a −113,8 kcal, complessivo da −122,3 a −90,2 kcal. Le patate (V7) spiegano la maggior parte; i valori dei valori nutrizionali sono comunque richiamati a memoria, non verificati alla fonte.
