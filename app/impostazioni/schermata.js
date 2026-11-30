@@ -6,7 +6,7 @@ import { chiudiPerdita, ripristinaCopia, stimaSpazio } from '../nucleo/sicurezza
 
 export const titolo = 'Impostazioni';
 
-export const PROFILO_PREDEFINITO = { nome: 'Daniele', altezzaCm: null, annoNascita: null, note: '' };
+export const PROFILO_PREDEFINITO = { nome: '', altezzaCm: null, annoNascita: null, note: '' };
 export const IMPOSTAZIONI_PREDEFINITE = {
   tema: 'auto', dataInizioPiano: null, aggiustamentoKcal: 0, storicoAggiustamenti: [],
   fontiAttivita: ['fitbit', 'google'], schemaClaude: 'claude', onboardingFatto: false,
