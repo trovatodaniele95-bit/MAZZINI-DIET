@@ -26,3 +26,52 @@
 .sp__azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .sp__azioni .md-btn { flex: 1 1 160px; }
 .sp__foglio { display: flex; flex-direction: column; gap: var(--md-s3); }
+.sp__fattore { display: inline-flex; align-items: center; gap: var(--md-s1); flex: none; }
+.sp__fattore-valore { min-width: 3.2em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.sp__voce--persona { flex-wrap: wrap; }
+.sp__voce--persona .sp__fattore { order: 9; margin-left: 40px; flex: 0 0 calc(100% - 40px); }
+.sp__scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
+.sp__scorc { min-height: 44px; }
+.sp__scorc--azzera { color: var(--md-testo-2); }
+/* Barra fissa sopra la tab bar: l'azione principale resta sempre a portata di pollice (U18). */
+.sp__barra-fissa {
+  position: sticky; z-index: 5; bottom: calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom) + var(--md-s2));
+  padding: var(--md-s2) 0; background: var(--md-sfondo, var(--md-superficie)); border-radius: var(--md-raggio-s);
+}
+/* Lista: riga interamente toccabile (U8), casella con bordo forte, testata fissa con avanzamento e Condividi (U19). */
+.sp__testata {
+  position: sticky; z-index: 5; top: calc(var(--md-alt-header) + env(safe-area-inset-top));
+  display: flex; align-items: center; gap: var(--md-s3); padding: var(--md-s2) 0;
+  background: var(--md-sfondo); border-bottom: 1px solid var(--md-bordo);
+}
+.sp__testata-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sp__avanzamento { font-size: 17px; }
+.sp__voce--tocco { padding: 0; min-height: 56px; }
+.sp__tocco {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--md-s3); min-height: 56px; padding: var(--md-s2) var(--md-s4);
+  background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer;
+}
+.sp__tocco .md-voce__corpo { display: flex; flex-direction: column; }
+.sp__tocco:active { background: var(--md-premuto); }
+.sp__tocco--fermo { cursor: default; }
+.sp__tocco--fermo:active { background: none; }
+.sp__casella {
+  flex: none; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--md-bordo-forte);
+  display: inline-grid; place-items: center; color: var(--md-su-accento);
+}
+.sp__casella svg { width: 18px; height: 18px; opacity: 0; stroke-width: 3; }
+.sp__tocco[aria-checked="true"] .sp__casella { background: var(--md-accento); border-color: var(--md-accento); }
+.sp__tocco[aria-checked="true"] .sp__casella svg { opacity: 1; }
+.sp__voce--dispensa .sp__casa { width: 28px; height: 28px; }
+/* Dispensa (U20): il nome occupa tutta la riga, i controlli stanno sotto. */
+.sp__voce--disp { flex-wrap: wrap; row-gap: var(--md-s1); padding-top: var(--md-s3); padding-bottom: var(--md-s3); }
+.sp__disp-nome { flex: 1 1 100%; }
+.sp__disp-nome .md-voce__titolo { overflow-wrap: anywhere; }
+.sp__disp-controlli { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--md-s3); }
+/* Condivisione (F19) */
+.sp__differenze { margin: 0; padding-left: var(--md-s5); display: flex; flex-direction: column; gap: var(--md-s2); }
+.sp__incolla { width: 100%; min-height: 96px; resize: vertical; font-size: 16px; }
+.sp__scegli-file { position: relative; cursor: pointer; overflow: hidden; }
+.sp__file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.sp__voce--storico .md-btn { flex: none; }
+.sp .md-seg__opt { min-height: 44px; }

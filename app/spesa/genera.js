@@ -1,5 +1,6 @@
 // Generazione della lista della spesa (SPEC §5.5). Modulo puro: nessun DOM, nessun accesso al dispositivo.
 import { arrotonda } from '../nutrizione/calcolo.js';
+import { porzioniAggiustate, ripartisciKcalExtra } from '../nutrizione/aggiustamento-porzioni.js';
 import { vociPasto, vociFisso, vociDolce, SLOT_FISSI } from '../nutrizione/pasti.js';
 import { GIORNI } from '../nucleo/date.js';
 
@@ -8,6 +9,26 @@ export const PERSONE_PREDEFINITE = [
   { id: 'daniele', nome: 'Daniele', principale: true },
   { id: 'papa', nome: 'Papà', principale: false },
 ];
+
+/**
+ * Fattore porzione di una persona (F12): moltiplica i grammi del piano di pranzi e cene.
+ * Predefinito 1 (anche se manca o non è valido); limitato a 0,3–3.
+ */
+export function fattorePersona(p) {
+  const f = Number(p?.fattore);
+  return Number.isFinite(f) && f > 0 ? Math.min(3, Math.max(0.3, f)) : 1;
+}
+
+/** Somma dei fattori delle persone: il moltiplicatore di pranzi e cene (con fattori tutti 1 = numero di persone). */
+export const moltiplicatorePersone = (persone) => persone.reduce((t, p) => t + fattorePersona(p), 0);
+
+/** Ordina i reparti secondo un elenco di id (F13c): quelli non elencati restano in coda nell'ordine predefinito. */
+export function ordinaReparti(reparti, ordine = null) {
+  const base = [...reparti].sort((x, y) => x.ordine - y.ordine);
+  if (!Array.isArray(ordine) || !ordine.length) return base;
+  const pos = new Map(ordine.map((id, i) => [id, i]));
+  return base.map((r, i) => ({ r, i })).sort((a, b) => (pos.get(a.r.id) ?? 1e6 + a.i) - (pos.get(b.r.id) ?? 1e6 + b.i)).map((x) => x.r);
+}
 
 /** Grammi della spesa: interi, oppure un decimale se < 10 g. */
 function grammiSpesa(x) {
@@ -21,7 +42,7 @@ function grammiSpesa(x) {
  * usata da testoWhatsApp; non fa parte del contratto dei dati e non altera i confronti in profondità.
  */
 export function generaSpesa(catalogo, richiesta) {
-  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [] } = richiesta;
+  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, cenaON = 'piano' } = richiesta;
   const acc = new Map();
   const aggiungi = (voce, molt) => {
     const e = acc.get(voce.alimentoId) ?? { lordo: 0, soloQb: true };
@@ -32,10 +53,23 @@ export function generaSpesa(catalogo, richiesta) {
     acc.set(voce.alimentoId, e);
   };
 
-  const n = persone.length;
+  // Moltiplicatori di pranzi e cene (F12). La persona principale segue il piano di Daniele: con un aggiustamento calorico
+  // (F24) le sue porzioni A/D cambiano come in Oggi; le altre persone mangiano i grammi del piano per il loro fattore.
+  const principale = persone.find((p) => p.principale);
+  const moltPrincipale = principale ? fattorePersona(principale) : 0;
+  const moltAltri = moltiplicatorePersone(persone) - moltPrincipale;
+  const extraGiorno = ripartisciKcalExtra(Number(aggiustamentoKcal) || 0);
   for (const sel of pasti) {
     const tipo = tipi[sel.giorno] ?? 'OFF';
-    for (const v of vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto })) aggiungi(v, n);
+    const base = vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON });
+    const extra = extraGiorno[sel.pasto] ?? 0;
+    if (!extra || !moltPrincipale) {
+      for (const v of base) aggiungi(v, moltAltri + moltPrincipale);
+      continue;
+    }
+    const agg = porzioniAggiustate({ slot: sel.pasto, voci: base }, extra, catalogo, catalogo.piano).voci;
+    for (const v of base) if (moltAltri) aggiungi(v, moltAltri);
+    for (const v of agg) aggiungi(v, moltPrincipale);
   }
   if (persone.some((p) => p.principale)) {
     const giorni = GIORNI.filter((g) => pasti.some((s) => s.giorno === g));
@@ -78,8 +112,7 @@ export function generaSpesa(catalogo, richiesta) {
     });
   }
 
-  const reparti = [...catalogo.reparti]
-    .sort((x, y) => x.ordine - y.ordine)
+  const reparti = ordinaReparti(catalogo.reparti, ordineReparti)
     .map((r) => ({
       id: r.id, nome: r.nome,
       voci: voci.filter((v) => v.reparto === r.id).sort((x, y) => x.nome.localeCompare(y.nome, 'it')),
