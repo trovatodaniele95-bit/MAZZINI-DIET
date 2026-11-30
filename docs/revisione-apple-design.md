@@ -275,11 +275,10 @@ Tutti e cinque i pacchetti sono realizzati e uniti su `main`.
 | P4 · Ricette e Spesa | Realizzato e unito | `95c20f3`, `0a74918` (`950e730`) |
 | P5 · Progressi, Salute, Impostazioni, Benvenuto e altre schermate | Realizzato e unito | `4507192`, `1d7c94b` (`b413cd1`) |
 
-**Punti non dichiarati come realizzati.** I messaggi di commit non dichiarano esplicitamente punti rimasti fuori. Questi punti del piano non sono citati in nessun messaggio e vanno verificati:
-
-- P4: C1 parte 3 (nessuna sovrapposizione a `html { font-size: 34px }`) e "nessun titolo doppio".
-- P5: A17 (titoli doppi), vetrina allineata ai token di P2, tacche dei grafici in `rem`, segnaposto e prosa di Importa in SF Pro, letterali `font-size` di Costruttore e Claude.
-- A12: i token del tema scuro duplicati, indicati tra gli obiettivi di P5 in `STATUS.md` ma non nel messaggio di commit.
-- Verifica finale su dispositivo: Dynamic Type, VoiceOver, Comando rapido Salute e foglio di condivisione su iPhone reale (`STATUS.md`).
+**Dettaglio.**
+- P4: C1 parte 3 realizzato (segmentato della Spesa a capo, nessuna sovrapposizione né scorrimento orizzontale a 34 px, script `tests/spesa/browser/testo-grande.cjs`); un solo Indietro nella Ricetta (A2 parte 2).
+- P5: A12 risolto togliendo il selettore del tema (l'app segue l'aspetto di iOS; migrazione schema 3), A17 (benvenuto senza barra schede), letterali tipografici di Progressi, Salute, Impostazioni, Costruttore e Claude sostituiti con i token, tacche dei grafici in `rem`; residui: barra del Costruttore a testo grande, titolo "Importa", icona "errore" per gli avvisi, intestazione senza titoli troncati oltre 24 px.
+- Non realizzati: A6.4 ("Da fare oggi" riassunto in una riga), righe `.md-motivo` sotto i controlli disattivati (nessuna schermata ne aveva bisogno). A 34 px la barra del Costruttore è corretta ma alta circa 180 px.
+- Da provare su iPhone reale: Dynamic Type, VoiceOver, Comando rapido Salute, foglio di condivisione.
 
 Da verificare su iPhone: barra di stato in tema scuro (`status-bar-style` default).
