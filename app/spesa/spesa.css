@@ -6,19 +6,21 @@
 .sp__pasti { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--md-s2) var(--md-s3); }
 .sp__ab-gruppo { display: flex; gap: var(--md-s2); }
 .sp__ab { min-width: 44px; min-height: 44px; justify-content: center; }
-.sp__etichetta { font-size: 0.875rem; color: var(--md-testo-2); }
-.sp__nomi { font-size: 0.875rem; color: var(--md-testo-2); }
+.sp__etichetta { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
+.sp__nomi { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
 .sp__opzioni { display: flex; flex-direction: column; gap: var(--md-s3); padding: var(--md-s3); }
 .sp__riga { display: flex; align-items: center; gap: var(--md-s3); }
 .sp__riga .sp__dolce { flex: 1; min-width: 0; }
 .sp__persone { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2) var(--md-s4); }
 .sp__check { display: inline-flex; align-items: center; gap: var(--md-s2); min-height: 44px; }
 .sp__check input { width: 22px; height: 22px; accent-color: var(--md-accento); flex: none; }
-.sp__riepilogo, .sp__nota { font-size: 0.875rem; color: var(--md-testo-2); }
+.sp__riepilogo, .sp__nota { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
 .sp__reparto { display: flex; flex-direction: column; gap: var(--md-s2); }
-.sp__reparto-titolo { font-size: 0.8125rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--md-testo-2); margin: 0; }
+.sp__reparto-titolo { font-size: var(--md-t-nota); font-weight: var(--md-w-bold); letter-spacing: .08em; text-transform: uppercase; color: var(--md-testo-2); margin: 0; }
 .sp__quantita { font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
-.sp .md-seg__opt { padding-left: var(--md-s2); padding-right: var(--md-s2); font-size: 0.875rem; }
+/* Segmentato a 3 voci (A14): a testo molto grande le voci vanno a capo invece di sovrapporsi (C1). */
+.sp .md-seg { flex-wrap: wrap; }
+.sp .md-seg__opt { padding-left: var(--md-s2); padding-right: var(--md-s2); flex: 1 1 auto; }
 .sp__voce--dispensa { opacity: .55; }
 .sp__casa { flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; color: var(--md-testo-2); }
 .sp__casa svg { width: 20px; height: 20px; }
@@ -27,7 +29,7 @@
 .sp__azioni .md-btn { flex: 1 1 160px; }
 .sp__foglio { display: flex; flex-direction: column; gap: var(--md-s3); }
 .sp__fattore { display: inline-flex; align-items: center; gap: var(--md-s1); flex: none; }
-.sp__fattore-valore { min-width: 3.2em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.sp__fattore-valore { min-width: 3.2em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: var(--md-w-semibold); }
 .sp__voce--persona { flex-wrap: wrap; }
 .sp__voce--persona .sp__fattore { order: 9; margin-left: 40px; flex: 0 0 calc(100% - 40px); }
 .sp__scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
@@ -38,6 +40,15 @@
   position: sticky; z-index: 5; bottom: calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom) + var(--md-s2));
   padding: var(--md-s2) 0; background: var(--md-sfondo, var(--md-superficie)); border-radius: var(--md-raggio-s);
 }
+/* Sfumatura sopra il pulsante: le card che scorrono sotto non vengono tagliate di netto (A14). */
+.sp__barra-fissa::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; pointer-events: none;
+  background: linear-gradient(to top, var(--md-sfondo) 0%, transparent 100%);
+}
+.sp__menu-voce { flex-direction: column; align-items: flex-start; text-align: left; gap: 2px; min-height: 56px; }
+.sp__menu-titolo { font-weight: var(--md-w-semibold); }
+.sp__menu-dettaglio { font-size: var(--md-t-nota); color: var(--md-testo-2); font-weight: var(--md-w-normale); }
+.sp__sotto { display: flex; flex-direction: column; }
 /* Lista: riga interamente toccabile (U8), casella con bordo forte, testata fissa con avanzamento e Condividi (U19). */
 .sp__testata {
   position: sticky; z-index: 5; top: calc(var(--md-alt-header) + env(safe-area-inset-top));
@@ -45,7 +56,7 @@
   background: var(--md-sfondo); border-bottom: 1px solid var(--md-bordo);
 }
 .sp__testata-testo { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.sp__avanzamento { font-size: 1.0625rem; }
+.sp__avanzamento { font-size: var(--md-t-titoletto); }
 .sp__voce--tocco { padding: 0; min-height: 56px; }
 .sp__tocco {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--md-s3); min-height: 56px; padding: var(--md-s2) var(--md-s4);
@@ -66,11 +77,11 @@
 /* Dispensa (U20): il nome occupa tutta la riga, i controlli stanno sotto. */
 .sp__voce--disp { flex-wrap: wrap; row-gap: var(--md-s1); padding-top: var(--md-s3); padding-bottom: var(--md-s3); }
 .sp__disp-nome { flex: 1 1 100%; }
-.sp__disp-nome .md-voce__titolo { overflow-wrap: anywhere; }
+.sp__disp-nome .md-voce__titolo { flex: 1 1 auto; }
 .sp__disp-controlli { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--md-s3); }
 /* Condivisione (F19) */
 .sp__differenze { margin: 0; padding-left: var(--md-s5); display: flex; flex-direction: column; gap: var(--md-s2); }
-.sp__incolla { width: 100%; min-height: 96px; resize: vertical; font-size: 1rem; }
+.sp__incolla { width: 100%; min-height: 96px; resize: vertical; font-size: var(--md-t-corpo); }
 .sp__scegli-file { position: relative; cursor: pointer; overflow: hidden; }
 .sp__file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .sp__voce--storico .md-btn { flex: none; }
