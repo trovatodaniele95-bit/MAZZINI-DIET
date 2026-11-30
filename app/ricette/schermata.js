@@ -3,7 +3,7 @@ import { cercaRicette, cosaHoInFrigo, normalizza } from './filtri.js';
 import { disegnaEditor, prendiBozza, RICETTE_UTENTE_PREDEFINITO, TAG_VOCABOLARIO, CUCINE, nuovoId } from './editor.js';
 import { vociPasto } from '../nutrizione/pasti.js';
 import { calcolaVoci, sommaNutrienti, arrotondaNutrienti } from '../nutrizione/calcolo.js';
-import { conScelta } from '../oggi/diario.js';
+import { conScelta, conVociPasto } from '../oggi/diario.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 
 export const titolo = 'Ricette';
@@ -209,10 +209,21 @@ async function montaDettaglio(contenitore, ctx, id) {
       }),
       paneCena && h('tr', { class: 'ric-tabella__nota' }, h('td', { colspan: '3' }, `Cena ON: +${formattaQuantita(paneCena.grammi)} ${nomeAl(paneCena.alimentoId).toLowerCase()}`))));
 
-  const usaOggi = (slot) => {
+  const usaOggi = async (slot) => {
     try {
       const oggi = ctx.oggiISO();
-      ctx.store.scrivi('diario', conScelta(ctx.store.leggi('diario', {}), oggi, { [slot]: id, pizza: false }));
+      const giorno = ctx.store.leggi('diario', {})[oggi] ?? {};
+      if (giorno.pizza && slot === 'pranzo') {
+        // Giorno pizza: il pranzo diventa questa ricetta (voci del pasto), la pizza resta per cena.
+        const voci = vociPasto(cat, id, { tipo: giorno.tipo ?? 'OFF', pasto: 'pranzo' });
+        ctx.store.scrivi('diario', conVociPasto(ctx.store.leggi('diario', {}), oggi, 'pranzo', voci, 'ricetta'));
+        toast('Impostata come pranzo di oggi; stasera resta la pizza', { tipo: 'ok' });
+        ctx.naviga('oggi');
+        return;
+      }
+      if (giorno.pizza && !(await conferma('Stasera è prevista la pizza: vuoi sostituirla con questa ricetta?', { ok: 'Sostituisci' }))) return;
+      const scelta = giorno.pizza ? { cena: id, pizza: false } : { [slot]: id };
+      ctx.store.scrivi('diario', conScelta(ctx.store.leggi('diario', {}), oggi, scelta));
       toast(`Impostata come ${slot} di oggi`, { tipo: 'ok' });
       ctx.naviga('oggi');
     } catch (e) { toast(e.message, { tipo: 'errore' }); }
