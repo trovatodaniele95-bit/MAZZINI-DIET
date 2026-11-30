@@ -1,138 +1,91 @@
 // Schermata Oggi (SPEC §6.1).
-import { vistaGiorno, conStatoPasto, conVociPasto, conScelta, conExtra } from './diario.js';
+import { statoKcalConSoglia, vistaGiorno, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse } from './diario.js';
+import { opzioniVista } from './opzioni.js';
+import { creaFogli } from './fogli.js';
+import { acquaDelGiorno, conAcqua, obiettivoAcqua, formattaAcqua, PASSI_ACQUA } from './acqua.js';
+import { promemoriaOggi, rimandaPromemoriOggi } from './promemoria.js';
 import { arrotonda } from '../nutrizione/calcolo.js';
+import { contaSettimana, valutaSettimana, testoSettimana } from '../nutrizione/settimana.js';
+import { chiudiDivario } from '../nutrizione/suggerimenti.js';
+import { valutaPiatto } from '../nutrizione/qualita.js';
 import { formattaNumero, formattaMacro, formattaKcal, formattaQuantita } from '../nucleo/numeri.js';
-import { aggiungiGiorni, formattaData } from '../nucleo/date.js';
-import { cercaRicette } from '../ricette/filtri.js';
+import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
+import { conPianoDaVista, giorniDellaSettimana } from '../piano/settimana.js';
+import { statoBackup } from '../nucleo/backup.js';
 
 export const titolo = 'Oggi';
 
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const COLORE_STATO = { sotto: 'var(--md-attenzione)', ok: 'var(--md-ok)', sopra: 'var(--md-errore)' };
 const ETICHETTA_STATO = { sotto: 'sotto', ok: 'nel piano', sopra: 'sopra' };
+const NOMI_SLOT = { colazione: 'Colazione', shakeLeggero: 'Shake leggero', pranzo: 'Pranzo', shakeClassico: 'Shake classico', cena: 'Cena', dolce: 'Dolce', caffe: 'Caffè' };
+const SOGLIA_ALLENAMENTO_MIN = 20;
+const CHIAVI_ASCOLTATE = ['diario', 'pianoSettimana', 'acqua', 'impostazioni', 'mantenimento', 'preferiti', 'promemoria', 'giorniOnAbituali', 'allenamenti'];
 
 export async function monta(contenitore, ctx, rotta) {
   ctx.caricaStile(new URL('./oggi.css', import.meta.url));
-  const { h, icona, toast, apriFoglio, segmentato, campoGrammi, barraMacro, selettoreAlimento, avviso, spunta } = ctx.ui;
-  const oggi = ctx.oggiISO();
   const param = rotta?.parametri?.[0];
+  if (param === 'settimana') {
+    const m = await import('../piano/schermata.js');
+    return m.monta(contenitore, ctx, rotta);
+  }
+  const { h, icona, toast, apriFoglio, segmentato, barraMacro, avviso, conferma, rinfresca } = ctx.ui;
+  const oggi = ctx.oggiISO();
   const data = param && RE_DATA.test(param) ? param : oggi;
+  const { store } = ctx;
 
-  const leggiDiario = () => ctx.store.leggi('diario', {});
-  const scriviDiario = (fn) => {
-    try { ctx.store.scrivi('diario', fn(leggiDiario())); } catch (e) { toast(e.message, { tipo: 'errore' }); }
-    disegna();
+  const leggiDiario = () => store.leggi('diario', {});
+  const opzioni = () => opzioniVista(store, data);
+  const vistaDi = (iso, diario = leggiDiario(), op = opzioni()) => vistaGiorno(ctx.catalogo, diario, iso, op);
+  const vistaSettimana = () => {
+    const d = leggiDiario(); const op = opzioni();
+    return giorniDellaSettimana(lunediDi(data)).map((iso) => vistaDi(iso, d, op));
   };
-  const aggiustamento = () => ctx.store.leggi('impostazioni', {}).aggiustamentoKcal ?? 0;
   const nomeAlimento = (id) => ctx.catalogo.alimenti.get(id)?.nome ?? id;
+  const espansi = new Set(); // pasti mangiati riaperti a mano (U2c)
 
   const radice = h('div', { class: 'oggi md-pila' });
   contenitore.append(radice);
 
-  /* ---------- Fogli ---------- */
-  function foglioGrammi(pasto) {
-    let voci = pasto.voci.map((v) => ({ alimentoId: v.alimentoId, grammi: v.grammi, ruolo: v.ruolo, qb: !!v.qb, aggiuntaON: !!v.aggiuntaON }));
-    const lista = h('div', { class: 'md-pila' });
-    let foglio;
-    const ridisegna = () => {
-      lista.replaceChildren(...voci.map((v, i) => {
-        const a = ctx.catalogo.alimenti.get(v.alimentoId);
-        if (v.qb) {
-          return h('div', { class: 'oggi-modifica__riga' }, h('span', { class: 'oggi-modifica__nome' }, nomeAlimento(v.alimentoId), h('span', { class: 'md-secondario' }, ' q.b.')),
-            h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${nomeAlimento(v.alimentoId)}`, onClick: () => { voci.splice(i, 1); ridisegna(); } }, icona('elimina')));
-        }
-        return h('div', { class: 'oggi-modifica__riga' },
-          h('span', { class: 'oggi-modifica__nome' }, nomeAlimento(v.alimentoId)),
-          campoGrammi({ valore: v.grammi, passo: 5, ml: !!a?.ml, onCambio: (g) => { voci[i].grammi = g; } }),
-          h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${nomeAlimento(v.alimentoId)}`, onClick: () => { voci.splice(i, 1); ridisegna(); } }, icona('elimina')));
-      }));
-    };
-    ridisegna();
-    const cerca = h('div', {}, selettoreAlimento({
-      catalogo: ctx.catalogo,
-      onScelta: (a) => { voci.push({ alimentoId: a.id, grammi: a.unita?.grammi ?? 100, ruolo: 'extra', qb: false, aggiuntaON: false }); cerca.hidden = true; ridisegna(); },
-    }));
-    cerca.hidden = true;
-    const contenuto = h('div', { class: 'md-pila' },
-      lista,
-      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => { cerca.hidden = !cerca.hidden; } }, icona('aggiungi'), 'Aggiungi alimento'),
-      cerca,
-      h('div', { class: 'md-foglio__azioni' },
-        pasto.modificato && h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => { scriviDiario((d) => conVociPasto(d, data, pasto.slot, null)); foglio.chiudi(); } }, 'Ripristina piano'),
-        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
-          const valide = voci.filter((v) => v.qb || v.grammi > 0);
-          scriviDiario((d) => conVociPasto(d, data, pasto.slot, valide, 'manuale'));
-          foglio.chiudi();
-        } }, 'Salva')),
-    );
-    foglio = apriFoglio({ titolo: `Modifica ${pasto.nome}`, contenuto });
+  /* ---------- Scrittura con "Annulla" (U7) ---------- */
+  /** Applica una trasformazione del diario e mostra il toast con "Annulla" (ripristina diario e piano della settimana). */
+  function applica(fn, messaggio) {
+    try {
+      ctx.annullabile(['diario', 'pianoSettimana'], () => store.scrivi('diario', fn(leggiDiario())), messaggio);
+    } catch (e) { toast(e.message, { tipo: 'errore' }); }
   }
 
-  function foglioRicetta(slot, vista) {
-    const lista = h('ul', { class: 'md-lista' });
-    const campo = h('input', { class: 'md-campo', type: 'search', placeholder: 'Cerca una ricetta…', 'aria-label': 'Cerca una ricetta', autocomplete: 'off' });
-    const compatibili = [...ctx.catalogo.ricette.values()].filter((r) => r.pasti.includes(slot));
-    let foglio;
-    const disegnaLista = () => {
-      const trovate = cercaRicette(compatibili, { testo: campo.value }, ctx.catalogo).slice(0, 60);
-      lista.replaceChildren(...(trovate.length ? trovate.map((r) => h('li', {},
-        h('button', { class: 'md-voce', type: 'button', onClick: () => {
-          scriviDiario((d) => conScelta(d, data, { [slot]: r.id }));
-          foglio.chiudi();
-        } }, h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, r.nome),
-          h('span', { class: 'md-voce__dettaglio' }, r.categoria))))) : [h('li', { class: 'md-voce md-secondario' }, 'Nessuna ricetta trovata')]));
-    };
-    campo.addEventListener('input', disegnaLista);
-    disegnaLista();
-    foglio = apriFoglio({ titolo: slot === 'pranzo' ? 'Scegli il pranzo' : 'Scegli la cena', contenuto: h('div', { class: 'md-pila' }, campo, lista) });
-  }
-
-  function foglioFrutto() {
-    const E = ctx.catalogo.piano.tabelle.E;
-    let foglio;
-    const contenuto = h('ul', { class: 'md-lista' }, E.map((f) => h('li', {},
-      h('button', { class: 'md-voce', type: 'button', onClick: () => {
-        aggiungiExtra({ nome: 'Frutta', voci: [{ alimentoId: f.alimentoId, grammi: f.grammi }] });
-        foglio.chiudi();
-      } }, h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, nomeAlimento(f.alimentoId))),
-      h('span', { class: 'md-voce__fine' }, formattaQuantita(f.grammi, { ml: !!ctx.catalogo.alimenti.get(f.alimentoId)?.ml }))))));
-    foglio = apriFoglio({ titolo: 'Scegli il frutto (tabella E)', contenuto });
-  }
-
-  function foglioExtra() {
-    let foglio;
-    const contenuto = h('div', { class: 'md-pila' },
-      selettoreAlimento({
-        catalogo: ctx.catalogo,
-        onScelta: (a) => {
-          let g = a.unita?.grammi ?? 100;
-          const campoG = campoGrammi({ valore: g, passo: 5, ml: !!a.ml, onCambio: (x) => { g = x; } });
-          contenuto.replaceChildren(
-            h('p', {}, h('strong', {}, a.nome)),
-            campoG,
-            h('div', { class: 'md-foglio__azioni' },
-              h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => foglio.chiudi() }, 'Annulla'),
-              h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
-                if (g > 0) aggiungiExtra({ nome: a.nome, voci: [{ alimentoId: a.id, grammi: g }] });
-                foglio.chiudi();
-              } }, 'Aggiungi')),
-          );
-        },
-      }));
-    foglio = apriFoglio({ titolo: 'Aggiungi alimento extra', contenuto });
+  /** Cambio di tipo, pizza, pranzo, cena o dolce: avvisa se si perdono grammi modificati (U6) e tiene allineato il piano della settimana. */
+  async function cambiaScelta(cambi, messaggio, giorno = data) {
+    const diario = leggiDiario(); const op = opzioni();
+    const prima = vistaDi(giorno, diario, op);
+    const nuovo = conScelta(diario, giorno, cambi, { tipo: prima.tipo, pizza: prima.pizza });
+    const dopo = vistaDi(giorno, nuovo, op);
+    const perse = vociPerse(prima, dopo);
+    if (perse.length) {
+      const nomi = perse.map((p) => p.nome.toLowerCase()).join(' e ');
+      const ok = await conferma(`I grammi modificati di ${nomi} tornano al piano. Continuare?`, { ok: 'Continua' });
+      if (!ok) { disegna(); return; }
+    }
+    try {
+      ctx.annullabile(['diario', 'pianoSettimana'], () => {
+        store.scrivi('diario', nuovo);
+        if (giorno >= oggi) store.scrivi('pianoSettimana', conPianoDaVista(store.leggi('pianoSettimana', {}), dopo));
+      }, messaggio);
+    } catch (e) { toast(e.message, { tipo: 'errore' }); }
   }
 
   function aggiungiExtra(e) {
-    scriviDiario((d) => {
-      const attuali = (d[data]?.extra ?? []);
-      return conExtra(d, data, [...attuali, { id: 'x' + Date.now().toString(36), ...e }]);
-    });
+    applica((d) => conExtra(d, data, [...(d[data]?.extra ?? []), { id: 'x' + Date.now().toString(36), ...e }]), `${e.nome} aggiunto agli extra`);
   }
+
+  const fogli = creaFogli({ ctx, data, oggi, applica, cambiaScelta, aggiungiExtra, opzioni, vistaSettimana });
 
   /* ---------- Parti della schermata ---------- */
   function intestazione(v) {
     const inOggi = data === oggi;
     const vai = (iso) => ctx.naviga(iso === oggi ? 'oggi' : `oggi/${iso}`);
+    const nota = v.origineTipo === 'abituale' ? 'ON di default (giorno abituale)' : v.origineTipo === 'piano' ? 'Tipo dal piano della settimana' : null;
     return h('div', { class: 'md-pila' },
       h('div', { class: 'oggi-data' },
         h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Giorno precedente', onClick: () => vai(aggiungiGiorni(data, -1)) }, icona('indietro')),
@@ -142,15 +95,33 @@ export async function monta(contenitore, ctx, rotta) {
         h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Giorno successivo', onClick: () => vai(aggiungiGiorni(data, 1)) }, icona('avanti'))),
       h('div', { class: 'md-riga md-riga--spazio' },
         segmentato({ etichetta: 'Tipo di giorno', valore: v.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
-          onCambio: (t) => scriviDiario((d) => conScelta(d, data, { tipo: t })) }),
+          onCambio: (t) => cambiaScelta({ tipo: t }, `Giorno ${t}`) }),
         h('button', { class: 'oggi-pizza', type: 'button', role: 'checkbox', 'aria-checked': String(v.pizza),
-          onClick: () => scriviDiario((d) => {
+          onClick: () => {
             const ammessi = ctx.catalogo.menu.pizza.dolciAmmessi ?? [];
             const cambio = { pizza: !v.pizza };
             if (!v.pizza && v.scelte.dolce && !ammessi.includes(v.scelte.dolce)) cambio.dolce = ammessi[0] ?? null;
-            return conScelta(d, data, cambio);
-          }) },
-        h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Stasera pizza')));
+            cambiaScelta(cambio, v.pizza ? 'Pizza tolta' : 'Stasera pizza');
+          } },
+        h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Stasera pizza')),
+      nota && h('p', { class: 'md-secondario oggi-nota' }, nota),
+      h('div', { class: 'oggi-strumenti' },
+        h('a', { class: 'md-btn md-btn--fantasma', href: '#/oggi/settimana' }, 'Settimana'),
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.copia() }, 'Copia da…'),
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.fuoriCasa() }, 'Fuori casa')));
+  }
+
+  function prossimo(v) {
+    const p = prossimoPasto(v);
+    if (!p) return null;
+    const ora = ctx.catalogo.piano.pastiFissi[p.slot]?.ora;
+    return h('div', { class: 'md-card oggi-prossimo', 'aria-label': 'Prossimo pasto' },
+      h('div', { class: 'oggi-prossimo__testo' },
+        h('span', { class: 'md-secondario' }, 'Prossimo pasto'),
+        h('strong', {}, `${NOMI_SLOT[p.slot]}${ora ? ` · ${ora}` : ''}`),
+        h('span', { class: 'md-secondario md-num' }, `${formattaKcal(p.totali.kcal)} · P ${formattaMacro(arrotonda(p.totali.proteine, 1))} g`)),
+      h('button', { class: 'md-btn md-btn--primario', type: 'button', 'aria-label': `Segna ${NOMI_SLOT[p.slot]} come mangiato`,
+        onClick: () => applica((d) => conStatoPasto(d, data, p.slot, 'mangiato'), `${NOMI_SLOT[p.slot]} segnato come mangiato`) }, 'Mangiato'));
   }
 
   function riepilogo(v) {
@@ -158,17 +129,52 @@ export async function monta(contenitore, ctx, rotta) {
     const ob = v.obiettivi;
     const c = v.confronto;
     const mangiato = v.totali.mangiato;
+    const stK = statoKcalConSoglia(arrotonda(t.kcal), ob.kcal);
+    const coloreK = stK === 'vicino' ? 'var(--md-testo-2)' : COLORE_STATO[stK];
+    const restano = Math.max(0, arrotonda(t.kcal - mangiato.kcal));
+    const previsti = v.pasti.filter((p) => p.stato === 'previsto');
+    const imp = opzioni();
     return h('section', { class: 'md-card oggi-riepilogo', 'aria-label': 'Riepilogo del giorno' },
       h('div', { class: 'oggi-riepilogo__kcal' },
-        h('span', { class: 'oggi-riepilogo__numero md-num', style: `color:${COLORE_STATO[c.kcal]}` }, formattaNumero(arrotonda(t.kcal))),
-        h('span', { class: 'md-secondario' }, ` / ${formattaNumero(ob.kcal[0])}–${formattaNumero(ob.kcal[1])} kcal · proiezione (${ETICHETTA_STATO[c.kcal]})`)),
+        h('span', { class: 'oggi-riepilogo__numero md-num' }, formattaNumero(arrotonda(mangiato.kcal))),
+        h('span', { class: 'md-secondario' }, ` kcal mangiate · P ${formattaMacro(arrotonda(mangiato.proteine, 1))} g`)),
+      h('p', { class: 'oggi-riepilogo__restano' },
+        h('strong', { class: 'md-num' }, `restano ${formattaNumero(restano)}`),
+        h('span', { class: 'md-secondario' }, ' · proiezione '), h('span', { class: 'md-num', style: `color:${coloreK}` }, formattaNumero(arrotonda(t.kcal))),
+        h('span', { class: 'md-secondario' }, ` / ${formattaNumero(ob.kcal[0])}–${formattaNumero(ob.kcal[1])} kcal (${stK === 'vicino' ? 'quasi nel piano' : ETICHETTA_STATO[stK]})`)),
+      (imp.kcalObiettivoExtra > 0 || imp.aggiustamentoKcal !== 0) && h('p', { class: 'md-secondario oggi-nota' },
+        imp.kcalObiettivoExtra > 0 && `Mantenimento: +${imp.kcalObiettivoExtra} kcal sull'obiettivo. `,
+        imp.aggiustamentoKcal !== 0 && `Aggiustamento ${imp.aggiustamentoKcal > 0 ? '+' : ''}${imp.aggiustamentoKcal} kcal: porzioni di pranzo e cena adeguate.`),
       h('div', { class: 'md-pila oggi-riepilogo__barre' },
         barraMacro({ etichetta: 'Proteine', valore: arrotonda(t.proteine, 1), min: ob.proteine[0], max: ob.proteine[1], colore: COLORE_STATO[c.proteine] }),
         barraMacro({ etichetta: 'Carboidrati', valore: arrotonda(t.carboidrati, 1), max: ob.carboidrati, colore: COLORE_STATO[c.carboidrati] }),
         barraMacro({ etichetta: 'Grassi', valore: arrotonda(t.grassi, 1), max: ob.grassi, colore: COLORE_STATO[c.grassi] }),
         barraMacro({ etichetta: 'Fibre', valore: arrotonda(t.fibre, 1), min: ob.fibreMin, colore: COLORE_STATO[c.fibre] })),
-      h('p', { class: 'md-secondario oggi-riepilogo__mangiato' },
-        `Mangiato finora: ${formattaKcal(mangiato.kcal)} · P ${formattaMacro(arrotonda(mangiato.proteine, 1))} g`));
+      previsti.length > 0 && h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button',
+        onClick: () => applica((d) => conStatoTutti(d, data, previsti.map((p) => p.slot), 'mangiato'), `${previsti.length} ${previsti.length === 1 ? 'pasto segnato' : 'pasti segnati'} come mangiati`) },
+      icona('spunta'), 'Segna tutto come mangiato'));
+  }
+
+  function rigaSettimana(v) {
+    const righe = valutaSettimana(contaSettimana(ctx.catalogo, vistaSettimana()), ctx.catalogo.piano);
+    const sopra = righe.some((r) => r.stato === 'sopra');
+    return h('button', { class: 'md-card oggi-settimana', type: 'button', onClick: () => fogli.settimana(), 'aria-label': 'Frequenze della settimana: dettagli' },
+      h('span', { class: 'md-secondario' }, 'Settimana (previsto)'),
+      h('span', { class: 'oggi-settimana__testo md-num' }, testoSettimana(righe.filter((r) => r.id !== 'pesceGrasso' && r.id !== 'pizza' && r.id !== 'latticini'))),
+      sopra && h('span', { class: 'oggi-settimana__avviso' }, 'alcune frequenze oltre il piano'));
+  }
+
+  function divario(v) {
+    const ora = new Date().getHours();
+    const s = data === oggi ? chiudiDivario(ctx.catalogo, v, { ora }) : null;
+    if (!s) return null;
+    const titoloTesto = s.mancanoKcal > 30 ? `Mancano circa ${formattaNumero(s.mancanoKcal)} kcal per il minimo` : `Mancano circa ${s.mancanoProteine} g di proteine`;
+    return h('section', { class: 'md-card oggi-divario', 'aria-label': 'Chiudi il divario' },
+      h('h2', { class: 'oggi-pasto__titolo' }, titoloTesto),
+      h('p', { class: 'md-secondario oggi-nota' }, 'Un tocco aggiunge la voce agli extra del giorno (dalle tabelle del piano). È un suggerimento, non un obbligo.'),
+      h('div', { class: 'md-chip-gruppo' }, s.aggiunte.map((a) => h('button', { class: 'md-chip', type: 'button',
+        onClick: () => aggiungiExtra({ nome: a.nome.replace(/^Frutto: /, 'Frutta: '), voci: a.voci }) },
+      `${a.nome} · +${a.kcal} kcal${a.proteine >= 5 ? ` · P ${formattaMacro(a.proteine)}` : ''}`))));
   }
 
   function righeVoci(pasto) {
@@ -190,6 +196,14 @@ export async function monta(contenitore, ctx, rotta) {
     }));
   }
 
+  /** Indicatore del piatto (F4): punto colorato e testo; solo informativo. */
+  function qualita(v, p) {
+    if ((p.slot !== 'pranzo' && p.slot !== 'cena') || v.pizza) return null;
+    const q = valutaPiatto(ctx.catalogo, v.tipo, p.slot, p.totali);
+    const testo = `Piatto: ${q.kcal === 'ok' ? 'kcal nella fascia' : `kcal ${q.kcal === 'sotto' ? 'sotto' : 'sopra'} la fascia`} ${q.fascia.kcal[0]}–${q.fascia.kcal[1]}; proteine ${q.proteine === 'ok' ? 'nella fascia' : q.proteine === 'sotto' ? 'sotto' : 'sopra'} ${q.fascia.proteine[0]}–${q.fascia.proteine[1]} g`;
+    return { q, testo };
+  }
+
   function schedaPasto(v, p) {
     const T = p.totali;
     const fissi = ctx.catalogo.piano.pastiFissi;
@@ -197,38 +211,48 @@ export async function monta(contenitore, ctx, rotta) {
     const mangiato = p.stato === 'mangiato';
     const saltato = p.stato === 'saltato';
     const principale = p.slot === 'pranzo' || p.slot === 'cena';
+    const nomeVisto = principale ? `${p.slot === 'pranzo' ? 'Pranzo' : 'Cena'} · ${p.nome}` : `${p.nome}${ora ? ` · ${ora}` : ''}`;
+    if (mangiato && !espansi.has(p.slot)) {
+      return h('article', { class: 'md-card oggi-pasto oggi-pasto--mangiato oggi-pasto--compatto', dataset: { slot: p.slot } },
+        h('button', { class: 'oggi-compatto', type: 'button', 'aria-expanded': 'false', 'aria-label': `${nomeVisto}, mangiato. Mostra i dettagli`, onClick: () => { espansi.add(p.slot); disegna(); } },
+          h('span', { class: 'oggi-compatto__spunta', 'aria-hidden': 'true' }, '✓'),
+          h('span', { class: 'oggi-compatto__nome' }, nomeVisto),
+          h('span', { class: 'oggi-pasto__kcal md-num' }, formattaKcal(T.kcal))));
+    }
     let scelta = null;
     if (principale && !v.pizza) {
-      const opzioni = ctx.catalogo.menu.giorni.find((g) => g.giorno === v.giorno)?.[p.slot] ?? [];
+      const opzioniMenu = ctx.catalogo.menu.giorni.find((g) => g.giorno === v.giorno)?.[p.slot] ?? [];
       const corrente = v.scelte[p.slot];
       const lettere = 'AB';
       scelta = segmentato({
-        etichetta: `Scelta del ${p.slot}`, valore: opzioni.includes(corrente) ? corrente : 'altra',
-        opzioni: [...opzioni.map((id, i) => ({ valore: id, etichetta: lettere[i] ?? String(i + 1), tono: 'neutro' })), { valore: 'altra', etichetta: 'Altra…', tono: 'neutro' }],
+        etichetta: `Scelta del ${p.slot}`, valore: opzioniMenu.includes(corrente) ? corrente : 'altra',
+        opzioni: [...opzioniMenu.map((id, i) => ({ valore: id, etichetta: lettere[i] ?? String(i + 1), tono: 'neutro' })), { valore: 'altra', etichetta: 'Altra…', tono: 'neutro' }],
         onCambio: (x) => {
-          if (x === 'altra') { foglioRicetta(p.slot, v); disegna(); return; }
-          scriviDiario((d) => conScelta(d, data, { [p.slot]: x }));
+          if (x === 'altra') { fogli.ricetta(p.slot, v); disegna(); return; }
+          cambiaScelta({ [p.slot]: x }, `${p.slot === 'pranzo' ? 'Pranzo' : 'Cena'}: ${ctx.catalogo.ricette.get(x)?.nome ?? x}`);
         },
       });
     }
-    const nomeVisto = principale ? `${p.slot === 'pranzo' ? 'Pranzo' : 'Cena'} · ${p.nome}` : `${p.nome}${ora ? ` · ${ora}` : ''}`;
+    const ql = qualita(v, p);
+    const adeg = p.adeguamento?.modifiche?.map((m) => `${m.nome.toLowerCase()} ${m.a > m.da ? '+' : ''}${arrotonda(m.a - m.da, 1)} g`).join(', ');
     return h('article', { class: `md-card oggi-pasto${mangiato ? ' oggi-pasto--mangiato' : ''}${saltato ? ' oggi-pasto--saltato' : ''}`, dataset: { slot: p.slot } },
       h('div', { class: 'oggi-pasto__testa' },
         h('h2', { class: 'oggi-pasto__titolo' }, nomeVisto),
-        h('span', { class: 'oggi-pasto__kcal md-num' }, formattaKcal(T.kcal))),
+        h('span', { class: 'oggi-pasto__kcal md-num' }, ql && h('span', { class: `oggi-punto oggi-punto--${ql.q.complessivo}`, role: 'img', 'aria-label': ql.testo, title: ql.testo }), formattaKcal(T.kcal))),
       scelta,
       h('div', { class: 'oggi-pasto__macro md-secondario md-num' },
         `P ${formattaMacro(arrotonda(T.proteine, 1))} · C ${formattaMacro(arrotonda(T.carboidrati, 1))} · G ${formattaMacro(arrotonda(T.grassi, 1))}`,
         p.modificato && h('span', { class: 'oggi-modificato' }, '✎ modificato')),
-      h('details', { class: 'oggi-dettaglio' }, h('summary', {}, `${p.voci.length} ${p.voci.length === 1 ? 'alimento' : 'alimenti'}`), righeVoci(p)),
+      adeg && h('div', { class: 'md-secondario oggi-nota' }, `Porzione adeguata all'aggiustamento: ${adeg}`),
+      h('details', { class: 'oggi-dettaglio' }, h('summary', {}, `${p.voci.length} ${p.voci.length === 1 ? 'alimento' : 'alimenti'}`), righeVoci(p), ql && h('p', { class: 'md-secondario oggi-nota' }, ql.testo)),
       h('div', { class: 'oggi-azioni' },
         h('button', { class: `md-btn ${mangiato ? 'md-btn--primario' : 'md-btn--secondario'}`, type: 'button', 'aria-pressed': String(mangiato),
-          onClick: () => scriviDiario((d) => conStatoPasto(d, data, p.slot, mangiato ? 'previsto' : 'mangiato')) },
+          onClick: () => { espansi.delete(p.slot); applica((d) => conStatoPasto(d, data, p.slot, mangiato ? 'previsto' : 'mangiato'), mangiato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} segnato come mangiato`); } },
         mangiato ? '✓ Mangiato' : 'Mangiato'),
         h('button', { class: `md-btn ${saltato ? 'md-btn--primario' : 'md-btn--secondario'}`, type: 'button', 'aria-pressed': String(saltato),
-          onClick: () => scriviDiario((d) => conStatoPasto(d, data, p.slot, saltato ? 'previsto' : 'saltato')) },
+          onClick: () => applica((d) => conStatoPasto(d, data, p.slot, saltato ? 'previsto' : 'saltato'), saltato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} saltato`) },
         saltato ? 'Saltato' : 'Salta'),
-        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => foglioGrammi(p) }, icona('modifica'), 'Modifica grammi')));
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.grammi(p) }, icona('modifica'), 'Modifica grammi')));
   }
 
   function schedaDolce(v) {
@@ -238,12 +262,13 @@ export async function monta(contenitore, ctx, rotta) {
     const selettore = h('select', { class: 'md-campo', 'aria-label': 'Dolce' },
       h('option', { value: '' }, 'Nessun dolce'),
       ammessi.map((d) => h('option', { value: d.id, selected: v.scelte.dolce === d.id }, d.nome)));
-    selettore.addEventListener('change', () => scriviDiario((d) => conScelta(d, data, { dolce: selettore.value || null })));
+    selettore.addEventListener('change', () => cambiaScelta({ dolce: selettore.value || null }, selettore.value ? 'Dolce cambiato' : 'Dolce tolto'));
     if (!pasto) {
       return h('article', { class: 'md-card oggi-pasto', dataset: { slot: 'dolce' } },
         h('div', { class: 'oggi-pasto__testa' }, h('h2', { class: 'oggi-pasto__titolo' }, 'Dolce')), selettore);
     }
     const scheda = schedaPasto(v, pasto);
+    if (scheda.classList.contains('oggi-pasto--compatto')) return scheda;
     scheda.querySelector('.oggi-pasto__testa').after(selettore);
     return scheda;
   }
@@ -253,42 +278,96 @@ export async function monta(contenitore, ctx, rotta) {
     return h('section', { class: 'md-card oggi-extra' },
       h('h2', { class: 'oggi-pasto__titolo' }, 'Extra mangiati'),
       h('ul', { class: 'oggi-voci' }, v.extra.map((e) => h('li', { class: 'oggi-voce' },
-        h('span', { class: 'oggi-voce__nome' }, e.nome, ' ', h('span', { class: 'md-secondario' }, e.voci.map((x) => formattaQuantita(x.grammi, { ml: !!ctx.catalogo.alimenti.get(x.alimentoId)?.ml })).join(' + '))),
+        h('span', { class: 'oggi-voce__nome' }, e.nome, ' ', h('span', { class: 'md-secondario' }, e.voci.filter((x) => x.alimentoId).map((x) => formattaQuantita(x.grammi, { ml: !!ctx.catalogo.alimenti.get(x.alimentoId)?.ml })).join(' + '))),
         h('span', { class: 'oggi-voce__kcal md-num' }, formattaKcal(e.totali.kcal)),
         h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${e.nome}`,
-          onClick: () => scriviDiario((d) => conExtra(d, data, (d[data]?.extra ?? []).filter((x) => x.id !== e.id))) }, icona('elimina'))))));
+          onClick: () => applica((d) => conExtra(d, data, (d[data]?.extra ?? []).filter((x) => x.id !== e.id)), `${e.nome} rimosso`) }, icona('elimina'))))));
+  }
+
+  function acquaCard(v) {
+    const acqua = store.leggi('acqua', {});
+    const ml = acquaDelGiorno(acqua, data);
+    const ob = obiettivoAcqua(v.tipo);
+    const pct = Math.min(100, Math.round((ml / ob) * 100));
+    const cambia = (delta) => ctx.annullabile(['acqua'], () => store.scrivi('acqua', conAcqua(store.leggi('acqua', {}), data, delta)), delta > 0 ? `+${delta} ml di acqua` : 'Acqua tolta');
+    return h('section', { class: 'md-card oggi-acqua', 'aria-label': 'Acqua' },
+      h('div', { class: 'oggi-acqua__testa' }, h('h2', { class: 'oggi-pasto__titolo' }, 'Acqua'),
+        h('span', { class: 'md-num' }, `${formattaAcqua(ml)} / ${formattaAcqua(ob)}`)),
+      h('div', { class: 'md-barra__traccia', role: 'img', 'aria-label': `Acqua ${pct}% dell'obiettivo` }, h('div', { class: 'md-barra__riempimento', style: `width:${pct}%;background:var(--md-p)` })),
+      h('div', { class: 'oggi-azioni' },
+        PASSI_ACQUA.map((p) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => cambia(p) }, `+${p} ml`)),
+        ml > 0 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-label': 'Togli 250 ml', onClick: () => cambia(-250) }, '−250')));
+  }
+
+  function daFare(v, vIeri) {
+    if (data !== oggi) return null;
+    const rimandati = store.leggi('promemoria', {});
+    const ieriStati = vIeri.pasti.map((p) => p.stato);
+    const voci = promemoriaOggi({
+      oggi, misure: store.leggi('misure', null), backup: statoBackup(store, oggi), spesa: store.leggi('spesa', null),
+      ieri: { mangiati: ieriStati.filter((s) => s === 'mangiato').length, previsti: ieriStati.filter((s) => s === 'previsto').length },
+      mantenimento: store.leggi('mantenimento', null), dataInizioPiano: store.leggi('impostazioni', {}).dataInizioPiano ?? null, rimandati,
+    });
+    // F7: allenamento di oggi o di ieri con il giorno ancora OFF
+    const allen = store.leggi('allenamenti', {});
+    const suggerimenti = [[oggi, v], [aggiungiGiorni(oggi, -1), vIeri]].filter(([g, vista]) => {
+      const a = allen[g];
+      return a && a.minuti >= SOGLIA_ALLENAMENTO_MIN && vista.tipo === 'OFF' && !(rimandati[`on-${g}`] && oggi <= rimandati[`on-${g}`]);
+    });
+    if (!voci.length && !suggerimenti.length) return null;
+    const rimanda = (id) => ctx.annullabile(['promemoria'], () => store.scrivi('promemoria', rimandaPromemoriOggi(store.leggi('promemoria', {}), id, aggiungiGiorni(oggi, id === 'backup' ? 3 : 1))), 'Rimandato');
+    const vai = { 'vai-progressi': 'progressi', 'vai-impostazioni': 'impostazioni', 'vai-spesa': 'spesa' };
+    return h('section', { class: 'md-card oggi-dafare', 'aria-label': 'Da fare oggi' },
+      h('h2', { class: 'oggi-pasto__titolo' }, 'Da fare oggi'),
+      h('ul', { class: 'oggi-dafare__lista' },
+        suggerimenti.map(([g, vista]) => {
+          const a = allen[g]; const quando = g === oggi ? 'oggi' : 'ieri';
+          return h('li', { class: 'oggi-dafare__riga' }, h('span', {}, `${a.minuti} min di ${(a.tipi ?? []).join(', ') || 'allenamento'} ${quando}: segno ${quando === 'oggi' ? 'la giornata' : 'ieri'} ON?`),
+            h('span', { class: 'oggi-dafare__az' },
+              h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => cambiaScelta({ tipo: 'ON' }, `${quando === 'oggi' ? 'Oggi' : 'Ieri'}: giorno ON`, g) }, 'Segna ON'),
+              h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => rimanda(`on-${g}`) }, 'No')));
+        }),
+        voci.slice(0, Math.max(1, 3 - suggerimenti.length)).map((p) => h('li', { class: 'oggi-dafare__riga' }, h('span', {}, p.testo),
+          h('span', { class: 'oggi-dafare__az' },
+            p.azione === 'segna-ieri'
+              ? h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
+                const previsti = vIeri.pasti.filter((x) => x.stato === 'previsto').map((x) => x.slot);
+                applica((d) => conStatoTutti(d, aggiungiGiorni(oggi, -1), previsti, 'mangiato'), 'Ieri: pasti segnati come mangiati');
+              } }, 'Segna mangiati')
+              : vai[p.azione] && h('a', { class: 'md-btn md-btn--secondario', href: `#/${vai[p.azione]}` }, 'Apri'),
+            h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => rimanda(p.id) }, 'Più tardi'))))));
   }
 
   /* ---------- Disegno ---------- */
   function disegna() {
-    const y = window.scrollY;
-    let v;
+    let v; let vIeri;
     try {
-      v = vistaGiorno(ctx.catalogo, leggiDiario(), data, { aggiustamentoKcal: aggiustamento() });
+      v = vistaDi(data);
+      vIeri = vistaDi(aggiungiGiorni(oggi, -1));
     } catch (e) {
       console.error(e);
       radice.replaceChildren(avviso('errore', `Non riesco a comporre la giornata: ${e.message}`));
       return;
     }
     const ordine = v.pasti.filter((p) => p.slot !== 'dolce');
-    const figli = [intestazione(v), riepilogo(v)];
+    const figli = [intestazione(v), prossimo(v), daFare(v, vIeri), riepilogo(v), rigaSettimana(v), divario(v)];
     for (const p of ordine) {
       figli.push(schedaPasto(v, p));
       if (p.slot === 'cena') figli.push(schedaDolce(v));
     }
     if (!ordine.some((p) => p.slot === 'cena')) figli.push(schedaDolce(v));
-    figli.push(extraCard(v));
+    figli.push(extraCard(v), acquaCard(v));
     if (v.suggerisciFrutta) {
       figli.push(h('div', { class: 'md-avviso md-avviso--info oggi-frutta' }, icona('info'),
         h('div', { class: 'oggi-frutta__testo' }, 'Pranzo e cena sotto 600 kcal: aggiungi 1 frutto (tabella E).'),
-        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: foglioFrutto }, icona('aggiungi'), 'Frutto')));
+        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => fogli.frutto() }, icona('aggiungi'), 'Frutto')));
     }
-    figli.push(h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: foglioExtra }, icona('aggiungi'), 'Aggiungi alimento extra'));
+    figli.push(h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => fogli.extra() }, icona('aggiungi'), 'Aggiungi alimento extra'));
     radice.replaceChildren(...figli.filter(Boolean));
-    window.scrollTo(0, y);
   }
 
-  disegna();
-  const annulla = ctx.store.ascolta('diario', () => { /* altre schermate scrivono mentre questa è nascosta */ });
-  return () => annulla?.();
+  const ridisegna = () => rinfresca(radice, disegna);
+  rinfresca(radice, disegna);
+  const annulla = CHIAVI_ASCOLTATE.map((k) => store.ascolta(k, ridisegna));
+  return () => annulla.forEach((f) => f?.());
 }
