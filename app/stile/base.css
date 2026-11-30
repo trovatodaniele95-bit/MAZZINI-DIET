@@ -1,7 +1,7 @@
 /* Base: reset, tipografia, guscio dell'app (header, vista, tab bar) — SPEC §6 e §7.2 */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-/* Dynamic Type: su Safari iOS il testo segue la dimensione scelta nelle impostazioni (main.js la limita a 24 px). */
+/* Dynamic Type: su Safari iOS il testo segue la dimensione scelta nelle impostazioni (main.js la limita a 34 px, il 200 % della dimensione predefinita). */
 @supports (font: -apple-system-body) { html { font: -apple-system-body; } }
 body {
   margin: 0;
@@ -66,10 +66,17 @@ img, svg { display: block; max-width: 100%; }
 .md-tabbar__voce {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-width: 44px; min-height: 44px; border: 0; background: none; text-decoration: none;
-  color: var(--md-testo-2); font-size: var(--md-t-xs); font-weight: 600; border-radius: var(--md-raggio-s);
+  color: var(--md-testo-2); border-radius: var(--md-raggio-s);
+  /* C1: come nelle app di sistema, le etichette della barra non seguono il testo dinamico (11 px = minimo iOS). */
+  font-size: 11px; font-weight: 600; line-height: 1.2;
 }
+.md-tabbar__voce span { max-width: 100%; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .md-tabbar__voce svg { width: 24px; height: 24px; }
-.md-tabbar__voce[aria-current="page"] { color: var(--md-accento); }
+/* C2: la scheda attiva non si distingue solo per il colore: icona piena ed etichetta in grassetto. */
+.md-tabbar__voce .md-icona--piena { display: none; }
+.md-tabbar__voce[aria-current="page"] { color: var(--md-accento); font-weight: 700; }
+.md-tabbar__voce[aria-current="page"] .md-icona--linea { display: none; }
+.md-tabbar__voce[aria-current="page"] .md-icona--piena { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .md-tabbar__voce:active { transform: scale(.96); }
 
 .md-icona { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }

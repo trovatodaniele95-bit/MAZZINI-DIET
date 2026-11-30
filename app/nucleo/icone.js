@@ -1,11 +1,18 @@
-// Icone SVG a tratto (viewBox 24×24, stile lineare). Ogni voce è il contenuto interno dell'<svg>.
+// Icone SVG a tratto (viewBox 24×24, stile lineare). Ogni voce è il contenuto interno dell'<svg>. Oggi = calendario, Costruttore = piatto, Impostazioni = ingranaggio (A3).
 export const ICONE = {
-  oggi: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
-  costruttore: '<path d="M4 9h16M6 9v8a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9"/><path d="M8 9c0-2.5 1.8-4 4-4s4 1.5 4 4"/><path d="M12 12v4"/>',
+  oggi: '<rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M4 10h16M8 3v3M16 3v3"/><path d="M12 13.8v1.6"/>',
+  costruttore: '<circle cx="12" cy="12" r="4"/><path d="M3.5 4v4.5a1.5 1.5 0 0 0 3 0V4M5 4v16"/><path d="M20.5 20V4c-2.2 1.5-3.5 4-3.5 7h3.5"/>',
   ricette: '<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>',
   spesa: '<path d="M3.5 4.5H6l2 10.5h9.5l2-7.5H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
   progressi: '<path d="M4 4v16h16"/><path d="M7.5 15l3.5-4.5 3 2.5 4.5-6"/><path d="M15.5 7h3v3"/>',
-  impostazioni: '<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>',
+  impostazioni: '<path d="M10.34 4.79L10.66 2.49L13.34 2.49L13.66 4.79L15.92 5.72L17.78 4.33L19.67 6.22L18.28 8.08L19.21 10.34L21.51 10.66L21.51 13.34L19.21 13.66L18.28 15.92L19.67 17.78L17.78 19.67L15.92 18.28L13.66 19.21L13.34 21.51L10.66 21.51L10.34 19.21L8.08 18.28L6.22 19.67L4.33 17.78L5.72 15.92L4.79 13.66L2.49 13.34L2.49 10.66L4.79 10.34L5.72 8.08L4.33 6.22L6.22 4.33L8.08 5.72z"/><circle cx="12" cy="12" r="3"/>',
+  // Varianti piene (C2): la scheda attiva della barra le usa al posto di quelle a tratto. I dettagli interni sono "ritagliati" con il colore della superficie della barra.
+  'oggi-pieno': '<path fill="currentColor" stroke="currentColor" stroke-width="1.8" d="M7.5 5h9A3.5 3.5 0 0 1 20 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5v-8A3.5 3.5 0 0 1 7.5 5z"/><path d="M8 3v3M16 3v3"/><path style="stroke:var(--md-superficie)" d="M4 10h16"/><path style="stroke:var(--md-superficie)" d="M12 13.8v1.6"/>',
+  'costruttore-pieno': '<circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/><path d="M3.5 4v4.5a1.5 1.5 0 0 0 3 0V4M5 4v16" stroke-width="2.2"/><path fill="currentColor" d="M20.5 20V4c-2.2 1.5-3.5 4-3.5 7h3.5z"/>',
+  'ricette-pieno': '<path fill="currentColor" stroke="currentColor" stroke-width="1.8" d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path style="stroke:var(--md-superficie)" d="M5 17a3 3 0 0 1 3-3h11"/><path style="stroke:var(--md-superficie)" d="M9 8h6"/>',
+  'spesa-pieno': '<path fill="currentColor" stroke="currentColor" stroke-width="1.8" d="M3.5 4.5H6l.6 2.6H20l-1.6 7.9H8.5L6 4.5"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor" stroke="none"/><circle cx="17" cy="19" r="1.5" fill="currentColor" stroke="none"/>',
+  'progressi-pieno': '<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" stroke="none"/><path style="stroke:var(--md-superficie)" d="M7.5 15l3.5-4.5 3 2.5 3-4"/><path style="stroke:var(--md-superficie)" d="M14.5 9h2.5v2.5"/>',
+  'impostazioni-pieno': '<path fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width="1.2" d="M10.34 4.79L10.66 2.49L13.34 2.49L13.66 4.79L15.92 5.72L17.78 4.33L19.67 6.22L18.28 8.08L19.21 10.34L21.51 10.66L21.51 13.34L19.21 13.66L18.28 15.92L19.67 17.78L17.78 19.67L15.92 18.28L13.66 19.21L13.34 21.51L10.66 21.51L10.34 19.21L8.08 18.28L6.22 19.67L4.33 17.78L5.72 15.92L4.79 13.66L2.49 13.34L2.49 10.66L4.79 10.34L5.72 8.08L4.33 6.22L6.22 4.33L8.08 5.72z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0z"/>',
   claude: '<path d="M12 3.5l1.9 5.6 5.6 1.9-5.6 1.9L12 18.5l-1.9-5.6L4.5 11l5.6-1.9z"/><path d="M18.5 3.5v3M17 5h3"/>',
   salute: '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>',
   aggiungi: '<path d="M12 5v14M5 12h14"/>',
