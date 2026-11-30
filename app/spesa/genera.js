@@ -9,6 +9,26 @@ export const PERSONE_PREDEFINITE = [
   { id: 'papa', nome: 'Papà', principale: false },
 ];
 
+/**
+ * Fattore porzione di una persona (F12): moltiplica i grammi del piano di pranzi e cene.
+ * Predefinito 1 (anche se manca o non è valido); limitato a 0,3–3.
+ */
+export function fattorePersona(p) {
+  const f = Number(p?.fattore);
+  return Number.isFinite(f) && f > 0 ? Math.min(3, Math.max(0.3, f)) : 1;
+}
+
+/** Somma dei fattori delle persone: il moltiplicatore di pranzi e cene (con fattori tutti 1 = numero di persone). */
+export const moltiplicatorePersone = (persone) => persone.reduce((t, p) => t + fattorePersona(p), 0);
+
+/** Ordina i reparti secondo un elenco di id (F13c): quelli non elencati restano in coda nell'ordine predefinito. */
+export function ordinaReparti(reparti, ordine = null) {
+  const base = [...reparti].sort((x, y) => x.ordine - y.ordine);
+  if (!Array.isArray(ordine) || !ordine.length) return base;
+  const pos = new Map(ordine.map((id, i) => [id, i]));
+  return base.map((r, i) => ({ r, i })).sort((a, b) => (pos.get(a.r.id) ?? 1e6 + a.i) - (pos.get(b.r.id) ?? 1e6 + b.i)).map((x) => x.r);
+}
+
 /** Grammi della spesa: interi, oppure un decimale se < 10 g. */
 function grammiSpesa(x) {
   return x < 10 ? arrotonda(x, 1) : arrotonda(x, 0);
@@ -21,7 +41,7 @@ function grammiSpesa(x) {
  * usata da testoWhatsApp; non fa parte del contratto dei dati e non altera i confronti in profondità.
  */
 export function generaSpesa(catalogo, richiesta) {
-  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [] } = richiesta;
+  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null } = richiesta;
   const acc = new Map();
   const aggiungi = (voce, molt) => {
     const e = acc.get(voce.alimentoId) ?? { lordo: 0, soloQb: true };
@@ -32,7 +52,7 @@ export function generaSpesa(catalogo, richiesta) {
     acc.set(voce.alimentoId, e);
   };
 
-  const n = persone.length;
+  const n = moltiplicatorePersone(persone); // F12: con fattore 1 per tutti coincide con il numero di persone
   for (const sel of pasti) {
     const tipo = tipi[sel.giorno] ?? 'OFF';
     for (const v of vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto })) aggiungi(v, n);
@@ -78,8 +98,7 @@ export function generaSpesa(catalogo, richiesta) {
     });
   }
 
-  const reparti = [...catalogo.reparti]
-    .sort((x, y) => x.ordine - y.ordine)
+  const reparti = ordinaReparti(catalogo.reparti, ordineReparti)
     .map((r) => ({
       id: r.id, nome: r.nome,
       voci: voci.filter((v) => v.reparto === r.id).sort((x, y) => x.nome.localeCompare(y.nome, 'it')),

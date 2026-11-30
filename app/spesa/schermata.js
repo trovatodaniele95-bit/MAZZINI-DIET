@@ -1,5 +1,5 @@
 // Spesa (SPEC §6.4): seleziona i pasti, genera la lista per reparto, dispensa, persone, condivisione.
-import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE } from './genera.js';
+import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona } from './genera.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
 import { GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
@@ -318,6 +318,15 @@ export async function monta(contenitore, ctx) {
           h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: ok }, 'Salva'))),
       });
     };
+    /** F12: porzione relativa (×0,8, ×1, ×1,2…): − e + a passi di 0,1. */
+    const fattoreControllo = (p, onCambio) => {
+      const f = fattorePersona(p);
+      const cambia = (d) => onCambio(Math.min(2.5, Math.max(0.5, Math.round((f + d) * 10) / 10)));
+      return h('div', { class: 'sp__fattore', role: 'group', 'aria-label': `Porzione di ${p.nome}` },
+        h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'aria-label': `Porzione di ${p.nome}: meno`, onClick: () => cambia(-0.1) }, '−'),
+        h('span', { class: 'sp__fattore-valore', 'aria-live': 'polite' }, `×${formattaNumero(f, 1)}`),
+        h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'aria-label': `Porzione di ${p.nome}: più`, onClick: () => cambia(0.1) }, '+'));
+    };
     const idNuovo = (nome) => {
       const base = nome.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'persona';
       let id = base; let i = 2;
@@ -325,14 +334,15 @@ export async function monta(contenitore, ctx) {
       return id;
     };
     return h('div', { class: 'sp__sezione' },
-      h('p', { class: 'sp__nota' }, 'Tutte le persone selezionate mangiano pranzi e cene. Pasti fissi e dolce sono solo della persona principale.'),
-      h('ul', { class: 'md-lista' }, persone.map((p) => h('li', { class: 'md-voce sp__voce' },
+      h('p', { class: 'sp__nota' }, 'Le persone selezionate mangiano pranzi e cene; la porzione (×1 = come il piano) si regola con − e +. Pasti fissi e dolce sono solo della persona principale.'),
+      h('ul', { class: 'md-lista' }, persone.map((p) => h('li', { class: 'md-voce sp__voce sp__voce--persona' },
         h('button', {
           class: 'md-spunta', type: 'button', role: 'radio', 'aria-checked': String(p.principale), 'aria-label': `${p.nome}: persona principale`,
           onClick: () => salva(persone.map((x) => ({ ...x, principale: x.id === p.id }))),
         }, icona('spunta')),
         h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, p.nome),
           p.principale && h('div', { class: 'md-voce__dettaglio' }, 'Principale')),
+        fattoreControllo(p, (f) => salva(persone.map((x) => (x.id === p.id ? { ...x, fattore: f } : x)))),
         h('button', {
           class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rinomina ${p.nome}`,
           onClick: () => nomeFoglio('Rinomina', p.nome, (n) => salva(persone.map((x) => (x.id === p.id ? { ...x, nome: n } : x)))),

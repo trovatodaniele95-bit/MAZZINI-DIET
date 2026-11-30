@@ -26,3 +26,7 @@
 .sp__azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .sp__azioni .md-btn { flex: 1 1 160px; }
 .sp__foglio { display: flex; flex-direction: column; gap: var(--md-s3); }
+.sp__fattore { display: inline-flex; align-items: center; gap: var(--md-s1); flex: none; }
+.sp__fattore-valore { min-width: 3.2em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
+.sp__voce--persona { flex-wrap: wrap; }
+.sp__voce--persona .sp__fattore { order: 9; margin-left: 40px; }
