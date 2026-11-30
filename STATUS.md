@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-30 08:23 UTC
+Ultimo aggiornamento: 2026-11-30 08:24 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -14,6 +14,6 @@ Ultimo aggiornamento: 2026-11-30 08:23 UTC
 | 6 Progressi e Salute | completata | C7, C7b, C8 verdi; tabelle larghe scorrono in orizzontale a 390 px |
 | 7 Chiedi a Claude | completata | copia locale di suggerisciAggiustamento da unificare in T8; UI non provata in browser |
 | 8 Verifica indipendente | completata | V1–V14 corretti, 178 test verdi, 0 todo; scarto medio con il documento −90 kcal/giorno |
-| 9 Rilascio | in corso | Haiku, branch tappa-9-rilascio |
+| 9 Rilascio | completata | README.md, docs/iphone.md |
 
-Prossima azione: unire T9 (README, docs/iphone.md), push su main, consegna finale a Daniele.
+Prossima azione: nessuna — progetto completato. Restano da verificare sull'iPhone: Comando rapido, backup, valori nutrizionali rispetto alle etichette.

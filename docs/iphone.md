@@ -91,7 +91,7 @@ Il backup è l'unica copia dei dati se cambi iPhone o cancelli l'app. Fallo una 
 
 **Esportare**
 
-1. In Mazzini mandi l'ingranaggio in alto a destra → **Impostazioni**.
+1. In Mazzini tocca l'ingranaggio in alto a destra → **Impostazioni**.
 2. Nella sezione **Backup** tocca **Esporta**.
 3. Nel foglio di condivisione scegli **Salva su File** e poi **iCloud Drive** (o **Sul mio iPhone**).
 4. Il file si chiama `mazzini-diet-backup-AAAA-MM-GG.json`.
