@@ -1,5 +1,5 @@
 // Piano della settimana (F5, F6): vista interna di Oggi, raggiungibile da `#/oggi/settimana` (e `#/oggi/settimana/AAAA-MM-GG` per un'altra settimana).
-import { vistaGiorno, conScelta, statoKcalConSoglia } from '../oggi/diario.js';
+import { vistaGiorno, conScelta, statoKcalConSoglia, vociPerse } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { creaFogli } from '../oggi/fogli.js';
 import { alternaAB, applicaAbituali, conPianoGiorno, giorniDellaSettimana, normalizzaAbituali, selezioneSpesaDaPiano } from './settimana.js';
@@ -32,7 +32,7 @@ export async function monta(contenitore, ctx, rotta) {
   contenitore.append(radice);
 
   /** Cambia tipo, pizza, pranzo o cena di un giorno: aggiorna il piano e, se il giorno ha già scelte nel diario, anche il diario. */
-  function cambia(d, cambi, messaggio) {
+  async function cambia(d, cambi, messaggio) {
     const diario = store.leggi('diario', {});
     const v = vistaDi(d, diario);
     const piano = conPianoGiorno(store.leggi('pianoSettimana', {}), d, { tipo: v.tipo, pizza: v.pizza, pranzo: v.scelte.pranzo ?? null, cena: v.scelte.cena ?? null, ...cambi });
@@ -42,6 +42,12 @@ export async function monta(contenitore, ctx, rotta) {
       const c = { ...cambi };
       if (c.pizza && v.scelte.dolce && !ammessi.includes(v.scelte.dolce)) c.dolce = ammessi[0] ?? null;
       nuovoDiario = conScelta(diario, d, c, { tipo: v.tipo, pizza: v.pizza });
+      // Come in Oggi (U6): avvisa se si perdono grammi modificati.
+      const perse = vociPerse(v, vistaDi(d, nuovoDiario));
+      if (perse.length) {
+        const nomi = perse.map((p) => p.nome.toLowerCase()).join(' e ');
+        if (!(await ctx.ui.conferma(`I grammi modificati di ${nomi} tornano al piano. Continuare?`, { ok: 'Continua' }))) { rinfresca(radice, disegna); return; }
+      }
     }
     try {
       ctx.annullabile(['pianoSettimana', 'diario'], () => { store.scrivi('pianoSettimana', piano); if (nuovoDiario !== diario) store.scrivi('diario', nuovoDiario); }, messaggio);

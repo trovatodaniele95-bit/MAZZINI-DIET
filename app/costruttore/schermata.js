@@ -1,6 +1,7 @@
 // Schermata Costruttore di piatti (SPEC §6.2).
 import { componiPiatto, nomePredefinito, TESTI_AVVISI } from './regole.js';
-import { conVociPasto } from '../oggi/diario.js';
+import { conVociPasto, vistaGiorno, vociPerse } from '../oggi/diario.js';
+import { opzioniVista } from '../oggi/opzioni.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 import { impostaBozza } from '../ricette/editor.js';
@@ -15,7 +16,7 @@ const NOMI_GRUPPO_B = {
 
 export async function monta(contenitore, ctx) {
   ctx.caricaStile(new URL('./costruttore.css', import.meta.url));
-  const { h, icona, toast, segmentato, campoGrammi, avviso } = ctx.ui;
+  const { h, icona, toast, segmentato, campoGrammi, avviso, conferma } = ctx.ui;
   const cat = ctx.catalogo;
   const t = cat.piano.tabelle;
   const alimento = (id) => cat.alimenti.get(id);
@@ -197,12 +198,18 @@ export async function monta(contenitore, ctx) {
       h('button', { class: 'md-btn md-btn--primario cos-barra__usa', type: 'button', onClick: () => usa(stato.pasto) }, `Usa a ${stato.pasto} oggi`)));
   }
 
-  function usa(slot) {
+  async function usa(slot) {
     try {
       // Le voci dipendono dal pasto di destinazione (ON a pranzo ≠ ON a cena): si ricalcola per lo slot scelto.
       const r = componiPiatto(cat, { a: stato.a, b: stato.b, c: stato.c.filter((x) => x.grammi > 0), d: stato.d, tipo: stato.tipo, pasto: slot, parmigiano: stato.parmigiano });
-      ctx.store.scrivi('diario', conVociPasto(ctx.store.leggi('diario', {}), oggi, slot, r.voci, 'costruttore'));
-      toast(`Piatto usato a ${slot} di oggi`, { tipo: 'ok', azione: { etichetta: 'Vedi', onClick: () => ctx.naviga('oggi') } });
+      const diario = ctx.store.leggi('diario', {});
+      const op = opzioniVista(ctx.store, oggi);
+      const nuovo = conVociPasto(diario, oggi, slot, r.voci, 'costruttore');
+      // Come in Oggi (U6, U7): se il pasto aveva grammi modificati si chiede conferma, poi il toast ha "Annulla".
+      const prima = vistaGiorno(cat, diario, oggi, op);
+      const perse = vociPerse(prima, vistaGiorno(cat, nuovo, oggi, op));
+      if (perse.length && !(await conferma(`${slot === 'pranzo' ? 'Il pranzo' : 'La cena'} di oggi ha grammi modificati: sostituirli con questo piatto?`, { ok: 'Sostituisci' }))) return;
+      ctx.annullabile(['diario'], () => ctx.store.scrivi('diario', nuovo), `Piatto usato a ${slot} di oggi`);
     } catch (e) { toast(e.message, { tipo: 'errore' }); }
   }
 
