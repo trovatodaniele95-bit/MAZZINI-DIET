@@ -86,5 +86,10 @@ export function monta(contenitore, ctx) {
     );
     contenitore.querySelector('#benv-titolo')?.focus({ preventScroll: true });
   }
+  // A17: durante il benvenuto niente barra schede, niente azioni in intestazione e titolo vuoto (c'è già l'h1): "Salta" è l'uscita.
+  document.body.classList.add('md-benvenuto');
+  const titoloHeader = document.getElementById('md-titolo');
+  if (titoloHeader) titoloHeader.textContent = '';
   disegna();
+  return () => document.body.classList.remove('md-benvenuto');
 }

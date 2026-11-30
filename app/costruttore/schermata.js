@@ -49,6 +49,9 @@ export async function monta(contenitore, ctx) {
   const zonaParm = h('div', {});
   const zonaRisultato = h('div', {});
   const zonaBarra = h('div', { class: 'cos-barra' });
+  // La barra fissa cresce col testo ingrandito: se ne misura l'altezza reale perché non copra la fine della pagina.
+  const misuraBarra = () => radice.style.setProperty('--cos-barra-h', `${Math.ceil(zonaBarra.getBoundingClientRect().height)}px`);
+  if (typeof ResizeObserver === 'function') new ResizeObserver(misuraBarra).observe(zonaBarra);
   const grammiA = h('span', { class: 'cos-riga__g md-num' });
   const grammiB = h('span', { class: 'cos-riga__g md-num' });
   const grammiD = h('span', { class: 'cos-riga__g md-num' });

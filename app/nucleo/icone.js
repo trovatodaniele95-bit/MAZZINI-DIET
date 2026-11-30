@@ -27,4 +27,5 @@ export const ICONE = {
   avanti: '<path d="M9 5l7 7-7 7"/>',
   chiudi: '<path d="M6 6l12 12M18 6L6 18"/>',
   info: '<circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.8v.2"/>',
+  errore: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>',
 };

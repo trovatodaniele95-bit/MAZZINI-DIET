@@ -2,11 +2,11 @@
 .claude-riepilogo {
   margin: 0;
   color: var(--md-testo-2);
-  font-size: 0.9rem;
+  font-size: var(--md-t-sottotitolo);
 }
 
 .claude-etichetta {
-  font-weight: 600;
+  font-weight: var(--md-w-semibold);
   color: var(--md-testo);
 }
 
@@ -18,19 +18,19 @@
 
 .claude-contatore {
   margin: 0;
-  font-size: 0.8rem;
+  font-size: var(--md-t-nota);
   font-variant-numeric: tabular-nums;
 }
 
 /* U26/F17: chip, anteprima, import ricetta. Bersagli >= 44 px e testo dei campi >= 16 px. */
 .claude-rapide, .claude-modalita { gap: var(--md-s2); }
 .claude-rapide .md-chip, .claude-modalita .md-chip { min-height: 44px; }
-.claude-ricetta .md-campo, .claude-domanda { font-size: 1rem; }
-.claude-inclusioni { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--md-testo-2); font-size: 0.85rem; }
+.claude-ricetta .md-campo, .claude-domanda { font-size: var(--md-t-corpo); }
+.claude-inclusioni { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--md-testo-2); font-size: var(--md-t-nota); }
 .claude-anteprima {
   max-height: 14rem; overflow: auto; margin: 0; padding: var(--md-s2); white-space: pre-wrap; word-break: break-word;
-  background: var(--md-superficie-2); border: 1px solid var(--md-bordo); border-radius: var(--md-raggio-s); font-size: 0.8rem; color: var(--md-testo);
+  background: var(--md-superficie-2); border: 1px solid var(--md-bordo); border-radius: var(--md-raggio-s); font-size: var(--md-t-nota); color: var(--md-testo);
 }
-.claude-elenco { margin: 0; padding-left: 1.2rem; font-size: 0.9rem; }
+.claude-elenco { margin: 0; padding-left: 1.2rem; font-size: var(--md-t-sottotitolo); }
 .claude-elenco--avvisi { color: var(--md-testo-2); }
-.claude-errori-titolo { margin: 0; font-weight: 600; color: var(--md-errore); }
+.claude-errori-titolo { margin: 0; font-weight: var(--md-w-semibold); color: var(--md-errore); }

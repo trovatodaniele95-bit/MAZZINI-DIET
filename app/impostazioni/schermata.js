@@ -121,15 +121,6 @@ export async function monta(contenitore, ctx) {
       campo('Note', h('textarea', { class: 'md-campo', onChange: (e) => salvaProfilo({ note: e.target.value }) }, profilo.note ?? '')),
     ));
 
-    /* Aspetto */
-    contenitore.append(h('section', { class: 'md-card md-pila', 'aria-labelledby': 'imp-h-aspetto' },
-      h('h2', { id: 'imp-h-aspetto' }, 'Aspetto'),
-      segmentato({
-        etichetta: 'Tema', blocco: true, valore: imp.tema, onCambio: (v) => salvaImp({ tema: v }),
-        opzioni: [{ valore: 'auto', etichetta: 'Automatico' }, { valore: 'chiaro', etichetta: 'Chiaro' }, { valore: 'scuro', etichetta: 'Scuro' }],
-      }),
-    ));
-
     /* Piano e attività */
     const testoAgg = h('span', { class: 'md-num' }, `${imp.aggiustamentoKcal > 0 ? '+' : ''}${formattaNumero(imp.aggiustamentoKcal)} kcal`);
     contenitore.append(h('section', { class: 'md-card md-pila', 'aria-labelledby': 'imp-h-piano' },

@@ -9,6 +9,6 @@ export const SCHERMATE = [
   { id: 'progressi',    titolo: 'Progressi',    icona: 'progressi',   modulo: '../progressi/schermata.js',       tab: true },
   { id: 'impostazioni', titolo: 'Impostazioni', icona: 'impostazioni',modulo: '../impostazioni/schermata.js',    tab: false, genitore: null },
   { id: 'benvenuto',    titolo: 'Benvenuto',    icona: 'info',        modulo: '../onboarding/schermata.js',      tab: false },
-  { id: 'importa',      titolo: 'Importa da Salute', icona: 'salute', modulo: '../salute/schermata-importa.js',  tab: false, genitore: 'progressi' },
+  { id: 'importa',      titolo: 'Importa', icona: 'salute', modulo: '../salute/schermata-importa.js',  tab: false, genitore: 'progressi' },
 ];
 export const SCHERMATA_PREDEFINITA = 'oggi';

@@ -1,4 +1,4 @@
-// Avvio dell'app (SPEC §2): errori → store e migrazioni → tema → catalogo → header e tab bar → router → service worker.
+// Avvio dell'app (SPEC §2): errori → store e migrazioni → meta tema → catalogo → header e tab bar → router → service worker.
 import { SCHERMATE } from './registro.js';
 import { analizzaRotta, naviga } from './router.js';
 import { creaStore } from './store.js';
@@ -22,20 +22,12 @@ const registroErrori = creaRegistroErrori();
 registroErrori.installa();
 
 /* ---------- Tema e dimensione del testo ---------- */
-function applicaTema(tema) {
-  const radice = document.documentElement;
-  if (tema === 'chiaro' || tema === 'scuro') radice.dataset.tema = tema; else delete radice.dataset.tema;
-  const scuro = tema === 'scuro' || (tema !== 'chiaro' && matchMedia('(prefers-color-scheme: dark)').matches);
-  // A1: in index.html ci sono due meta theme-color con `media`. Con il tema scelto a mano si forzano entrambi allo stesso colore;
-  // con "auto" ognuno torna al proprio (chiaro o scuro) e decide il sistema.
-  let metas = [...document.querySelectorAll('meta[name="theme-color"]')];
-  if (!metas.length) { const m = h('meta', { name: 'theme-color' }); document.head.append(m); metas = [m]; }
-  const forzato = tema === 'chiaro' || tema === 'scuro';
-  for (const m of metas) {
-    const mediaScuro = /dark/.test(m.getAttribute('media') ?? '');
-    const colorePropio = m.hasAttribute('media') ? (mediaScuro ? '#0A0E14' : '#F4F6FA') : (scuro ? '#0A0E14' : '#F4F6FA');
-    m.setAttribute('content', forzato ? (scuro ? '#0A0E14' : '#F4F6FA') : colorePropio);
-  }
+// A12: nessuna impostazione di aspetto nell'app, il tema segue il sistema (prefers-color-scheme in token.css).
+// In index.html ci sono due meta theme-color con `media`: decide il sistema. Questa funzione serve solo se ne manca uno.
+function applicaTema() {
+  if (document.querySelector('meta[name="theme-color"]')) return;
+  const scuro = matchMedia('(prefers-color-scheme: dark)').matches;
+  document.head.append(h('meta', { name: 'theme-color', content: scuro ? '#0A0E14' : '#F4F6FA' }));
 }
 
 /** Dynamic Type (U28, C1): su iOS il testo segue le impostazioni di sistema, fino a 34 px (200 % della dimensione predefinita di 17 px). */
@@ -76,10 +68,8 @@ async function avvia() {
   }
 
   const leggiImpostazioni = () => ({ ...IMPOSTAZIONI_PREDEFINITE, ...store.leggi('impostazioni', {}) });
-  applicaTema(leggiImpostazioni().tema);
+  applicaTema();
   limitaDimensioneTesto();
-  store.ascolta('impostazioni', () => applicaTema(leggiImpostazioni().tema));
-  matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => applicaTema(leggiImpostazioni().tema));
 
   // Sentinella e copia giornaliera: se i dati sono spariti dal dispositivo l'app lo dice (F22).
   const sicurezza = { deposito, perdita: false, copie: null };

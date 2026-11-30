@@ -4,7 +4,7 @@
 import { alimentoUtenteValido } from './alimenti-utente.js';
 
 /** Versione corrente dello schema dei dati salvati. Il backup la riporta nel campo `schema`. */
-export const SCHEMA_CORRENTE = 2;
+export const SCHEMA_CORRENTE = 3;
 
 const èOggetto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -23,6 +23,17 @@ export const MIGRAZIONI = [
           modificate: èOggetto(r.modificate) ? r.modificate : {},
           nascoste: Array.isArray(r.nascoste) ? r.nascoste : [],
         };
+      }
+      return out;
+    },
+  },
+  {
+    // A12: l'aspetto segue sempre il sistema, la scelta manuale del tema non esiste più.
+    da: 2, a: 3, nome: 'Tema sempre automatico',
+    applica(dati) {
+      const out = { ...dati };
+      if (èOggetto(out.impostazioni) && out.impostazioni.tema !== undefined && out.impostazioni.tema !== 'auto') {
+        out.impostazioni = { ...out.impostazioni, tema: 'auto' };
       }
       return out;
     },

@@ -21,7 +21,7 @@ function datiDiProva(oggi) {
   return {
     profilo: { nome: 'Prova', altezzaCm: 175, annoNascita: 1990, note: 'nota di prova, con accenti: è ù' },
     impostazioni: {
-      tema: 'scuro', dataInizioPiano: '2026-11-02', aggiustamentoKcal: -150,
+      tema: 'auto', dataInizioPiano: '2026-11-02', aggiustamentoKcal: -150,
       storicoAggiustamenti: [{ data: '2026-11-22', codice: 'perfetto', deltaKcal: -150 }],
       fontiAttivita: ['fitbit', 'google', 'prova'], schemaClaude: 'https',
     },
@@ -108,11 +108,9 @@ async function importaFile(page, percorso) {
       await page.goto(base + '#/impostazioni');
       await page.reload();
       await page.waitForSelector('h2:has-text("Backup")');
-      // una modifica fatta davvero dall'interfaccia: il nome nel profilo e il tema Chiaro → di nuovo Scuro
+      // una modifica fatta davvero dall'interfaccia: il nome nel profilo
       await page.getByLabel('Nome', { exact: true }).fill('Prova modificata');
       await page.getByLabel('Nome', { exact: true }).blur();
-      await page.click('[role=radio]:has-text("Chiaro")');
-      await page.click('[role=radio]:has-text("Scuro")');
       DATI.profilo.nome = 'Prova modificata';
       const prima = await istantanea(page);
       assert.deepEqual(Object.keys(prima).sort(), [...CHIAVI].sort(), 'tutte le chiavi sono presenti prima dell\'esportazione');
@@ -163,10 +161,10 @@ async function importaFile(page, percorso) {
       const dopo = await istantanea(page);
       assert.deepEqual(dopo, prima, 'dati identici dopo l\'importazione');
 
-      // L'app riparte con i dati importati: tema scuro applicato, profilo e ricetta dell'utente visibili
+      // L'app riparte con i dati importati: nessun tema forzato (A12), profilo e ricetta dell'utente visibili
       await page.reload();
       await page.waitForSelector('h2:has-text("Backup")');
-      assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), 'scuro');
+      assert.equal(await page.evaluate(() => document.documentElement.dataset.tema), undefined);
       assert.equal(await page.getByLabel('Nome', { exact: true }).inputValue(), 'Prova modificata');
       await page.goto(base + '#/ricette/utente-prova-0001');
       await page.reload();

@@ -6,3 +6,7 @@
 .benv__azioni { display: flex; flex-direction: column; gap: var(--md-s2); margin-top: var(--md-s2); }
 .benv__elenco { margin: 0; padding-left: var(--md-s5); display: flex; flex-direction: column; gap: var(--md-s3); }
 #benv-titolo:focus { outline: none; }
+
+/* A17: cornice ridotta durante il benvenuto (classe messa su body da schermata.js e tolta allo smontaggio) */
+body.md-benvenuto .md-tabbar, body.md-benvenuto #md-header-azioni { display: none; }
+body.md-benvenuto #md-vista { padding-bottom: calc(var(--md-s5) + env(safe-area-inset-bottom)); }
