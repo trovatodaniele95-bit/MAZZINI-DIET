@@ -1,0 +1,128 @@
+# Mazzini Diet su iPhone
+
+Questa guida spiega come installare l'app sull'iPhone, come collegarla ai dati di Salute con il Comando rapido, come fare il backup e cosa fare se qualcosa non va.
+
+## 1. Installare l'app
+
+Serve Safari (non Chrome o altri browser: su iPhone installano solo da Safari).
+
+1. Apri Safari e vai su https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/
+2. Tocca il pulsante **Condividi** (il quadrato con la freccia verso l'alto, in basso).
+3. Scorri e tocca **Aggiungi alla schermata Home**.
+4. Lascia il nome "Mazzini" e tocca **Aggiungi** in alto a destra.
+5. Chiudi Safari e apri **Mazzini** dalla Home: si apre a schermo intero, come un'app.
+
+## 2. Primo avvio
+
+- Al primo avvio l'app mostra la scheda **Oggi**. Il piano è già caricato; non serve creare nulla.
+- Scegli il tema dall'ingranaggio in alto a destra → **Tema** (Automatico, Chiaro o Scuro).
+- Controlla il **Profilo** nelle stesse Impostazioni: nome, altezza e anno di nascita restano solo su questo iPhone.
+- In **Piano e attività** imposta la data di inizio del piano.
+
+Le schede in basso sono cinque: **Oggi**, **Costruttore**, **Ricette**, **Spesa**, **Progressi**.
+
+## 3. Uso offline
+
+Dopo il primo avvio con connessione, l'app si salva sull'iPhone e si apre anche senza rete. Tutti i dati si registrano sul dispositivo, quindi funzionano senza connessione.
+
+## 4. Comando rapido "Mazzini Salute" (Salute → Mazzini Diet)
+
+Il Comando legge da Salute peso, percentuale di grasso, passi, energia attiva e a riposo, sonno degli ultimi giorni, e li copia negli appunti in un formato che l'app capisce. Poi tu li incolli in Mazzini Diet. Prerequisito: Fitbit sincronizzato con Salute (tramite Google Health), e le bilance che scrivono in Salute.
+
+### A. Creare il comando
+
+Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **Mazzini Salute**.
+
+1. Per ciascuna delle sei voci qui sotto, aggiungi un blocco (passi 2–4):
+
+   | Tipo in Salute | Valore da scrivere nel testo (`tipo`) |
+   |---|---|
+   | Peso | `peso` |
+   | Percentuale di grasso corporeo | `massaGrassa` |
+   | Passi | `passi` |
+   | Energia attiva | `energiaAttiva` |
+   | Energia a riposo | `energiaRiposo` |
+   | Analisi del sonno | `sonno` |
+
+2. Aggiungi l'azione **Trova campioni di Salute**:
+   - "Tipo": scegli la voce della tabella;
+   - aggiungi il filtro "Data di inizio" → "è negli ultimi" → `3` → "giorni";
+   - "Ordina per": "Data di inizio", "Dal meno recente";
+   - "Limite": disattivato.
+3. Aggiungi l'azione **Ripeti con ognuno** sui campioni trovati. Dentro il ciclo, aggiungi un'azione **Testo** con questo contenuto. I valori tra `[…]` si inseriscono toccando la variabile "Elemento ripetuto" e scegliendo la proprietà corrispondente:
+   ```
+   {"tipo":"peso","valore":"[Valore]","unita":"[Unità]","inizio":"[Data di inizio]","fine":"[Data di fine]","fonte":"[Origine]"}
+   ```
+   Sostituisci `"peso"` con il valore `tipo` della riga. Per le due date, tocca la variabile → "Formato data" → **ISO 8601** → attiva **Includi ora**. La proprietà "Origine" può chiamarsi "Sorgente" a seconda della versione di iOS.
+4. Sempre dentro il ciclo, aggiungi **Aggiungi a variabile** con nome `Campioni`. Chiudi il ciclo.
+5. Dopo i sei blocchi, aggiungi **Combina testo**: elementi `Campioni`, separatore "Personalizzato" con una virgola `,`.
+6. Aggiungi un'azione **Testo** con questo contenuto, dove `[Testo combinato]` è il risultato del passo 5 e `[Data attuale]` è la variabile "Data attuale" in formato ISO 8601:
+   ```
+   {"formato":"mazzini-salute","versione":1,"generatoIl":"[Data attuale]","campioni":[[Testo combinato]]}
+   ```
+7. Aggiungi **Copia negli appunti** (testo del passo 6).
+8. Aggiungi **Mostra notifica**: "Dati Salute copiati. Apri Mazzini Diet → Progressi → Importa da Salute → Incolla."
+9. Al primo avvio iOS chiede il permesso di leggere i dati di Salute: consenti tutto.
+
+Facoltativo, solo se usi l'app in Safari: dopo il passo 6 aggiungi **Codifica URL** del testo e **Apri URL** con `https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/#/importa/[Testo codificato]`. Nell'indirizzo non usare `?`: la parte dopo `#` non viene inviata al server di GitHub, mentre i parametri con `?` sì.
+
+Per il primo import dello storico: duplica il comando, imposta "negli ultimi 60 giorni" e lancialo una volta.
+
+### B. Lanciarlo ogni giorno (automazione)
+
+Apri **Comandi** → scheda **Automazione** → **+** → **Automazione personale**.
+
+1. Scegli **Ora del giorno** → `21:30` → **Ogni giorno** → **Esegui immediatamente** (disattiva "Notifica quando eseguita" se vuoi).
+2. Aggiungi l'azione **Esegui comando** → **Mazzini Salute**.
+
+Alternativa più comoda: automazione **App** → **Fitdays** (o **Scale Up**) → **Viene chiusa** → **Esegui comando** "Mazzini Salute". Così il peso appena misurato è già negli appunti. Attenzione: con l'iPhone bloccato i dati di Salute non si leggono e il comando fallisce. Scegli un orario in cui di solito usi il telefono, oppure lancialo a mano dalla scheda Comandi.
+
+### C. Importare in Mazzini Diet
+
+1. Apri **Mazzini** → **Progressi** → **Importa da Salute**.
+2. Tocca **Incolla dagli appunti** (oppure incolla a mano nel riquadro).
+3. Controlla l'anteprima (giorni, peso, massa grassa, passi, calorie, sonno) e tocca **Importa**.
+
+L'import è idempotente: rifarlo non crea doppioni.
+
+## 5. Backup
+
+Il backup è l'unica copia dei dati se cambi iPhone o cancelli l'app. Fallo una volta a settimana.
+
+**Esportare**
+
+1. In Mazzini mandi l'ingranaggio in alto a destra → **Impostazioni**.
+2. Nella sezione **Backup** tocca **Esporta**.
+3. Nel foglio di condivisione scegli **Salva su File** e poi **iCloud Drive** (o **Sul mio iPhone**).
+4. Il file si chiama `mazzini-diet-backup-AAAA-MM-GG.json`.
+
+**Importare su un nuovo iPhone**
+
+1. Installa l'app come nel punto 1.
+2. Apri **Impostazioni** → **Backup** → **Importa**.
+3. Scegli il file dalla app **File**.
+4. Leggi l'avviso e tocca **Importa**. Attenzione: l'import **sostituisce** i dati presenti sull'iPhone con quelli del backup.
+
+## 6. Aggiornamenti
+
+Quando esce una nuova versione compare un avviso **"Nuova versione disponibile"**. Tocca **Aggiorna** per usarla subito. Se non compare, chiudi e riapri l'app.
+
+## 7. Risoluzione problemi
+
+- **Dopo "Copia negli appunti" non trovo nulla da incollare.** Il comando forse non è partito, o l'iPhone era bloccato. Lancia "Mazzini Salute" a mano dalla scheda Comandi con lo schermo sbloccato, poi riprova.
+- **Il comando dice che non ci sono dati o si ferma.** Vai in **Impostazioni iPhone** → **Privacy e sicurezza** → **Salute** → **Comandi** e attiva le voci che servono (peso, grasso, passi, energia, sonno).
+- **Non compare il peso appena misurato.** La bilancia deve aver scritto in Salute; apri Salute e controlla che la misura ci sia. Poi rilancia il comando.
+- **I dati dell'app installata sulla Home non ci sono dopo aver usato Safari.** Safari e l'app installata hanno spazi di memoria separati. Usa sempre gli appunti dall'app installata, oppure la versione di Safari solo per la consultazione.
+- **Ho cancellato i dati di Safari o disinstallato l'app.** I dati si perdono se non hai un backup: importa l'ultimo file esportato (punto 5).
+- **La pagina non si carica.** Controlla la connessione e riprova. Per la prima apertura serve la rete.
+
+## Pubblicazione (per il coordinatore)
+
+- GitHub Pages è già attivo: branch `main`, cartella radice. L'app è all'indirizzo https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/
+- Per verificare che la pubblicazione risponde, apri https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/manifest.webmanifest: deve mostrare il file JSON dell'app ("Mazzini Diet").
+- Dopo ogni unione su `main`, verifica che la versione nella cache offline sia aggiornata: `node tools/genera-precache.mjs --check` deve dare esito 0.
+
+## Da controllare al primo uso
+
+- **Esporta / Importa backup su iPhone**: non è stato verificabile in un browser di prova (il foglio di condivisione non si apre fuori da iOS). Provali una volta su iPhone con un file di prova prima di fidarti del backup.
+- **Valori nutrizionali degli alimenti**: i valori per 100 g sono stati inseriti a memoria dalle tabelle CREA e non sono stati verificati alla fonte. Confrontali con le etichette dei prodotti che usi davvero (muesli, whey, yogurt, pasta di nocciole e altri prodotti di marca). Le correzioni si fanno in `app/dati/alimenti.json`.
