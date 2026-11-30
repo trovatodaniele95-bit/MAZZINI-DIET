@@ -21,6 +21,6 @@ Fase "problemi aperti": completata. Valori alimenti verificati (121 CREA, 10 Ope
 Fase "migliorie" (richiesta di Daniele: correggere U1–U29 e realizzare F1–F26), piano in docs/analisi/piano-lavori.md.
 - Unite: A, B, C, D, E e l'allineamento Claude/Progressi. 420 test verdi.
 - Verifica fatta (docs/verifica-2.md). Corretti e uniti: W1–W7, W9–W16, W18, W19, W21, W20 (parte Progressi). 452 test verdi.
-- Ripresa (30/11): uniti su main documentazione, W8 globale, W1 "Azzera" (storico), W20 in Impostazioni, W17 (npm run test:browser, 9 script, 3 esecuzioni verdi). 455 test verdi. In corso: verifica finale e sezione esito in docs/verifica-2.md.
+- Ripresa (30/11): uniti su main documentazione, W8, W1 "Azzera", W20 in Impostazioni, W17, toast "dati cancellati" chiudibile, sezione esito in verifica-2. 455 test verdi; verifica finale locale tutta verde. Sito pubblicato: schermate senza errori in chiaro/scuro; fondamenta.cjs fallisce solo sul sito ("alimenti miei") → in corso correzione della ricarica automatica alla prima installazione del service worker (branch correzione-sw-prima-visita). Poi: revisione apple-design richiesta da Daniele.
 
 Prossima azione: riprendere da docs/RIPRESA.md (W17 dal branch correzioni-fondamenta, W8 globale, W1 "Azzera", W20 in Impostazioni, documentazione, verifica finale).
