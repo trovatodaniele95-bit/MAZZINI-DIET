@@ -148,3 +148,6 @@
 .oggi-ricalcolo__lista { list-style: none; margin: 0; padding: 0; }
 .oggi-ricalcolo__riga { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--md-s1) var(--md-s3); padding: 6px 0; border-top: 1px solid var(--md-bordo); font-size: var(--md-t-sottotitolo); }
 .oggi-ricalcolo__riga > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.oggi-ricalcolo__giorno { margin: var(--md-s3) 0 0; padding-top: var(--md-s3); border-top: 2px solid var(--md-bordo); font-size: var(--md-t-titolo-3, 1.0625rem); font-weight: var(--md-w-semibold); }
+.oggi-recupero { padding: var(--md-s3); border: 1px solid var(--md-bordo); border-radius: var(--md-r-md, 12px); }
+.oggi-modificato { overflow-wrap: anywhere; }

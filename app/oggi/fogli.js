@@ -3,7 +3,8 @@ import { conVociPasto, conExtra, conStatoPasto, copiaGiorno, giornoHaDati } from
 import { campoPorzione, passoPer } from './campo-porzione.js';
 import { calcolaVoci, sommaNutrienti, arrotonda } from '../nutrizione/calcolo.js';
 import { vociPasto } from '../nutrizione/pasti.js';
-import { applicaRicalcolo } from './ricalcolo.js';
+import { applicaRicalcolo, applicaRecupero, proposteRecupero, residuoSignificativo } from './ricalcolo.js';
+import { opzioniVista } from './opzioni.js';
 import { fasciaPiatto } from '../nutrizione/qualita.js';
 import { frequenzeRicetta, contaSettimana, valutaSettimana, avvisiSettimana, ETICHETTE_FREQUENZE } from '../nutrizione/settimana.js';
 import { PRESET_FUORI_CASA, extraFuoriCasa } from '../nutrizione/fuoricasa.js';
@@ -341,36 +342,72 @@ export function creaFogli(api) {
     foglio = apriFoglio({ titolo: esistente ? `Modifica ${esistente.nome}` : `Fuori piano: ${NOMI[slot]}`, contenuto, fine: false });
   }
 
-  /* ---------- Ricalcolo di un altro pasto: anteprima e applicazione (G1) ---------- */
-  function ricalcolo(proposta) {
+  /* ---------- Ricalcolo di un altro pasto: anteprima e applicazione (G1), con recupero del resto (G1b) ---------- */
+  /** `vista` (facoltativa) = vista del giorno: con un residuo significativo l'anteprima offre "Recupera il resto" su altri pasti o giorni. */
+  function ricalcolo(proposta, { vista = null } = {}) {
     let foglio;
+    let ambito = null; // null = solo il pasto della proposta
     const kcal = (n) => `${formattaNumero(n)} kcal`;
-    const ob = proposta.giorno.obiettivi;
-    const G = proposta.giorno;
     const destinazione = maiuscola(NOMI[proposta.slot]);
+    const ml = (id) => !!ctx.catalogo.alimenti.get(id)?.ml;
     const riga = (etichetta, prima, dopo, unita, obiettivo) => h('li', { class: 'oggi-ricalcolo__riga' },
       h('span', {}, etichetta), h('span', { class: 'md-num' }, `${formattaMacro(prima)} → ${formattaMacro(dopo)} ${unita}`), obiettivo && h('span', { class: 'md-secondario md-num' }, obiettivo));
-    const ml = (id) => !!ctx.catalogo.alimenti.get(id)?.ml;
-    const contenuto = h('div', { class: 'md-pila oggi-ricalcolo' },
-      h('p', {}, `${maiuscola(NOMI[proposta.daSlot])} supera l'obiettivo di circa ${kcal(proposta.kcalDaTogliere)}. Per rientrare nei valori della giornata riduco ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}: ${NOMI[proposta.slot]}.`),
-      h('h3', { class: 'oggi-sezione' }, `${destinazione}: cosa cambia`),
+    const totaliGiorno = (G) => h('ul', { class: 'oggi-ricalcolo__lista' },
+      riga('Kcal', G.prima.kcal, G.dopo.kcal, 'kcal', `obiettivo ${formattaNumero(G.obiettivi.kcal[0])}–${formattaNumero(G.obiettivi.kcal[1])}`),
+      riga('Proteine', G.prima.proteine, G.dopo.proteine, 'g', `obiettivo ${G.obiettivi.proteine[0]}–${G.obiettivi.proteine[1]} g`),
+      riga('Carboidrati', G.prima.carboidrati, G.dopo.carboidrati, 'g', `circa ${G.obiettivi.carboidrati} g`),
+      riga('Grassi', G.prima.grassi, G.dopo.grassi, 'g', `circa ${G.obiettivi.grassi} g`));
+    const sezionePasto = (p) => [
+      h('h3', { class: 'oggi-sezione' }, `${maiuscola(NOMI[p.slot])}: cosa cambia`),
       h('ul', { class: 'oggi-ricalcolo__lista' },
-        proposta.modifiche.map((m) => h('li', { class: 'oggi-ricalcolo__riga' }, h('span', {}, m.nome), h('span', { class: 'md-num' }, `${formattaQuantita(m.da, { ml: ml(m.alimentoId) })} → ${formattaQuantita(m.a, { ml: ml(m.alimentoId) })}`))),
-        riga(destinazione, proposta.pasto.prima.kcal, proposta.pasto.dopo.kcal, 'kcal')),
-      h('h3', { class: 'oggi-sezione' }, 'Totali del giorno'),
-      h('ul', { class: 'oggi-ricalcolo__lista' },
-        riga('Kcal', G.prima.kcal, G.dopo.kcal, 'kcal', `obiettivo ${formattaNumero(ob.kcal[0])}–${formattaNumero(ob.kcal[1])}`),
-        riga('Proteine', G.prima.proteine, G.dopo.proteine, 'g', `obiettivo ${ob.proteine[0]}–${ob.proteine[1]} g`),
-        riga('Carboidrati', G.prima.carboidrati, G.dopo.carboidrati, 'g', `circa ${ob.carboidrati} g`),
-        riga('Grassi', G.prima.grassi, G.dopo.grassi, 'g', `circa ${ob.grassi} g`)),
-      !proposta.completo && h('div', { class: 'md-avviso md-avviso--attenzione' }, icona('info'),
-        h('div', {}, `Non riesco a recuperare tutto: restano circa ${kcal(proposta.residuo.kcal)} in più. Le proteine non scendono sotto l'80% del piano e le verdure restano come sono.`)),
-      h('div', { class: 'oggi-barra' },
+        p.modifiche.map((m) => h('li', { class: 'oggi-ricalcolo__riga' }, h('span', {}, m.nome), h('span', { class: 'md-num' }, `${formattaQuantita(m.da, { ml: ml(m.alimentoId) })} → ${formattaQuantita(m.a, { ml: ml(m.alimentoId) })}`))),
+        riga(maiuscola(NOMI[p.slot]), p.prima.kcal, p.dopo.kcal, 'kcal'))];
+    const significativo = !!vista && residuoSignificativo(vista, proposta);
+    const diario = ctx.store.leggi('diario', {});
+    const piani = significativo ? proposteRecupero({ catalogo: ctx.catalogo, diario, data, opzioniDi: (iso) => opzioniVista(ctx.store, iso) }, proposta) : {};
+    const ETICHETTE = { oggi: 'Anche sugli altri pasti di oggi', domani: 'Domani', giorni2: 'Nei prossimi 2 giorni' };
+    const opzioniRecupero = ['oggi', 'domani', 'giorni2'].filter((a) => piani[a]);
+    const contenuto = h('div', { class: 'md-pila oggi-ricalcolo' });
+    const disegna = () => {
+      const piano = ambito ? piani[ambito] : null;
+      const residuo = piano ? piano.residuo.kcal : proposta.residuo.kcal;
+      const completo = piano ? piano.completo : proposta.completo;
+      const futuri = !!piano && piano.giorni.some((g) => !g.oggi);
+      const corpo = [
+        h('p', {}, `${maiuscola(NOMI[proposta.daSlot])} supera l'obiettivo di circa ${kcal(proposta.kcalDaTogliere)}. Per rientrare nei valori della giornata riduco ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}: ${NOMI[proposta.slot]}.`),
+        opzioniRecupero.length > 0 && h('div', { class: 'md-pila oggi-recupero' },
+          h('h3', { class: 'oggi-sezione' }, 'Recupera il resto'),
+          h('p', { class: 'md-secondario' }, `Con questo pasto restano circa ${kcal(proposta.residuo.kcal)} in più. Puoi recuperarli anche altrove.`),
+          h('div', { class: 'md-chip-gruppo', role: 'group', 'aria-label': 'Recupera il resto' },
+            [[null, 'Solo questo pasto'], ...opzioniRecupero.map((a) => [a, ETICHETTE[a]])].map(([a, et]) => h('button', {
+              class: `md-chip${ambito === a ? ' md-chip--attivo' : ''}`, type: 'button', 'aria-pressed': String(ambito === a), 'data-recupero': a ?? 'solo',
+              onClick: () => { ambito = a; disegna(); } }, et)))),
+      ];
+      if (!piano) {
+        corpo.push(...sezionePasto({ slot: proposta.slot, modifiche: proposta.modifiche, prima: proposta.pasto.prima, dopo: proposta.pasto.dopo }),
+          h('h3', { class: 'oggi-sezione' }, 'Totali del giorno'), totaliGiorno(proposta.giorno));
+      } else {
+        for (const g of piano.giorni) {
+          corpo.push(h('h2', { class: 'oggi-ricalcolo__giorno' }, g.oggi ? `Oggi · ${formattaData(g.data, 'lungo').replace(/ \d{4}$/, '')}` : formattaData(g.data, 'lungo').replace(/ \d{4}$/, '')));
+          for (const p of g.pasti) corpo.push(...sezionePasto(p));
+          corpo.push(h('h3', { class: 'oggi-sezione' }, 'Totali del giorno'), totaliGiorno(g.giorno),
+            g.giorno.minimoKcal != null && h('p', { class: 'md-secondario' }, `Non scende sotto ${kcal(g.giorno.minimoKcal)} (85% dell'obiettivo).`));
+        }
+      }
+      if (!completo) {
+        corpo.push(h('div', { class: 'md-avviso md-avviso--attenzione', 'data-residuo': Math.round(residuo) }, icona('info'),
+          h('div', {}, `Non riesco a recuperare tutto: restano circa ${kcal(residuo)} in più. Le proteine non scendono sotto l'80% del piano, le verdure restano come sono${futuri ? " e un giorno successivo non scende sotto l'85% del suo obiettivo" : ''}.`)));
+      }
+      corpo.push(h('div', { class: 'oggi-barra' },
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => foglio.chiudi() }, 'Annulla'),
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
-          api.applica((d) => applicaRicalcolo(d, data, proposta), `${destinazione} ricalcolata`);
+          if (piano) api.applica((d) => applicaRecupero(d, piano), `${destinazione} e altri pasti ricalcolati`);
+          else api.applica((d) => applicaRicalcolo(d, data, proposta), `${destinazione} ricalcolata`);
           foglio.chiudi();
         } }, 'Applica')));
+      contenuto.replaceChildren(...corpo.filter(Boolean));
+    };
+    disegna();
     foglio = apriFoglio({ titolo: `Ricalcola ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}`, contenuto, fine: false });
   }
 
