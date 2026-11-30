@@ -73,6 +73,8 @@ e non mi chiedi conferme. Ti fermi solo davanti ad azioni irreversibili non auto
 
 ## Lavoro rimasto (dettagli per il coordinatore)
 
+**Aggiornamento 30/11 sera: tutte le voci qui sotto sono completate e unite su `main` (vedi STATUS.md).**
+
 Stato al 30/11/2026, 14:10 UTC: `main` contiene tutti i pacchetti A–E, le correzioni W1–W7, W9–W16, W18,
 W19, W21 e la parte di W20 in Progressi. `npm test`: 452 superati, 0 falliti, 0 todo.
 
