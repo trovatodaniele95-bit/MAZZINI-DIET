@@ -1,7 +1,8 @@
 // Spesa (SPEC §6.4): seleziona i pasti, genera la lista per reparto, dispensa, persone, condivisione.
-import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona, moltiplicatorePersone } from './genera.js';
+import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona, ordinaReparti } from './genera.js';
+import { intervalloScarico, consumiDaDiario, scaricaDispensa } from './dispensa.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
-import { GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
+import { GIORNI, NOMI_GIORNI, formattaData } from '../nucleo/date.js';
 import { iconaCasa } from './icone.js';
 import { SCORCIATOIE, dateScorciatoia, tipoPrevisto, selezioneDaDate, pastiDaSettimana } from './selezione.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
@@ -11,7 +12,7 @@ export const titolo = 'Spesa';
 const SELEZIONE_PREDEFINITA = {
   pasti: [], tipi: {}, persone: ['daniele', 'papa'], includiFissi: true, includiDolce: false, dolceId: 'crema-proteica',
 };
-const SPESA_PREDEFINITA = { selezione: SELEZIONE_PREDEFINITA, spuntati: [], vociManuali: [] };
+const SPESA_PREDEFINITA = { selezione: SELEZIONE_PREDEFINITA, spuntati: [], vociManuali: [], ricorrenti: [], ultimoScarico: null };
 
 const leggiSpesa = (store) => {
   const s = store.leggi('spesa', SPESA_PREDEFINITA);
@@ -47,7 +48,7 @@ export async function monta(contenitore, ctx) {
     return segmentato({
       opzioni: [
         { valore: 'seleziona', etichetta: 'Pasti' }, { valore: 'lista', etichetta: 'Lista' },
-        { valore: 'dispensa', etichetta: 'Dispensa' }, { valore: 'persone', etichetta: 'Persone' },
+        { valore: 'dispensa', etichetta: 'Dispensa' }, { valore: 'persone', etichetta: 'Persone' }, { valore: 'altro', etichetta: 'Altro' },
       ],
       valore: scheda, blocco: true, etichetta: 'Sezione della spesa',
       onCambio: (v) => { scheda = v; disegnaCorpo(true); },
@@ -55,7 +56,7 @@ export async function monta(contenitore, ctx) {
   }
   /** Ridisegna la scheda corrente conservando scorrimento e focus; `daCapo` = cambio di scheda (si riparte dall'alto). */
   function disegnaCorpo(daCapo = false) {
-    const f = { seleziona: schedaSeleziona, lista: schedaLista, dispensa: schedaDispensa, persone: schedaPersone }[scheda];
+    const f = { seleziona: schedaSeleziona, lista: schedaLista, dispensa: schedaDispensa, persone: schedaPersone, altro: schedaAltro }[scheda];
     if (daCapo) { corpo.replaceChildren(f()); globalThis.scrollTo?.(0, 0); } else ui.rinfresca(corpo, () => corpo.replaceChildren(f()));
   }
   /** Passa a un'altra scheda aggiornando anche il controllo segmentato. */
@@ -184,7 +185,7 @@ export async function monta(contenitore, ctx) {
     return {
       pasti: sel.pasti.filter((p) => cat().ricette.has(p.ricettaId)), tipi: sel.tipi, persone,
       includiFissi: sel.includiFissi, includiDolce: sel.includiDolce, dolceId: sel.dolceId,
-      dispensa: leggiDispensa(store),
+      dispensa: leggiDispensa(store), ordineReparti: store.leggi('impostazioni', {})?.ordineReparti ?? null,
     };
   }
 
@@ -194,7 +195,13 @@ export async function monta(contenitore, ctx) {
     if (!r.persone.length) { toast('Scegli almeno una persona.', { tipo: 'attenzione' }); return; }
     const lista = generaSpesa(cat(), r);
     const ids = new Set(lista.reparti.flatMap((x) => x.voci.map((v) => v.alimentoId)));
-    aggiornaSpesa((s) => ({ ...s, spuntati: s.spuntati.filter((id) => ids.has(id) || s.vociManuali.some((m) => m.id === id)) }));
+    aggiornaSpesa((s) => {
+      // F13d: le voci ricorrenti (latte, caffè…) entrano da sole nelle voci a mano e ripartono non spuntate.
+      const ric = s.ricorrenti ?? [];
+      const manuali = [...s.vociManuali.filter((m) => !m.ricorrente || ric.some((x) => x.id === m.id)),
+        ...ric.filter((x) => !s.vociManuali.some((m) => m.id === x.id)).map((x) => ({ id: x.id, testo: x.testo, reparto: 'altro', ricorrente: true }))];
+      return { ...s, vociManuali: manuali, spuntati: s.spuntati.filter((id) => (ids.has(id) || manuali.some((m) => m.id === id)) && !ric.some((x) => x.id === id)) };
+    });
     vaiA('lista');
   }
 
@@ -251,7 +258,8 @@ export async function monta(contenitore, ctx) {
       : null;
 
     const azioni = h('div', { class: 'sp__azioni' },
-      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: aggiungiManuale }, icona('aggiungi'), ' Voce a mano'));
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: aggiungiManuale }, icona('aggiungi'), ' Voce a mano'),
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: ordineCorsie }, icona('filtro'), ' Ordine corsie'));
 
     let lista = null;
     if (r.pasti.length && r.persone.length) {
@@ -314,6 +322,29 @@ export async function monta(contenitore, ctx) {
     window.open(linkWhatsApp(testo), '_blank', 'noopener');
   }
 
+  /* ---------- Ordine delle corsie (F13c) ---------- */
+  function ordineCorsie() {
+    const leggiOrdine = () => ordinaReparti(cat().reparti, store.leggi('impostazioni', {})?.ordineReparti).map((r) => r.id);
+    const salvaOrdine = (ids) => { store.scrivi('impostazioni', { ...store.leggi('impostazioni', {}), ordineReparti: ids }); disegnaCorpo(); };
+    const contenuto = h('div', { class: 'sp__foglio' });
+    const disegna = () => {
+      const ordine = leggiOrdine();
+      const sposta = (i, d) => { const n = [...ordine]; [n[i], n[i + d]] = [n[i + d], n[i]]; salvaOrdine(n); ui.rinfresca(contenuto, disegna); };
+      contenuto.replaceChildren(
+        h('p', { class: 'sp__nota' }, "Metti i reparti nell'ordine in cui li incontri al supermercato: la lista li seguirà."),
+        h('ul', { class: 'md-lista' }, ordine.map((id, i) => {
+          const nome = cat().reparti.find((r) => r.id === id)?.nome ?? id;
+          return h('li', { class: 'md-voce sp__voce' },
+            h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, nome)),
+            h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Sposta su ${nome}`, disabled: i === 0, onClick: () => sposta(i, -1) }, '↑'),
+            h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Sposta giù ${nome}`, disabled: i === ordine.length - 1, onClick: () => sposta(i, 1) }, '↓'));
+        })),
+        h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => { salvaOrdine(null); ui.rinfresca(contenuto, disegna); } }, 'Ordine predefinito'));
+    };
+    disegna();
+    apriFoglio({ titolo: 'Ordine delle corsie', contenuto });
+  }
+
   /* ---------- Dispensa ---------- */
   function schedaDispensa() {
     const disp = leggiDispensa(store);
@@ -348,7 +379,40 @@ export async function monta(contenitore, ctx) {
             }, icona('elimina'))));
         }))
         : vuoto({ icona: 'frigo', testo: 'La dispensa è vuota.' }),
-      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: aggiungi }, icona('aggiungi'), ' Aggiungi alimento'));
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: aggiungi }, icona('aggiungi'), ' Aggiungi alimento'),
+      disp.length > 0 && h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: scaricaDaDiario }, 'Scarica quanto ho mangiato'));
+  }
+
+  /** F13b: sottrae dalla dispensa i grammi dei pasti segnati come mangiati (fino a ieri), dopo un'anteprima. */
+  function scaricaDaDiario() {
+    const spesa = leggiSpesa(store);
+    const intervallo = intervalloScarico(ctx.oggiISO(), spesa.ultimoScarico);
+    if (!intervallo) { toast("Non c'è nulla da scaricare: l'ultimo scarico arriva già a ieri.", { tipo: 'info' }); return; }
+    const consumi = consumiDaDiario(cat(), store.leggi('diario', {}), intervallo.dal, intervallo.al);
+    const { dispensa: nuova, scalati } = scaricaDispensa(leggiDispensa(store), consumi);
+    const periodo = `${formattaData(intervallo.dal, 'giorno-mese')} – ${formattaData(intervallo.al, 'giorno-mese')}`;
+    const nome = (id) => cat().alimenti.get(id)?.nome ?? id;
+    const f = apriFoglio({
+      titolo: 'Scarica dalla dispensa',
+      contenuto: h('div', { class: 'sp__foglio' },
+        h('p', { class: 'sp__nota' }, `Pasti segnati come mangiati dal ${periodo}.`),
+        scalati.length
+          ? h('ul', { class: 'md-lista' }, scalati.map((x) => h('li', { class: 'md-voce sp__voce' },
+            h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, nome(x.alimentoId))),
+            h('span', { class: 'md-voce__fine' }, `−${formattaQuantita(x.grammi, { ml: !!cat().alimenti.get(x.alimentoId)?.ml })}`))))
+          : h('p', {}, 'Niente da sottrarre: nessun alimento della dispensa compare nei pasti mangiati.'),
+        h('div', { class: 'md-foglio__azioni' }, h('button', {
+          class: 'md-btn md-btn--primario md-btn--blocco', type: 'button',
+          onClick: () => {
+            f.chiudi();
+            ctx.annullabile(['dispensa', 'spesa'], () => {
+              store.scrivi('dispensa', nuova);
+              aggiornaSpesa((s) => ({ ...s, ultimoScarico: intervallo.al }));
+            }, scalati.length ? `Dispensa scaricata (${scalati.length} ${scalati.length === 1 ? 'alimento' : 'alimenti'})` : 'Scarico registrato');
+            disegnaCorpo();
+          },
+        }, scalati.length ? 'Scarica' : 'Segna come scaricato'))),
+    });
   }
 
   /* ---------- Persone ---------- */
@@ -410,6 +474,42 @@ export async function monta(contenitore, ctx) {
           aggiornaSel((s) => ({ ...s, persone: [...s.persone, nuova.id] }));
         }),
       }, icona('aggiungi'), ' Aggiungi persona'));
+  }
+
+  /* ---------- Altro: voci ricorrenti, storico, condivisione ---------- */
+  function schedaAltro() {
+    return h('div', { class: 'sp__sezione' }, sezioneRicorrenti());
+  }
+
+  /** F13d: voci sempre presenti in ogni nuova lista (latte, caffè…). */
+  function sezioneRicorrenti() {
+    const ric = leggiSpesa(store).ricorrenti ?? [];
+    const aggiungi = () => {
+      const campo = h('input', { class: 'md-campo', type: 'text', placeholder: 'Es. Latte', 'aria-label': 'Voce ricorrente', maxlength: '80' });
+      const salva = () => {
+        const testo = campo.value.trim();
+        if (!testo) return;
+        f.chiudi();
+        aggiornaSpesa((s) => ({ ...s, ricorrenti: [...(s.ricorrenti ?? []), { id: 'r-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), testo }] }));
+        disegnaCorpo();
+      };
+      campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') salva(); });
+      const f = apriFoglio({
+        titolo: 'Voce ricorrente',
+        contenuto: h('div', { class: 'sp__foglio' }, campo,
+          h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: salva }, 'Aggiungi'))),
+      });
+    };
+    return h('section', { class: 'md-card sp__opzioni' },
+      h('h3', { class: 'sp__reparto-titolo' }, 'Sempre nella lista'),
+      h('p', { class: 'sp__nota' }, 'Queste voci entrano da sole in "Da aggiungere" a ogni nuova lista.'),
+      ric.length ? h('ul', { class: 'md-lista' }, ric.map((x) => h('li', { class: 'md-voce sp__voce' },
+        h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, x.testo)),
+        h('button', {
+          class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${x.testo}`,
+          onClick: () => { aggiornaSpesa((s) => ({ ...s, ricorrenti: (s.ricorrenti ?? []).filter((y) => y.id !== x.id) })); disegnaCorpo(); },
+        }, icona('elimina'))))) : null,
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: aggiungi }, icona('aggiungi'), ' Aggiungi voce ricorrente'));
   }
 
   radice.append(disegnaSchede(), corpo);
