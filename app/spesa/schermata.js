@@ -1,5 +1,6 @@
 // Spesa (SPEC §6.4): seleziona i pasti, genera la lista per reparto, dispensa, persone, condivisione.
 import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona, ordinaReparti } from './genera.js';
+import { vociDaArchiviare, leggiImporto, archiviaSpesa, totaliPerMese, vociFrequenti, selezioneDaSpesa } from './storico.js';
 import { intervalloScarico, consumiDaDiario, scaricaDispensa } from './dispensa.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
 import { GIORNI, NOMI_GIORNI, formattaData } from '../nucleo/date.js';
@@ -270,6 +271,7 @@ export async function monta(contenitore, ctx) {
         vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista.', azione: { etichetta: 'Vai a Seleziona', onClick: () => vaiA('seleziona') } }),
         vediManuali(), azioni);
     }
+    const chiudiSpesa = h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => chiudiLaSpesa(lista, r) }, 'Chiudi spesa');
     const daComprare = lista.reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa);
     const fatti = daComprare.filter((v) => spuntati.has(v.alimentoId)).length;
     const testata = h('div', { class: 'sp__testata' },
@@ -290,7 +292,32 @@ export async function monta(contenitore, ctx) {
             ? riga(v.alimentoId, v.nome, 'già in dispensa', { dispensa: true })
             : riga(v.alimentoId, v.nome, dettaglioVoce(v)))));
       }),
-      vediManuali(), azioni);
+      vediManuali(), azioni, chiudiSpesa);
+  }
+
+  /** F14: archivia la lista (id e grammi, totale facoltativo) e riparte da una lista vuota. Annullabile. */
+  function chiudiLaSpesa(lista, r) {
+    const spesa = leggiSpesa(store);
+    const voci = vociDaArchiviare(lista, spesa.vociManuali, spesa.spuntati);
+    const campo = h('input', { class: 'md-campo', type: 'text', inputmode: 'decimal', placeholder: 'Totale dello scontrino (facoltativo)', 'aria-label': 'Totale in euro' });
+    const conferma = () => {
+      f.chiudi();
+      const totale = leggiImporto(campo.value);
+      ctx.annullabile(['storicoSpese', 'spesa'], () => {
+        store.scrivi('storicoSpese', archiviaSpesa(store.leggi('storicoSpese', []), { data: ctx.oggiISO(), voci, totale, selezione: spesa.selezione }));
+        aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], selezione: { ...x.selezione, pasti: [] } }));
+      }, 'Spesa archiviata nello storico');
+      disegnaCorpo();
+    };
+    campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') conferma(); });
+    const fatte = voci.filter((v) => v.acquistato).length;
+    const f = apriFoglio({
+      titolo: 'Chiudi spesa',
+      contenuto: h('div', { class: 'sp__foglio' },
+        h('p', { class: 'sp__nota' }, `${titoloLista(r)}: ${fatte} voci su ${voci.length} acquistate. La lista viene archiviata e svuotata.`),
+        campo,
+        h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Chiudi e archivia'))),
+    });
   }
 
   function aggiungiManuale() {
@@ -478,7 +505,40 @@ export async function monta(contenitore, ctx) {
 
   /* ---------- Altro: voci ricorrenti, storico, condivisione ---------- */
   function schedaAltro() {
-    return h('div', { class: 'sp__sezione' }, sezioneRicorrenti());
+    return h('div', { class: 'sp__sezione' }, sezioneStorico(), sezioneRicorrenti());
+  }
+
+  const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  const euro = (x) => `${formattaNumero(x, 2)} €`;
+
+  /** F14: spese chiuse, totali per mese, voci più frequenti e "ricompra come l'ultima volta". */
+  function sezioneStorico() {
+    const storico = store.leggi('storicoSpese', []);
+    if (!Array.isArray(storico) || !storico.length) {
+      return h('section', { class: 'md-card sp__opzioni' }, h('h3', { class: 'sp__reparto-titolo' }, 'Storico spese'),
+        h('p', { class: 'sp__nota' }, 'Quando finisci la spesa, "Chiudi spesa" nella Lista la archivia qui: vedrai cosa hai comprato e quanto hai speso.'));
+    }
+    const nomeVoce = (v) => v.testo ?? cat().alimenti.get(v.alimentoId)?.nome ?? v.alimentoId;
+    const mesi = totaliPerMese(storico).filter((m) => m.conTotale > 0);
+    const freq = vociFrequenti(storico, 5);
+    const ricompra = (voce) => {
+      const sel = selezioneDaSpesa(voce);
+      if (!sel) { toast('Questa spesa non ha una selezione da riusare.', { tipo: 'info' }); return; }
+      ctx.annullabile(['spesa'], () => aggiornaSpesa((x) => ({ ...x, spuntati: [], selezione: { ...SELEZIONE_PREDEFINITA, ...sel } })), 'Selezione ripresa dalla spesa del ' + formattaData(voce.data, 'giorno-mese'));
+      vaiA('lista');
+    };
+    return h('section', { class: 'md-card sp__opzioni' },
+      h('h3', { class: 'sp__reparto-titolo' }, 'Storico spese'),
+      mesi.length > 0 && h('ul', { class: 'md-lista' }, mesi.map((m) => h('li', { class: 'md-voce sp__voce' },
+        h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, `${MESI[Number(m.mese.slice(5)) - 1]} ${m.mese.slice(0, 4)}`),
+          h('div', { class: 'md-voce__dettaglio' }, `${m.spese} ${m.spese === 1 ? 'spesa' : 'spese'}`)),
+        h('span', { class: 'md-voce__fine' }, euro(m.totale))))),
+      h('ul', { class: 'md-lista' }, storico.slice(0, 6).map((v) => h('li', { class: 'md-voce sp__voce sp__voce--storico' },
+        h('div', { class: 'md-voce__corpo' },
+          h('div', { class: 'md-voce__titolo' }, formattaData(v.data, 'breve')),
+          h('div', { class: 'md-voce__dettaglio' }, `${v.voci.filter((x) => x.acquistato).length} voci acquistate${Number.isFinite(v.totale) ? ' · ' + euro(v.totale) : ''}`)),
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => ricompra(v), 'aria-label': `Ricompra come il ${formattaData(v.data, 'giorno-mese')}` }, 'Ricompra')))),
+      freq.length > 0 && h('p', { class: 'sp__nota' }, 'Più comprati: ' + freq.map((x) => `${nomeVoce(x)} (${x.volte})`).join(', ')));
   }
 
   /** F13d: voci sempre presenti in ogni nuova lista (latte, caffè…). */
