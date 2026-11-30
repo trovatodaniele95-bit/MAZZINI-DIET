@@ -89,7 +89,7 @@ export function creaPacchetto(dati, { oggi, daLocale = true } = {}) {
 
 /** Controlla e ripulisce un pacchetto ricevuto. → { ok: true, pacchetto } | { ok: false, errore } */
 export function validaPacchetto(grezzo) {
-  if (!èOggetto(grezzo) || grezzo.tipo !== TIPO_PACCHETTO) return { ok: false, errore: 'Non è un pacchetto settimana di Mazzini Diet.' };
+  if (!èOggetto(grezzo) || grezzo.tipo !== TIPO_PACCHETTO) return { ok: false, errore: 'Non è un pacchetto settimana di Diet.' };
   if (!Number.isInteger(grezzo.v) || grezzo.v > VERSIONE_PACCHETTO) return { ok: false, errore: 'Il pacchetto è di una versione più recente: aggiorna l\'app.' };
   const p = creaPacchetto({
     persone: grezzo.persone, pianoSettimana: grezzo.pianoSettimana,

@@ -742,15 +742,15 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     }
     try {
       if (comeFile) {
-        const file = new File([JSON.stringify(p)], 'settimana-mazzini.json', { type: 'application/json' });
-        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Settimana Mazzini Diet' }); return; }
+        const file = new File([JSON.stringify(p)], 'settimana-diet.json', { type: 'application/json' });
+        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Settimana Diet' }); return; }
         const url = URL.createObjectURL(file);
-        const a = h('a', { href: url, download: 'settimana-mazzini.json' });
+        const a = h('a', { href: url, download: 'settimana-diet.json' });
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
         return;
       }
       const link = linkPacchetto(location.origin + location.pathname, await codifica(p));
-      const testo = `La settimana di Mazzini Diet: apri il link dall'app per importarla.\n${link}`;
+      const testo = `La settimana di Diet: apri il link dall'app per importarla.\n${link}`;
       if (navigator.share) { await navigator.share({ text: testo }); return; }
       await navigator.clipboard.writeText(testo);
       toast('Link copiato: incollalo in un messaggio.', { tipo: 'ok' });

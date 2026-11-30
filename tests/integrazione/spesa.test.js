@@ -77,7 +77,7 @@ test('generaSpesa: 2 persone = il doppio dei pranzi e delle cene, pasti fissi un
 test('testo WhatsApp della settimana: intestazione, reparti in grassetto, nessun "NaN" o "undefined", link codificato', () => {
   const lista = generaSpesa(cat, { pasti: pastiDiGiorniInteri(cat, GIORNI, 0), tipi: {}, persone: PERSONE_PREDEFINITE, includiFissi: true, includiDolce: true, dolceId: 'crema-proteica', dispensa: [] });
   const testo = testoWhatsApp(lista, { titolo: 'Settimana', vociManuali: [{ id: 'm-1', testo: 'Detersivo', reparto: 'altro' }] });
-  assert.ok(testo.startsWith('*Spesa Mazzini Diet* – Settimana\n\n*Frutta e verdura*'));
+  assert.ok(testo.startsWith('*Spesa Diet* – Settimana\n\n*Frutta e verdura*'));
   assert.ok(testo.includes('*Da aggiungere*\n- Detersivo'));
   assert.ok(!/NaN|undefined|null/.test(testo), testo);
   assert.ok(/- Alpro Mandorla senza zuccheri [\d.]+ ml/.test(testo));
