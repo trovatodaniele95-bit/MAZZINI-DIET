@@ -1,5 +1,6 @@
 // Schermata Costruttore di piatti (SPEC §6.2).
 import { componiPiatto, nomePredefinito, TESTI_AVVISI } from './regole.js';
+import { montaLibero } from './libero.js';
 import { conVociPasto, vistaGiorno } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
@@ -230,13 +231,30 @@ export async function monta(contenitore, ctx) {
     } catch (e) { toast(e.message, { tipo: 'errore' }); }
   }
 
-  radice.append(
+  const pianoBox = h('div', { class: 'md-pila cos-modo' });
+  const liberoBox = h('div', { class: 'md-pila cos-modo', hidden: true });
+  let libero = null;
+  const cambiaModo = (modo) => {
+    const lib = modo === 'libero';
+    pianoBox.hidden = lib;
+    liberoBox.hidden = !lib;
+    if (lib) {
+      libero ??= montaLibero(liberoBox, zonaBarra, ctx, { tipoIniziale: tipoOggi });
+      libero.mostra();
+    } else ricalcola();
+  };
+  pianoBox.append(
     h('div', { class: 'md-riga md-riga--spazio cos-testa' },
       segmentato({ etichetta: 'Pasto', valore: stato.pasto, opzioni: [{ valore: 'pranzo', etichetta: 'Pranzo', tono: 'neutro' }, { valore: 'cena', etichetta: 'Cena', tono: 'neutro' }],
         onCambio: (v) => { stato.pasto = v; ricalcola(); } }),
       segmentato({ etichetta: 'Tipo di giorno', valore: stato.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
         onCambio: (v) => { stato.tipo = v; ricalcola(); } })),
-    zonaA, zonaB, zonaC, zonaD, zonaParm, zonaRisultato, zonaBarra,
+    zonaA, zonaB, zonaC, zonaD, zonaParm, zonaRisultato,
+  );
+  radice.append(
+    segmentato({ etichetta: 'Modo del costruttore', valore: 'piano', blocco: true,
+      opzioni: [{ valore: 'piano', etichetta: 'Secondo il piano', tono: 'neutro' }, { valore: 'libero', etichetta: 'Libero', tono: 'neutro' }], onCambio: cambiaModo }),
+    pianoBox, liberoBox, zonaBarra,
   );
   disegnaScelte();
   ricalcola();

@@ -60,3 +60,16 @@ html.md-testo-grande .cos-barra__stato { white-space: normal; }
 .cos-scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .cos-stella { flex: none; font-size: var(--md-t-titolo-2); color: var(--md-testo-2); }
 .cos-stella[aria-pressed="true"] { color: var(--md-attenzione); }
+
+/* G2: costruttore libero */
+.cos-modo { gap: var(--md-s3); }
+.cos-modo[hidden] { display: none; }
+.cos-lib-comandi { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--md-s3); }
+.cos-lib-pasto { display: flex; flex-direction: column; gap: 4px; flex: 1 1 10rem; min-width: 0; }
+.cos-lib-voce { justify-content: space-between; }
+.cos-lib-voce__nome { flex: 1 1 100%; display: flex; justify-content: space-between; gap: var(--md-s2); min-width: 0; font-weight: var(--md-w-semibold); }
+.cos-lib-voce .md-grammi { flex: 1 1 auto; }
+.cos-lib-confronto { margin: 0; }
+.cos-piatto { display: flex; flex-direction: column; gap: var(--md-s1); padding-top: var(--md-s2); border-top: 1px solid var(--md-bordo); }
+.cos-piatto__testa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--md-s2); }
+.cos-piatto .md-btn--icona { flex: 0 0 auto; }

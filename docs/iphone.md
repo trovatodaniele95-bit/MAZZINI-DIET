@@ -21,6 +21,8 @@ Serve Safari (non Chrome o altri browser: su iPhone installano solo da Safari).
 
 Le schede in basso sono cinque: **Oggi**, **Costruttore** (icona di un piatto), **Ricette**, **Spesa**, **Progressi**. La scheda aperta ha l'icona piena ed etichetta in grassetto.
 
+Nel **Costruttore** puoi scegliere **Libero** al posto di "Secondo il piano": aggiungi qualsiasi alimento con i grammi che vuoi (per esempio un pasto fuori casa), controlli kcal, macro e avvisi senza che nulla ti blocchi, lo salvi come **piatto mio** e con **Aggiungi a un pasto** lo registri nel diario di oggi o di un altro giorno.
+
 Per tornare indietro usa la freccia in alto a sinistra, oppure scorri dal bordo sinistro dello schermo. Il testo grande di iPhone è supportato fino al limite dell'app.
 
 ## 3. Uso offline

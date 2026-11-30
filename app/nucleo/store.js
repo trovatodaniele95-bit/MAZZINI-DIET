@@ -4,7 +4,7 @@ import { SCHEMA_CORRENTE, migra, validaDati, èChiaveDati, CHIAVI_FUORI_DAL_BACK
 /** Chiavi note dei dati. Il backup esporta TUTTE le chiavi dei dati presenti (anche future), non solo queste. */
 export const CHIAVI = [
   'profilo', 'impostazioni', 'diario', 'misure', 'persone', 'spesa', 'dispensa', 'ricette-utente', 'salute-log',
-  'alimentiUtente', 'giorniOnAbituali', 'pianoSettimana', 'allenamenti', 'acqua', 'storicoSpese', 'ultimoBackup',
+  'alimentiUtente', 'giorniOnAbituali', 'pianoSettimana', 'allenamenti', 'acqua', 'storicoSpese', 'ultimoBackup', 'piatti-miei',
 ];
 const MAX_COPIE_CORROTTE = 3;
 
