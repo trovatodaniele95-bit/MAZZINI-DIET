@@ -17,6 +17,9 @@ import { COLORE_STATO } from '../nucleo/ui.js';
 
 export const titolo = 'Oggi';
 
+// Stato aperto/chiuso di "Da fare oggi": resta in memoria per la giornata (A6.4). Assente = predefinito.
+const daFareAperto = { giorno: null, aperto: null };
+
 const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
 const ETICHETTA_STATO = { sotto: 'sotto', ok: 'nel piano', sopra: 'sopra' };
 const NOMI_SLOT = { colazione: 'Colazione', shakeLeggero: 'Shake leggero', pranzo: 'Pranzo', shakeClassico: 'Shake classico', cena: 'Cena', dolce: 'Dolce', caffe: 'Caffè' };
@@ -343,9 +346,20 @@ export async function monta(contenitore, ctx, rotta) {
     if (!voci.length && !suggerimenti.length) return null;
     const rimanda = (id) => ctx.annullabile(['promemoria'], () => store.scrivi('promemoria', rimandaPromemoriOggi(store.leggi('promemoria', {}), id, aggiungiGiorni(oggi, id === 'backup' ? 3 : 1))), 'Rimandato');
     const vai = { 'vai-progressi': 'progressi', 'vai-impostazioni': 'impostazioni', 'vai-spesa': 'spesa' };
+    // Predefinito: aperta se c'è qualcosa di urgente (pasti di ieri da segnare, allenamento da registrare), altrimenti riassunta in una riga.
+    const urgente = suggerimenti.length > 0 || voci.some((p) => p.azione === 'segna-ieri');
+    const aperto = daFareAperto.giorno === oggi && daFareAperto.aperto !== null ? daFareAperto.aperto : urgente;
+    const mostrate = voci.slice(0, Math.max(1, 3 - suggerimenti.length));
+    const quanti = mostrate.length + suggerimenti.length;
+    const imposta = (valore) => { daFareAperto.giorno = oggi; daFareAperto.aperto = valore; disegna(); };
+    const testa = h('h2', { class: 'oggi-dafare__h' }, h('button', { class: 'oggi-dafare__testa', type: 'button', 'aria-expanded': String(aperto), 'aria-controls': 'oggi-dafare-lista', onClick: () => imposta(!aperto) },
+      h('span', { class: 'oggi-pasto__titolo' }, 'Da fare oggi'),
+      h('span', { class: 'oggi-dafare__sintesi md-num' }, quanti === 1 ? '1 promemoria' : `${quanti} promemoria`),
+      h('span', { class: 'oggi-dafare__freccia', 'aria-hidden': 'true' }, icona('avanti'))));
+    if (!aperto) return h('section', { class: 'md-card oggi-dafare oggi-dafare--chiusa', 'aria-label': 'Da fare oggi' }, testa);
     return h('section', { class: 'md-card oggi-dafare', 'aria-label': 'Da fare oggi' },
-      h('h2', { class: 'oggi-pasto__titolo' }, 'Da fare oggi'),
-      h('ul', { class: 'oggi-dafare__lista' },
+      testa,
+      h('ul', { class: 'oggi-dafare__lista', id: 'oggi-dafare-lista' },
         suggerimenti.map(([g, vista]) => {
           const a = allen[g]; const quando = g === oggi ? 'oggi' : 'ieri';
           return h('li', { class: 'oggi-dafare__riga' }, h('span', {}, `${a.minuti} min di ${(a.tipi ?? []).join(', ') || 'allenamento'} ${quando}: segno ${quando === 'oggi' ? 'la giornata' : 'ieri'} ON?`),
@@ -353,7 +367,7 @@ export async function monta(contenitore, ctx, rotta) {
               h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => cambiaScelta({ tipo: 'ON' }, `${quando === 'oggi' ? 'Oggi' : 'Ieri'}: giorno ON`, g) }, 'Segna ON'),
               h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => rimanda(`on-${g}`) }, 'No')));
         }),
-        voci.slice(0, Math.max(1, 3 - suggerimenti.length)).map((p) => h('li', { class: 'oggi-dafare__riga' }, h('span', {}, p.testo),
+        mostrate.map((p) => h('li', { class: 'oggi-dafare__riga' }, h('span', {}, p.testo),
           h('span', { class: 'oggi-dafare__az' },
             p.azione === 'segna-ieri'
               ? h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
