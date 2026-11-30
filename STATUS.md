@@ -23,4 +23,6 @@ Fase "migliorie" (richiesta di Daniele: correggere U1–U29 e realizzare F1–F2
 - Verifica fatta (docs/verifica-2.md). Corretti e uniti: W1–W7, W9–W16, W18, W19, W21, W20 (parte Progressi). 452 test verdi.
 - Ripresa (30/11): COMPLETATA. Uniti su main: W17 (9 script browser stabili, 3 esecuzioni verdi), W8 globale, W1 "Azzera" nello storico, W20 in Impostazioni, documentazione (README, docs/iphone.md, esito in docs/verifica-2.md), toast "dati cancellati" chiudibile, correzione del service worker (niente ricarica automatica alla prima visita), attesa in resa-e. 455 test verdi; controlli alimenti/ricette/precache/attesi verdi; npm run test:browser verde; sul sito pubblicato schermate senza errori in chiaro e scuro, fondamenta 24/24, resa-e 56/56 (3 esecuzioni), sw-prima-visita: 1 caricamento.
 
-Prossima azione: revisione apple-design richiesta da Daniele. Da provare sull'iPhone vero: Comando "Trova campioni di Salute", foglio di condivisione (backup, .ics, spesa), VoiceOver, Dynamic Type.
+Revisione Apple design fatta (docs/revisione-apple-design.md): valutazione "problemi critici", 3 critici, 6 alti, 8 medi, 5 bassi; interventi proposti in 5 pacchetti P1–P5, NON avviati (in attesa di decisione di Daniele).
+
+Prossima azione: se Daniele lo chiede, realizzare i pacchetti P1–P5 della revisione (P1 e P2 in parallelo, poi P3–P5). Da provare sull'iPhone vero: Comando "Trova campioni di Salute", foglio di condivisione (backup, .ics, spesa), VoiceOver, Dynamic Type, barra di stato black-translucent in tema chiaro.
