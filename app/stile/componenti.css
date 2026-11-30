@@ -8,7 +8,7 @@
 .md-card + .md-card { margin-top: var(--md-s3); }
 .md-card--attiva { border-color: var(--md-accento); box-shadow: var(--md-bagliore); }
 .md-card .md-card { background: var(--md-superficie-2); box-shadow: none; }
-.md-card__titolo { font-size: 20px; font-weight: 650; margin-bottom: var(--md-s2); }
+.md-card__titolo { font-size: var(--md-t-l); font-weight: 650; margin-bottom: var(--md-s2); }
 
 /* Pulsanti */
 .md-btn {
@@ -45,7 +45,7 @@
 .md-chip {
   display: inline-flex; align-items: center; gap: var(--md-s1); min-height: 44px; padding: 0 var(--md-s3);
   border: 1px solid var(--md-bordo-forte); border-radius: 999px; background: var(--md-superficie-2);
-  color: var(--md-testo); font-size: 14px; font-weight: 500;
+  color: var(--md-testo); font-size: var(--md-t-s); font-weight: 500;
 }
 .md-chip:active { transform: scale(.98); }
 .md-chip--attivo { background: color-mix(in srgb, var(--md-accento) 15%, transparent); border-color: var(--md-accento); color: var(--md-accento-testo); }
@@ -56,7 +56,7 @@
   width: 100%; min-height: 44px; padding: var(--md-s2) var(--md-s3);
   background: var(--md-superficie-2); color: var(--md-testo);
   border: 1px solid var(--md-bordo-forte); border-radius: var(--md-raggio-s);
-  font-size: 16px; /* minimo 16: evita lo zoom di iOS */
+  font-size: max(16px, 1rem); /* minimo 16: evita lo zoom di iOS */
   appearance: none; -webkit-appearance: none;
 }
 textarea.md-campo { min-height: 96px; resize: vertical; }
@@ -65,23 +65,23 @@ textarea.md-campo { min-height: 96px; resize: vertical; }
 .md-campo[aria-invalid="true"] { border-color: var(--md-errore); }
 .md-campo:disabled { opacity: .4; pointer-events: none; }
 .md-campo-gruppo { display: flex; flex-direction: column; gap: var(--md-s1); }
-.md-campo-gruppo > label { font-size: 14px; color: var(--md-testo-2); }
-.md-campo-errore { font-size: 14px; color: var(--md-errore); }
+.md-campo-gruppo > label { font-size: var(--md-t-s); color: var(--md-testo-2); }
+.md-campo-errore { font-size: var(--md-t-s); color: var(--md-errore); }
 
 /* Grammi con − e + */
 .md-grammi { display: inline-flex; align-items: center; gap: var(--md-s1); }
 .md-grammi__campo { width: 76px; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; padding-left: var(--md-s1); padding-right: var(--md-s1); }
-.md-grammi__unita { font-size: 14px; color: var(--md-testo-2); min-width: 20px; }
+.md-grammi__unita { font-size: var(--md-t-s); color: var(--md-testo-2); min-width: 20px; }
 .md-grammi__bottone {
   width: 44px; height: 44px; border: 1px solid var(--md-bordo-forte); border-radius: var(--md-raggio-s);
-  background: var(--md-superficie-2); font-size: 22px; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
+  background: var(--md-superficie-2); font-size: 1.375rem; line-height: 1; display: inline-flex; align-items: center; justify-content: center;
 }
 .md-grammi__bottone:active { transform: scale(.98); background: var(--md-premuto); }
 
 /* Barra macro */
 .md-barra { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "et val" "tr tr"; gap: var(--md-s1) var(--md-s2); align-items: baseline; }
-.md-barra__etichetta { grid-area: et; font-size: 14px; color: var(--md-testo-2); }
-.md-barra__valore { grid-area: val; font-size: 14px; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
+.md-barra__etichetta { grid-area: et; font-size: var(--md-t-s); color: var(--md-testo-2); }
+.md-barra__valore { grid-area: val; font-size: var(--md-t-s); font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
 .md-barra__traccia { grid-area: tr; position: relative; height: 10px; border-radius: 999px; background: var(--md-superficie-2); overflow: hidden; border: 1px solid var(--md-bordo); }
 .md-barra__riempimento { position: absolute; inset: 0 auto 0 0; background: var(--md-barra-colore, var(--md-accento)); border-radius: 999px; transition: width .25s ease; }
 .md-barra__banda {
@@ -97,8 +97,8 @@ textarea.md-campo { min-height: 96px; resize: vertical; }
 .md-anello__banda { fill: none; stroke: color-mix(in srgb, var(--md-ok) 35%, transparent); stroke-width: 12; }
 .md-anello__valore { fill: none; stroke: var(--md-accento); stroke-width: 12; stroke-linecap: round; transition: stroke-dasharray .3s ease; }
 .md-anello__centro { position: relative; text-align: center; line-height: 1.1; }
-.md-anello__numero { font-size: 28px; font-weight: 700; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
-.md-anello__unita { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--md-testo-2); }
+.md-anello__numero { font-size: var(--md-t-xl); font-weight: 700; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
+.md-anello__unita { font-size: var(--md-t-xs); text-transform: uppercase; letter-spacing: .08em; color: var(--md-testo-2); }
 
 /* Liste e spunte */
 .md-lista { list-style: none; margin: 0; padding: 0; background: var(--md-superficie); border: 1px solid var(--md-bordo); border-radius: var(--md-raggio); overflow: hidden; }
@@ -108,7 +108,7 @@ button.md-voce, a.md-voce { width: 100%; background: none; border-width: 0 0 1px
 .md-voce:is(button, a):active { background: var(--md-premuto); }
 .md-voce__corpo { flex: 1; min-width: 0; }
 .md-voce__titolo { font-weight: 500; }
-.md-voce__dettaglio { font-size: 14px; color: var(--md-testo-2); }
+.md-voce__dettaglio { font-size: var(--md-t-s); color: var(--md-testo-2); }
 .md-voce__fine { color: var(--md-testo-2); font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
 .md-spunta {
   flex: none; position: relative; width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--md-bordo-forte); background: transparent; padding: 0;
@@ -134,7 +134,7 @@ button.md-voce, a.md-voce { width: 100%; background: none; border-width: 0 0 1px
 .md-foglio__testa { position: sticky; top: 0; z-index: 1; background: var(--md-superficie); padding-top: var(--md-s2); }
 .md-foglio__maniglia { width: 40px; height: 5px; border-radius: 999px; background: var(--md-bordo); margin: 0 auto var(--md-s2); touch-action: none; cursor: grab; }
 .md-foglio__riga { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); padding-bottom: var(--md-s2); }
-.md-foglio__titolo { font-size: 20px; font-weight: 650; }
+.md-foglio__titolo { font-size: var(--md-t-l); font-weight: 650; }
 .md-foglio--con-piede { padding-bottom: 0; }
 .md-foglio__piede {
   position: sticky; bottom: 0; z-index: 1; margin: var(--md-s4) calc(var(--md-s4) * -1) 0; padding: var(--md-s2) var(--md-s4) calc(var(--md-s3) + env(safe-area-inset-bottom));
@@ -153,7 +153,7 @@ button.md-voce, a.md-voce { width: 100%; background: none; border-width: 0 0 1px
 .md-toast {
   pointer-events: auto; display: flex; align-items: center; gap: var(--md-s3); max-width: 480px; min-height: 44px;
   padding: var(--md-s3) var(--md-s4); border-radius: var(--md-raggio-s);
-  background: var(--md-testo); color: var(--md-sfondo); font-size: 14px; font-weight: 500; box-shadow: var(--md-ombra);
+  background: var(--md-testo); color: var(--md-sfondo); font-size: var(--md-t-s); font-weight: 500; box-shadow: var(--md-ombra);
   animation: md-sali-piano .2s ease;
 }
 .md-toast--ok { border-left: 4px solid var(--md-ok); }
@@ -169,7 +169,7 @@ body:has(.md-sipario) .md-toast-contenitore { bottom: auto; top: calc(env(safe-a
 .md-vuoto .md-icona { width: 40px; height: 40px; color: var(--md-accento); }
 
 /* Avvisi */
-.md-avviso { display: flex; gap: var(--md-s3); padding: var(--md-s3) var(--md-s4); border-radius: var(--md-raggio-s); border: 1px solid var(--md-bordo); background: var(--md-superficie-2); font-size: 14px; }
+.md-avviso { display: flex; gap: var(--md-s3); padding: var(--md-s3) var(--md-s4); border-radius: var(--md-raggio-s); border: 1px solid var(--md-bordo); background: var(--md-superficie-2); font-size: var(--md-t-s); }
 .md-avviso .md-icona { width: 20px; height: 20px; margin-top: 1px; }
 .md-avviso--info { border-color: var(--md-accento); }
 .md-avviso--info .md-icona { color: var(--md-accento); }
@@ -179,7 +179,7 @@ body:has(.md-sipario) .md-toast-contenitore { bottom: auto; top: calc(env(safe-a
 .md-avviso--errore .md-icona { color: var(--md-errore); }
 
 /* Badge giorno */
-.md-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--md-s2); border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .08em; border: 1px solid var(--md-bordo); }
+.md-badge { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--md-s2); border-radius: 999px; font-size: var(--md-t-xs); font-weight: 700; letter-spacing: .08em; border: 1px solid var(--md-bordo); }
 .md-badge--on { color: var(--md-on-testo); border-color: var(--md-on); background: color-mix(in srgb, var(--md-on) 15%, transparent); }
 .md-badge--off { color: var(--md-off); border-color: var(--md-off); background: color-mix(in srgb, var(--md-off) 15%, transparent); }
 

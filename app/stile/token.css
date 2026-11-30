@@ -38,6 +38,12 @@
   --md-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", Roboto, sans-serif;
   --md-font-num: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
+  /* Dimensioni del testo in rem: seguono Dynamic Type (html usa -apple-system-body su iOS). Non usare px per i testi. */
+  --md-t-xs: .75rem;
+  --md-t-s: .875rem;
+  --md-t-l: 1.25rem;
+  --md-t-xl: 1.75rem;
+
   --md-alt-header: 52px;
   --md-alt-tabbar: 58px;
 }
