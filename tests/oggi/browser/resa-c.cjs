@@ -87,7 +87,8 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     segna(`${tema}: U14 pranzo sostituito in ${tocchi} tocchi`, (await page.locator('.md-toast').count()) >= 1);
 
     // F10: spritz
-    await tap(page.locator('.oggi-strumenti button:has-text("Fuori casa")'));
+    await tap(page.locator('.oggi-strumenti button:has-text("Altro")'));
+    await tap(page.locator('.md-voce:has-text("Fuori casa")'));
     await tap(page.locator('.md-voce:has-text("Spritz")'));
     segna(`${tema}: F10 spritz aggiunto agli extra`, /Spritz/.test(await page.locator('.oggi-extra').innerText()));
 
