@@ -161,6 +161,8 @@ button.md-voce, a.md-voce { width: 100%; background: none; border-width: 0 0 1px
 .md-toast--errore { border-left: 4px solid var(--md-errore); }
 .md-toast--attenzione { border-left: 4px solid var(--md-attenzione); }
 .md-toast__azione { border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; min-height: 44px; min-width: 44px; padding: 0 var(--md-s2); margin: calc(var(--md-s3) * -1) calc(var(--md-s2) * -1) calc(var(--md-s3) * -1) 0; }
+.md-toast__chiudi { display: inline-flex; align-items: center; justify-content: center; flex: none; border: 0; background: none; color: inherit; width: 44px; height: 44px; margin: calc(var(--md-s3) * -1) calc(var(--md-s4) * -1) calc(var(--md-s3) * -1) 0; }
+.md-toast__chiudi .md-icona { width: 20px; height: 20px; }
 /* Con un foglio aperto il toast sale in alto: non copre i pulsanti del foglio (U13). */
 body:has(.md-sipario) .md-toast-contenitore { bottom: auto; top: calc(env(safe-area-inset-top) + var(--md-s2)); }
 @keyframes md-sali-piano { from { opacity: 0; transform: translateY(12px); } }

@@ -174,7 +174,7 @@ async function avvia() {
   }
   if (sicurezza.perdita) {
     ui.toast('I dati sembrano cancellati da questo iPhone. Apri Impostazioni per ripristinare.', {
-      tipo: 'attenzione', durata: 0, azione: { etichetta: 'Apri', onClick: () => naviga('impostazioni') },
+      tipo: 'attenzione', durata: 0, chiudibile: true, azione: { etichetta: 'Apri', onClick: () => naviga('impostazioni') },
     });
   }
 
