@@ -1,7 +1,7 @@
 // Schermata Oggi (SPEC §6.1).
 import { statoKcalConSoglia, vistaGiorno, conVociPasto, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse, dolciSceglibili, etichettaDolce } from './diario.js';
 import { opzioniVista } from './opzioni.js';
-import { pastoSupera, proposteRicalcolo, vistaPianoPura } from './ricalcolo.js';
+import { pastoSupera, proposteRicalcolo, proponiSoloRecupero, proposteRecupero, vistaPianoPura } from './ricalcolo.js';
 import { creaFogli } from './fogli.js';
 import { acquaDelGiorno, conAcqua, obiettivoAcqua, formattaAcqua, PASSI_ACQUA } from './acqua.js';
 import { promemoriaOggi, rimandaPromemoriOggi } from './promemoria.js';
@@ -250,7 +250,7 @@ export async function monta(contenitore, ctx, rotta) {
     if (!pastoSupera(p).supera) return null;
     const prop = proposteRicalcolo(v, p.slot, { vistaPiano: vistaPiano() });
     const azioni = [['successivo', 'Ricalcola il pasto successivo'], ['precedente', 'Ricalcola il pasto precedente']].filter(([d]) => prop[d]);
-    if (!azioni.length) return null;
+    if (!azioni.length) return avvisoSoloRecupero(v, p);
     const e = azioni[0] && prop[azioni[0][0]].eccesso;
     const parti = [e.kcal >= 20 && `${formattaNumero(e.kcal)} kcal`, e.grassi >= 4 && `${formattaMacro(e.grassi)} g di grassi`, e.carboidrati >= 4 && `${formattaMacro(e.carboidrati)} g di carboidrati`, e.proteine >= 4 && `${formattaMacro(e.proteine)} g di proteine`].filter(Boolean);
     return h('div', { class: 'md-avviso md-avviso--attenzione oggi-eccesso', role: 'status' }, icona('info'),
@@ -258,6 +258,22 @@ export async function monta(contenitore, ctx, rotta) {
         h('p', { class: 'oggi-eccesso__testo' }, `Questo pasto supera l'obiettivo${parti.length ? ` di circa ${parti.join(', ')}` : ''}. Puoi recuperare ${azioni.length === 2 ? 'dal pasto successivo o da quello precedente' : azioni[0][0] === 'successivo' ? `dal pasto successivo (${NOMI_SLOT[prop.successivo.slot].toLowerCase()})` : `dal pasto precedente (${NOMI_SLOT[prop.precedente.slot].toLowerCase()})`}.`),
         h('div', { class: 'oggi-azioni' }, azioni.map(([d, testo]) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'data-ricalcolo': d,
           'aria-label': `${testo}: ${NOMI_SLOT[prop[d].slot]}`, onClick: () => fogli.ricalcolo(prop[d], { vista: v }) }, testo)))));
+  }
+
+  /** Nessun pasto di oggi da ridurre (cena dopo un pranzo mangiato, ultimo pasto del giorno): si offre direttamente il recupero su domani o sui 2 giorni dopo (G1c). */
+  function avvisoSoloRecupero(v, p) {
+    const prop = proponiSoloRecupero(v, p.slot);
+    if (!prop) return null;
+    const piani = proposteRecupero({ catalogo: ctx.catalogo, diario: leggiDiario(), data, opzioniDi: (iso) => opzioniVista(store, iso) }, prop);
+    const azioni = [['domani', 'Recupera domani'], ['giorni2', 'Recupera nei prossimi 2 giorni']].filter(([a]) => piani[a]);
+    if (!azioni.length) return null;
+    const e = prop.eccesso;
+    const parti = [e.kcal >= 20 && `${formattaNumero(e.kcal)} kcal`, e.grassi >= 4 && `${formattaMacro(e.grassi)} g di grassi`, e.carboidrati >= 4 && `${formattaMacro(e.carboidrati)} g di carboidrati`, e.proteine >= 4 && `${formattaMacro(e.proteine)} g di proteine`].filter(Boolean);
+    return h('div', { class: 'md-avviso md-avviso--attenzione oggi-eccesso', role: 'status' }, icona('info'),
+      h('div', { class: 'oggi-eccesso__corpo' },
+        h('p', { class: 'oggi-eccesso__testo' }, `Questo pasto supera l'obiettivo${parti.length ? ` di circa ${parti.join(', ')}` : ''}. Oggi non c'è un altro pasto da ridurre: puoi recuperare nei prossimi giorni.`),
+        h('div', { class: 'oggi-azioni' }, azioni.map(([a, testo]) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'data-recupero-diretto': a,
+          onClick: () => fogli.ricalcolo(prop, { vista: v, ambito: a }) }, testo)))));
   }
 
   function schedaPasto(v, p) {

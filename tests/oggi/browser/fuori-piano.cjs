@@ -134,6 +134,49 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     await tap(page.locator('[data-slot="pranzo"] .oggi-fuoripiano li:has-text("Sgarro grande") button[aria-label^="Elimina"]'));
     segna(`${tema}: sgarro grande eliminato`, (await page.locator('[data-slot="pranzo"] .oggi-fuoripiano li').count()) === 1);
 
+    // ---- Sgarro a cena con pranzo già mangiato: nessun pasto di oggi da ridurre, si recupera domani (G1c) ----
+    const kcalAvviso = async () => Number(((await page.locator('[data-slot="cena"] .oggi-eccesso__testo').innerText()).match(/circa ([\d.\s]+) kcal/) ?? [])[1]?.replace(/[^\d]/g, '') ?? 0);
+    await tap(page.locator('[data-slot="pranzo"] button[aria-pressed]:has-text("Mangiato")'));
+    await tap(page.locator('[data-slot="cena"] button:has-text("Aggiungi fuori piano")'));
+    await tap(page.locator('.md-sipario .md-voce:has-text("Voce rapida")'));
+    await page.fill('.md-sipario input[name="nome"]', 'Sgarro cena');
+    await page.fill('.md-sipario input[name="kcal"]', '700');
+    await page.fill('.md-sipario input[name="carboidrati"]', '70');
+    await page.fill('.md-sipario input[name="grassi"]', '30');
+    await tap(page.locator('.md-sipario button[type="submit"]'));
+    segna(`${tema}: sgarro a cena, pranzo mangiato: avviso con Recupera domani e 2 giorni, senza ricalcolo del pasto`,
+      (await page.locator('[data-slot="cena"] [data-recupero-diretto="domani"]').count()) === 1 && (await page.locator('[data-slot="cena"] [data-recupero-diretto="giorni2"]').count()) === 1
+      && (await page.locator('[data-slot="cena"] [data-ricalcolo]').count()) === 0);
+    const eccessoPrima = await kcalAvviso();
+    await foto('solo-recupero-avviso', true);
+    await tap(page.locator('[data-slot="cena"] [data-recupero-diretto="domani"]'));
+    await page.waitForTimeout(400);
+    const antSolo = await page.locator('.oggi-ricalcolo').innerText();
+    segna(`${tema}: anteprima solo domani (nessun "Oggi"), con totali del giorno e un Applica`,
+      !/Oggi ·/.test(antSolo) && (await page.locator('.oggi-ricalcolo__giorno').count()) === 1 && /Totali del giorno/.test(antSolo) && (await page.locator('.oggi-ricalcolo button:has-text("Applica")').count()) === 1 && (await page.locator('.oggi-ricalcolo button:has-text("Annulla")').count()) === 1 && (await page.locator('.oggi-ricalcolo [data-recupero="solo"]').count()) === 0);
+    await foto('solo-recupero-anteprima');
+    await tap(page.locator('.oggi-ricalcolo button:has-text("Applica")'));
+    const dr = await diario();
+    segna(`${tema}: Applica registra le kcal recuperate nel diario di oggi e ricalcola domani`,
+      (dr[oggiIso].recuperi ?? []).length >= 1 && dr[oggiIso].recuperi.every((r) => r.data === domaniIso && r.kcal > 0) && Object.values(dr[domaniIso]?.pasti ?? {}).some((p) => p.origine === 'ricalcolo'));
+    const eccessoDopo = (await page.locator('[data-slot="cena"] .oggi-eccesso').count()) ? await kcalAvviso() : 0;
+    segna(`${tema}: l'eccesso di oggi scende (avviso sparito o solo residuo)`, eccessoDopo < eccessoPrima, `${eccessoPrima} → ${eccessoDopo}`);
+    await foto('solo-recupero-applicato', true);
+    // Ripristina un pasto di domani: la quota torna non recuperata
+    await page.goto(srv.base + `app/#/oggi/${domaniIso}`);
+    await page.waitForSelector('.oggi .md-card');
+    await page.waitForTimeout(300);
+    while (await page.locator('[data-ripristina]').count()) await tap(page.locator('[data-ripristina]'));
+    await page.goto(srv.base + 'app/#/oggi');
+    await page.waitForSelector('.oggi .md-card');
+    await page.waitForTimeout(300);
+    segna(`${tema}: dopo Ripristina l'avviso di oggi torna com'era`, (await kcalAvviso()) === eccessoPrima, `${await kcalAvviso()} vs ${eccessoPrima}`);
+    // Ripulisce: toglie lo sgarro e rimette il pranzo tra i previsti
+    await tap(page.locator('[data-slot="cena"] .oggi-fuoripiano li:has-text("Sgarro cena") button[aria-label^="Elimina"]'));
+    await tap(page.locator('[data-slot="pranzo"] .oggi-compatto'));
+    await tap(page.locator('[data-slot="pranzo"] button[aria-pressed]:has-text("Mangiato")'));
+    segna(`${tema}: scenario ripulito`, (await page.locator('[data-slot="cena"] .oggi-fuoripiano').count()) === 0);
+
     // Cena in eccesso, pranzo non mangiato → "precedente" ricalcola il pranzo
     await tap(page.locator('[data-slot="cena"] button:has-text("Aggiungi fuori piano")'));
     await tap(page.locator('.md-sipario .md-voce:has-text("Alimento")'));

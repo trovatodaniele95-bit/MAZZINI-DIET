@@ -78,9 +78,49 @@ export function vistaGiorno(catalogo, diario, dataISO, {
     && arrotonda(pr.totali.kcal, 0) < soglia && arrotonda(ce.totali.kcal, 0) < soglia;
   return {
     data: dataISO, giorno, tipo, origineTipo, origineDolce, pizza, scelte, pasti, extra,
+    recuperate: recuperiAttivi(diario, dataISO),
     totali: { mangiato, proiezione, piano },
     obiettivi, confronto: confrontaObiettivi(proiezione, obiettivi), suggerisciFrutta,
   };
+}
+
+/**
+ * Recuperi su altri giorni (G1c): `diario[data].recuperi` = [{ data, slot, kcal }], kcal tolte a pranzo/cena di un altro giorno
+ * per compensare uno sgarro di `data`. Un recupero conta solo finché quel pasto è ancora ricalcolato (origine 'ricalcolo'):
+ * con "Ripristina" o un cambio di scelta la quota torna non recuperata. Campo facoltativo: i dati vecchi non lo hanno.
+ * -> { kcal, date: [iso...] }
+ */
+export function recuperiAttivi(diario, dataISO) {
+  const attivi = (diario?.[dataISO]?.recuperi ?? []).filter((r) => r.kcal > 0 && diario?.[r.data]?.pasti?.[r.slot]?.voci && diario[r.data].pasti[r.slot].origine === 'ricalcolo');
+  return { kcal: attivi.reduce((s, r) => s + r.kcal, 0), date: [...new Set(attivi.map((r) => r.data))].sort() };
+}
+
+/** Toglie da ogni giorno i recuperi il cui pasto non è più ricalcolato (così non rivivono se il pasto viene ricalcolato di nuovo). */
+export function senzaRecuperiSpenti(diario) {
+  let d = diario;
+  for (const [giorno, rec] of Object.entries(diario ?? {})) {
+    if (!rec?.recuperi) continue;
+    const vivi = rec.recuperi.filter((r) => recuperiAttivi({ ...diario, [giorno]: { recuperi: [r] } }, giorno).kcal > 0);
+    if (vivi.length === rec.recuperi.length) continue;
+    const nuovo = { ...rec };
+    if (vivi.length) nuovo.recuperi = vivi; else delete nuovo.recuperi;
+    d = { ...d, [giorno]: nuovo };
+  }
+  return d;
+}
+
+/** Aggiunge al giorno `data` i recuperi [{ data, slot, kcal }] (si sommano a quelli già presenti per lo stesso pasto). */
+export function conRecuperi(diario, data, voci) {
+  if (!voci.length) return diario;
+  return conGiorno(diario, data, (rec) => {
+    const lista = (rec.recuperi ?? []).map((r) => ({ ...r }));
+    for (const v of voci) {
+      const e = lista.find((r) => r.data === v.data && r.slot === v.slot);
+      if (e) e.kcal += v.kcal; else lista.push({ data: v.data, slot: v.slot, kcal: v.kcal });
+    }
+    rec.recuperi = lista;
+    return rec;
+  });
 }
 
 /** kcal di un dolce del piano (calcolate dal codice sulle sue voci). */
