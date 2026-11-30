@@ -143,7 +143,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       aggiornaSel((s) => ({ ...s, pasti, tipi: { ...s.tipi, ...tipi } }));
       disegnaCorpo();
     };
-    const dallaSettimana = pastiDaSettimana({ catalogo: cat(), pianoSettimana: store.leggi('pianoSettimana', {}), date: dateScorciatoia(ctx.oggiISO(), 'settimana') });
+    const dallaSettimana = pastiDaSettimana({ catalogo: cat(), pianoSettimana: store.leggi('pianoSettimana', {}), giorniOnAbituali: store.leggi('giorniOnAbituali', null), date: dateScorciatoia(ctx.oggiISO(), 'settimana') });
     const scorciatoie = h('div', { class: 'sp__scorciatoie', role: 'group', 'aria-label': 'Scelta rapida dei giorni' },
       SCORCIATOIE.map((c) => h('button', {
         class: 'md-chip sp__scorc', type: 'button', onClick: () => applicaScorciatoia(dateScorciatoia(ctx.oggiISO(), c.id)),
@@ -188,6 +188,8 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       pasti: sel.pasti.filter((p) => cat().ricette.has(p.ricettaId)), tipi: sel.tipi, persone,
       includiFissi: sel.includiFissi, includiDolce: sel.includiDolce, dolceId: sel.dolceId,
       dispensa: leggiDispensa(store), ordineReparti: store.leggi('impostazioni', {})?.ordineReparti ?? null,
+      aggiustamentoKcal: Number(store.leggi('impostazioni', {})?.aggiustamentoKcal) || 0,
+      cenaON: store.leggi('impostazioni', {})?.cenaON === 'scalata' ? 'scalata' : 'piano',
     };
   }
 

@@ -1,5 +1,6 @@
 // Generazione della lista della spesa (SPEC §5.5). Modulo puro: nessun DOM, nessun accesso al dispositivo.
 import { arrotonda } from '../nutrizione/calcolo.js';
+import { porzioniAggiustate, ripartisciKcalExtra } from '../nutrizione/aggiustamento-porzioni.js';
 import { vociPasto, vociFisso, vociDolce, SLOT_FISSI } from '../nutrizione/pasti.js';
 import { GIORNI } from '../nucleo/date.js';
 
@@ -41,7 +42,7 @@ function grammiSpesa(x) {
  * usata da testoWhatsApp; non fa parte del contratto dei dati e non altera i confronti in profondità.
  */
 export function generaSpesa(catalogo, richiesta) {
-  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null } = richiesta;
+  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, cenaON = 'piano' } = richiesta;
   const acc = new Map();
   const aggiungi = (voce, molt) => {
     const e = acc.get(voce.alimentoId) ?? { lordo: 0, soloQb: true };
@@ -52,10 +53,23 @@ export function generaSpesa(catalogo, richiesta) {
     acc.set(voce.alimentoId, e);
   };
 
-  const n = moltiplicatorePersone(persone); // F12: con fattore 1 per tutti coincide con il numero di persone
+  // Moltiplicatori di pranzi e cene (F12). La persona principale segue il piano di Daniele: con un aggiustamento calorico
+  // (F24) le sue porzioni A/D cambiano come in Oggi; le altre persone mangiano i grammi del piano per il loro fattore.
+  const principale = persone.find((p) => p.principale);
+  const moltPrincipale = principale ? fattorePersona(principale) : 0;
+  const moltAltri = moltiplicatorePersone(persone) - moltPrincipale;
+  const extraGiorno = ripartisciKcalExtra(Number(aggiustamentoKcal) || 0);
   for (const sel of pasti) {
     const tipo = tipi[sel.giorno] ?? 'OFF';
-    for (const v of vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto })) aggiungi(v, n);
+    const base = vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON });
+    const extra = extraGiorno[sel.pasto] ?? 0;
+    if (!extra || !moltPrincipale) {
+      for (const v of base) aggiungi(v, moltAltri + moltPrincipale);
+      continue;
+    }
+    const agg = porzioniAggiustate({ slot: sel.pasto, voci: base }, extra, catalogo, catalogo.piano).voci;
+    for (const v of base) if (moltAltri) aggiungi(v, moltAltri);
+    for (const v of agg) aggiungi(v, moltPrincipale);
   }
   if (persone.some((p) => p.principale)) {
     const giorni = GIORNI.filter((g) => pasti.some((s) => s.giorno === g));

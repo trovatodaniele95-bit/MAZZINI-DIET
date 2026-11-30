@@ -29,7 +29,7 @@
 .sp__fattore { display: inline-flex; align-items: center; gap: var(--md-s1); flex: none; }
 .sp__fattore-valore { min-width: 3.2em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .sp__voce--persona { flex-wrap: wrap; }
-.sp__voce--persona .sp__fattore { order: 9; margin-left: 40px; }
+.sp__voce--persona .sp__fattore { order: 9; margin-left: 40px; flex: 0 0 calc(100% - 40px); }
 .sp__scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .sp__scorc { min-height: 44px; }
 .sp__scorc--azzera { color: var(--md-testo-2); }
@@ -74,3 +74,4 @@
 .sp__scegli-file { position: relative; cursor: pointer; overflow: hidden; }
 .sp__file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .sp__voce--storico .md-btn { flex: none; }
+.sp .md-seg__opt { min-height: 44px; }

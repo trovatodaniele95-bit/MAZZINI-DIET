@@ -1,6 +1,7 @@
 // Scorciatoie di selezione dei giorni (U18) e aggancio alla settimana pianificata (F13a). Modulo puro.
 import { aggiungiGiorni, giornoSettimana, GIORNI } from '../nucleo/date.js';
 import { pastiDiGiorniInteri } from './genera.js';
+import { selezioneSpesaDaPiano } from '../piano/settimana.js';
 
 /** Scorciatoie offerte in cima a "Pasti". `giorni` = quanti giorni coprono a partire da oggi. */
 export const SCORCIATOIE = [
@@ -44,10 +45,11 @@ export function selezioneDaDate(catalogo, date, tipoDi, opzione = 0) {
 }
 
 /**
- * Punto di aggancio per "spesa dalla settimana" (F13a). Quando `pastiPianificati` (app/piano/settimana.js) sarà unito,
- * questa funzione la userà per trasformare il piano della settimana in { pasti, tipi } come `selezioneDaDate`.
- * Finché restituisce null l'opzione resta nascosta.
+ * Spesa "dalla settimana" (F13a): usa il piano della settimana (app/piano/settimana.js). Restituisce { pasti, tipi } oppure null
+ * se nessuna delle date ha pasti pianificati (l'opzione resta allora nascosta).
  */
-export function pastiDaSettimana(/* { catalogo, pianoSettimana, menu, date } */) {
-  return null;
+export function pastiDaSettimana({ catalogo, pianoSettimana = {}, giorniOnAbituali = null, date = [] } = {}) {
+  if (!catalogo?.menu || !date.some((d) => pianoSettimana?.[d])) return null;
+  const r = selezioneSpesaDaPiano(pianoSettimana, catalogo.menu, date, { giorniOnAbituali });
+  return r.pasti.length ? r : null;
 }
