@@ -420,3 +420,19 @@ Correzioni della Tappa 8 sul branch `tappa-8-correzioni` (un commit per problema
 | V14 | corretto | alone attorno all'etichetta (non verificato a vista in tema scuro) |
 
 **Effetto sullo scarto dal documento** (calcolato dal codice con `componiGiorno`, crema proteica, 14 combinazioni giorno/opzione): scarto medio OFF da −97,5 a −66,7 kcal, ON da −147,2 a −113,8 kcal, complessivo da −122,3 a −90,2 kcal. Le patate (V7) spiegano la maggior parte; i valori dei valori nutrizionali sono comunque richiamati a memoria, non verificati alla fonte.
+
+---
+
+## Prove browser aggiuntive
+
+Tre prove nel browser, fuori da `npm test` (non fanno parte dell'app e non aggiungono dipendenze). Servono Playwright e Chromium già installati (`require('playwright')`, niente `playwright install`; se `require` non lo trova, esporta `NODE_PATH` verso la cartella `node_modules` che lo contiene). Emulano un iPhone: 390×844, user agent di Safari su iPhone, tocco, fuso Europe/Rome. Ognuna avvia da sola `python3 -m http.server 8000` dalla radice se la porta non risponde (cambia porta con `MD_PORTA`); con `MD_BASE=https://trovatodaniele95-bit.github.io/MAZZINI-DIET/app/` provano il sito pubblicato. Escono con 1 se un controllo fallisce.
+
+| Comando (dalla radice) | Cosa verifica |
+|---|---|
+| `node tests/integrazione/browser/resa.cjs [cartella]` | V1, V2, V5, V6, V9, V10, V11 (Tappa 8) |
+| `node tests/integrazione/browser/backup.cjs` | Backup: inserisce dati in tutte le sezioni (diario, misure, ricetta dell'utente, impostazioni, persone, spesa, dispensa, profilo, log Salute), Esporta, cancella tutto (doppia conferma), Importa dal selettore file e confronta che tutto sia identico, anche dopo un ricaricamento (tema, profilo, ricetta). Lo ripete con la condivisione simulata (`navigator.share`/`canShare` con file: il file condiviso viene letto da lì), assente, con `canShare` falso e rifiutata (ripiego sul download); poi annullamento (AbortError: nessun download), file non validi (testo non JSON, altro formato, versione diversa, sezioni nulle, backup vuoto), annullo nell'avviso di sostituzione, stesso file scelto due volte. Controlla il nome `mazzini-diet-backup-AAAA-MM-GG.json` e il testo dell'avviso di sostituzione |
+| `node tests/integrazione/browser/schermate.cjs [cartella]` | Apre ogni schermata (Oggi, Costruttore, Ricette, dettaglio, nuova ricetta, Spesa, Progressi, Impostazioni, Importa, foglio Claude, vetrina componenti) a tema chiaro e scuro, e la pagina di radice: registra ogni richiesta fallita o con risposta ≥ 400 (con URL), ogni errore di console o di pagina, ogni scorrimento orizzontale; controlla l'etichetta del grafico del peso (V14, con 30 giorni di misure di prova) e che il toast "Nuova versione disponibile" resti sopra la barra delle schede. Con `[cartella]` salva gli screenshot: scegli una cartella FUORI dal repository |
+
+Esito (Tappa fix-iphone): `backup.cjs` passa su tutti i casi. Ha trovato due difetti in `app/impostazioni/schermata.js`, corretti: un backup con sezioni nulle o del tipo sbagliato (per esempio `"diario": null`) veniva accettato e poteva rompere le schermate; un backup senza nessuna sezione "importava 0 sezioni" senza dirlo. Ora l'import mostra un errore chiaro e non modifica nulla. `schermate.cjs`, in locale e sul sito pubblicato: 0 richieste fallite, 0 errori di console (nessun 404, compresi favicon e icone; sul sito pubblicato il service worker è attivo). V14 verificato a vista in tema chiaro e scuro: l'alone c'era già, ma l'etichetta "81,0" copriva il penultimo punto; ora sta sopra l'ultimo punto, allineata a destra (`app/progressi/grafico.js`). Il toast "Nuova versione" resta sopra la barra (bordo inferiore a 774 px, barra da 786 px).
+
+Non provabile fuori da iOS: il foglio di condivisione vero e il salvataggio in File. Il ripiego a download in un'app installata sulla Home (blob con `download`) va provato una volta su iPhone.

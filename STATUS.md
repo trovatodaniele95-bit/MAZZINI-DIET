@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-30 08:31 UTC
+Ultimo aggiornamento: 2026-11-30 08:46 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -16,6 +16,6 @@ Ultimo aggiornamento: 2026-11-30 08:31 UTC
 | 8 Verifica indipendente | completata | V1–V14 corretti, 178 test verdi, 0 todo; scarto medio con il documento −90 kcal/giorno |
 | 9 Rilascio | completata | README.md, docs/iphone.md |
 
-Fase "problemi aperti" (richiesta di Daniele): in corso fix-valori-alimenti (valori CREA verificati alla fonte, scarto con il documento) e fix-iphone (Comando rapido vs guida Apple, import tollerante, prova backup, 404, V14).
+Fase "problemi aperti": completata. Valori alimenti verificati (121 CREA, 10 Open Food Facts, 22 senza fonte), Comando rapido confrontato con la guida Apple, import tollerante, backup provato in browser con iPhone emulato, 0 errori/404 in locale e sul sito pubblicato, V14 corretto. 272 test verdi.
 
-Prossima azione: unire i due branch quando finiscono (npm test + genera-precache, push su main), poi consegna.
+Prossima azione: nessuna. Da provare sull'iPhone: azione "Trova campioni di Salute" e parametri, foglio di condivisione del backup nell'app installata.

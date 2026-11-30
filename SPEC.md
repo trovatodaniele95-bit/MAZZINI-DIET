@@ -997,6 +997,8 @@ vuoto({icona, testo, azione?: {etichetta, onClick}}) → HTMLElement
 
 ## 8. Comando rapido iOS "Mazzini Salute" e automazione giornaliera
 
+> **Nota (dopo il rilascio):** i nomi delle azioni e dei percorsi iOS sono stati verificati sulla guida Apple in italiano e corretti in `docs/iphone.md` §4 (es. "Ripeti con ogni", "Ripeti elemento", "Aggiungi alla variabile", "Crea automazione personale", permessi da app Salute → profilo → Privacy → App). In caso di differenze vale `docs/iphone.md`.
+
 Prerequisiti: Fitbit sincronizzato con Apple Salute (tramite Google Health), bilance Fitdays e Scale Up che scrivono peso e grasso in Salute; app Mazzini Diet installata sulla Home.
 
 **A. Creare il comando** (app Comandi → scheda Comandi → `+` → nome "Mazzini Salute").
