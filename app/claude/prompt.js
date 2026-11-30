@@ -2,6 +2,7 @@
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 import { formattaData } from '../nucleo/date.js';
 import { confrontaObiettivi } from '../nutrizione/obiettivi.js';
+import { formattaAcqua } from '../oggi/acqua.js';
 
 export const LIMITE_URL = 14000;
 export const DOMANDA_PREDEFINITA = 'Dimmi se la giornata va bene e cosa posso migliorare.';
@@ -144,6 +145,7 @@ export function costruisciPrompt(dati, { livello = 3 } = {}) {
       `Totale mangiato: ${riepilogoMacro(dati.totaliMangiato)}`,
       `Totale previsto a fine giornata: ${riepilogoMacro(dati.totaliPrevisto)}`,
       `Rispetto agli obiettivi (previsto): kcal ${c.kcal} · proteine ${c.proteine} · carboidrati ${c.carboidrati} · grassi ${c.grassi} · fibre ${c.fibre}`,
+      ...(lv >= 1 && dati.acqua && dati.acqua.ml > 0 ? [`Acqua: ${formattaAcqua(dati.acqua.ml)} su ${formattaAcqua(dati.acqua.obiettivo)}`] : []),
     ]],
   ];
   let sezioni = giornata;

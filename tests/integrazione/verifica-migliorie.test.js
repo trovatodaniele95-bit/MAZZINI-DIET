@@ -151,7 +151,7 @@ test('W4: "Scarica quanto ho mangiato" usa gli stessi grammi di Oggi (ON abitual
 
 /* ---------- W14: acqua nel riassunto per Claude ---------- */
 
-test('W14: il riassunto per Claude contiene l\'acqua del giorno e il suo obiettivo (F15)', { todo: 'W14' }, () => {
+test('W14: il riassunto per Claude contiene l\'acqua del giorno e il suo obiettivo (F15)', () => {
   const dati = costruisciDatiPrompt({ catalogo: cat, oggi: LUN, diario: {}, valori: { acqua: { [LUN]: 1500 } } });
   assert.deepEqual(dati.acqua, { ml: 1500, obiettivo: 2500 });
 });

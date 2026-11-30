@@ -53,6 +53,7 @@ export async function apri(ctx) {
         mantenimento: ctx.store.leggi('mantenimento', null),
         pianoSettimana: ctx.store.leggi('pianoSettimana', {}),
         giorniOnAbituali: ctx.store.leggi('giorniOnAbituali', null),
+        acqua: ctx.store.leggi('acqua', {}),
       },
       domanda: '',
       modalita,
