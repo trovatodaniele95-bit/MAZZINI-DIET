@@ -1,5 +1,6 @@
 // Spesa (SPEC §6.4): seleziona i pasti, genera la lista per reparto, dispensa, persone, condivisione.
 import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona, ordinaReparti } from './genera.js';
+import { creaPacchetto, validaPacchetto, codifica, leggiTestoPacchetto, linkPacchetto, differenze, applicaPacchetto, cosaSiMangia } from './condivisione.js';
 import { vociDaArchiviare, leggiImporto, archiviaSpesa, totaliPerMese, vociFrequenti, selezioneDaSpesa } from './storico.js';
 import { intervalloScarico, consumiDaDiario, scaricaDispensa } from './dispensa.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
@@ -28,7 +29,7 @@ const leggiDispensa = (store) => {
   return Array.isArray(d) ? d : [];
 };
 
-export async function monta(contenitore, ctx) {
+export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   ctx.caricaStile(new URL('./spesa.css', import.meta.url));
   const { ui } = ctx;
   const { h, icona, toast, conferma, segmentato, campoGrammi, apriFoglio, selettoreAlimento, vuoto } = ui;
@@ -505,7 +506,93 @@ export async function monta(contenitore, ctx) {
 
   /* ---------- Altro: voci ricorrenti, storico, condivisione ---------- */
   function schedaAltro() {
-    return h('div', { class: 'sp__sezione' }, sezioneStorico(), sezioneRicorrenti());
+    return h('div', { class: 'sp__sezione' }, sezioneCondivisione(), sezioneStorico(), sezioneRicorrenti());
+  }
+
+  /* ---------- Condivisione con il papà (F19) ---------- */
+  const datiLocali = () => ({ persone: leggiPersone(store), spesa: leggiSpesa(store), pianoSettimana: store.leggi('pianoSettimana', {}) });
+
+  async function inviaPacchetto(comeFile = false) {
+    const p = creaPacchetto(datiLocali(), { oggi: ctx.oggiISO() });
+    if (!p.selezione.pasti.length && !p.vociManuali.length && !Object.keys(p.pianoSettimana).length) {
+      toast('Scegli prima i pasti della settimana.', { tipo: 'attenzione' }); return;
+    }
+    try {
+      if (comeFile) {
+        const file = new File([JSON.stringify(p)], 'settimana-mazzini.json', { type: 'application/json' });
+        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Settimana Mazzini Diet' }); return; }
+        const url = URL.createObjectURL(file);
+        const a = h('a', { href: url, download: 'settimana-mazzini.json' });
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return;
+      }
+      const link = linkPacchetto(location.origin + location.pathname, await codifica(p));
+      const testo = `La settimana di Mazzini Diet: apri il link dall'app per importarla.\n${link}`;
+      if (navigator.share) { await navigator.share({ text: testo }); return; }
+      await navigator.clipboard.writeText(testo);
+      toast('Link copiato: incollalo in un messaggio.', { tipo: 'ok' });
+    } catch (e) {
+      if (e?.name === 'AbortError') return;
+      toast('Non riesco a condividere il pacchetto.', { tipo: 'errore' });
+    }
+  }
+
+  /** Anteprima di un pacchetto ricevuto: differenze, "cosa si mangia" e conferma (annullabile). */
+  function anteprimaPacchetto(grezzo) {
+    const v = validaPacchetto(grezzo);
+    if (!v.ok) { toast(v.errore, { tipo: 'errore' }); return; }
+    const pacchetto = v.pacchetto;
+    const locale = datiLocali();
+    const pasti = cosaSiMangia(cat(), pacchetto);
+    const etichetta = (e) => (GIORNI.includes(e) ? NOMI_GIORNI[GIORNI.indexOf(e)] : formattaData(e, 'breve'));
+    const f = apriFoglio({
+      titolo: 'Importa la settimana',
+      contenuto: h('div', { class: 'sp__foglio' },
+        h('ul', { class: 'sp__differenze' }, differenze(locale, pacchetto).map((r) => h('li', {}, r))),
+        pasti.length > 0 && h('section', { class: 'sp__reparto' }, h('h3', { class: 'sp__reparto-titolo' }, 'Cosa si mangia'),
+          h('ul', { class: 'md-lista' }, pasti.map((r) => h('li', { class: 'md-voce sp__voce' },
+            h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, `${etichetta(r.etichetta)} · ${r.tipo}`),
+              h('div', { class: 'md-voce__dettaglio' }, [r.pranzo && `Pranzo: ${r.pranzo}`, r.cena && `Cena: ${r.cena}`].filter(Boolean).join(' · ') || 'Nessun pasto scelto')))))),
+        h('p', { class: 'sp__nota' }, 'Non vengono importati pesi, misure né diario. Puoi annullare subito dopo.'),
+        h('div', { class: 'md-foglio__azioni' }, h('button', {
+          class: 'md-btn md-btn--primario md-btn--blocco', type: 'button',
+          onClick: () => {
+            f.chiudi();
+            ctx.annullabile(['spesa', 'persone', 'pianoSettimana'], () => {
+              const nuovi = applicaPacchetto(locale, pacchetto);
+              store.scrivi('persone', nuovi.persone);
+              store.scrivi('spesa', nuovi.spesa);
+              if (Object.keys(pacchetto.pianoSettimana).length) store.scrivi('pianoSettimana', nuovi.pianoSettimana);
+            }, 'Settimana importata');
+            vaiA(pacchetto.selezione.pasti.length ? 'lista' : 'altro');
+          },
+        }, 'Importa'))),
+    });
+  }
+
+  function importaPacchetto() {
+    const area = h('textarea', { class: 'md-campo sp__incolla', rows: '4', placeholder: 'Incolla qui il link o il codice ricevuto', 'aria-label': 'Link o codice del pacchetto' });
+    const leggi = async (testo) => {
+      try { const grezzo = await leggiTestoPacchetto(testo); f.chiudi(); anteprimaPacchetto(grezzo); } catch (e) { toast(e.message, { tipo: 'errore' }); }
+    };
+    const file = h('input', { class: 'sp__file', type: 'file', accept: '.json,application/json', 'aria-label': 'Scegli il file del pacchetto' });
+    file.addEventListener('change', async () => { const fl = file.files?.[0]; if (fl && fl.size < 200000) leggi(await fl.text()); });
+    const f = apriFoglio({
+      titolo: 'Importa una settimana',
+      contenuto: h('div', { class: 'sp__foglio' }, area,
+        h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => leggi(area.value) }, 'Mostra anteprima'),
+        h('label', { class: 'md-btn md-btn--secondario md-btn--blocco sp__scegli-file' }, 'Oppure scegli un file', file)),
+    });
+  }
+
+  function sezioneCondivisione() {
+    return h('section', { class: 'md-card sp__opzioni' },
+      h('h3', { class: 'sp__reparto-titolo' }, 'Condividi con il papà'),
+      h('p', { class: 'sp__nota' }, 'Manda la settimana (pasti scelti, persone, voci a mano) con un link: non contiene peso, misure né diario. Lui la apre nella sua app e vede l\'anteprima prima di importare.'),
+      h('div', { class: 'sp__azioni' },
+        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => inviaPacchetto(false) }, icona('condividi'), ' Invia la settimana'),
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: importaPacchetto }, 'Importa'),
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => inviaPacchetto(true) }, 'Invia come file')));
   }
 
   const MESI = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
@@ -574,5 +661,11 @@ export async function monta(contenitore, ctx) {
 
   radice.append(disegnaSchede(), corpo);
   disegnaCorpo();
+  // Link ricevuto: #/spesa/importa/<codice>. Si toglie il codice dall'indirizzo per non reimportare a ogni ricarica.
+  if (rotta?.parametri?.[0] === 'importa' && rotta.parametri[1]) {
+    const codice = rotta.parametri[1];
+    try { history.replaceState(null, '', '#/spesa'); } catch { /* ignora */ }
+    leggiTestoPacchetto(codice).then(anteprimaPacchetto).catch((e) => toast(e.message, { tipo: 'errore' }));
+  }
   return () => {};
 }

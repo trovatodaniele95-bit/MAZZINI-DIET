@@ -68,3 +68,9 @@
 .sp__disp-nome { flex: 1 1 100%; }
 .sp__disp-nome .md-voce__titolo { overflow-wrap: anywhere; }
 .sp__disp-controlli { flex: 1 1 100%; display: flex; align-items: center; justify-content: space-between; gap: var(--md-s3); }
+/* Condivisione (F19) */
+.sp__differenze { margin: 0; padding-left: var(--md-s5); display: flex; flex-direction: column; gap: var(--md-s2); }
+.sp__incolla { width: 100%; min-height: 96px; resize: vertical; font-size: 16px; }
+.sp__scegli-file { position: relative; cursor: pointer; overflow: hidden; }
+.sp__file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+.sp__voce--storico .md-btn { flex: none; }
