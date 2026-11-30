@@ -33,13 +33,13 @@ test('A2: Importa da Salute ha come genitore Progressi, Impostazioni torna indie
   for (const s of SCHERMATE.filter((x) => x.genitore)) assert.ok(SCHERMATE.some((g) => g.id === s.genitore && g.tab), s.id);
 });
 
-test('C1: limite del testo a 34 px e etichette della barra a 11 px fissi', () => {
+test('C1: limite del testo a 34 px e etichette della barra a 13 px fissi', () => {
   const main = leggi('nucleo/main.js');
   assert.match(main, /LIMITE_TESTO_PX = 34/);
   assert.ok(!/24px/.test(main));
   const css = leggi('stile/base.css');
   const voce = /\.md-tabbar__voce \{[^}]*\}/.exec(css)[0];
-  assert.match(voce, /font-size: 11px/);
+  assert.match(voce, /font-size: 13px/);
   assert.match(css, /\.md-tabbar__voce span \{[^}]*text-overflow: ellipsis/);
   assert.match(css, /\.md-tabbar__voce\[aria-current="page"\] \{[^}]*font-weight: 700/);
 });

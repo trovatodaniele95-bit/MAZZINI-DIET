@@ -47,19 +47,25 @@ export function normalizzaTesto(s) {
 }
 
 /* ---------- Stato → colore ---------- */
-/** Unica mappa stato → colore per barre, anelli e liste (A4): sotto → grigio, ok → verde, sopra → arancione. L'errore vero usa --md-errore. */
+/**
+ * Unica mappa stato → colore per barre, anelli e liste (A4): sotto → testo secondario, ok → verde, sopra → colore del testo (--md-attenzione).
+ * Nel design Aurora «sopra l'obiettivo» non si distingue dal colore: si dice sempre con parola + triangolo di attenzione, «in linea» con parola + spunta
+ * (vedi ICONA_STATO e barraMacro). L'errore vero usa --md-errore.
+ */
 export const COLORE_STATO = Object.freeze({
   sotto: 'var(--md-testo-2)',
   ok: 'var(--md-ok)',
   sopra: 'var(--md-attenzione)',
 });
+/** Icona che accompagna ogni stato (mai solo il colore): sotto → nessuna, ok → spunta, sopra → triangolo di attenzione. */
+export const ICONA_STATO = Object.freeze({ sotto: null, ok: 'spunta', sopra: 'attenzione' });
 
 /* ---------- Toast ---------- */
 let contenitoreToast = null;
 const TOAST_MASSIMI = 3;
 const TOAST_MINIMO = 5000; // ms: tempo minimo per leggere (A10)
 const TOAST_MINIMO_AZIONE = 10000; // ms: con "Annulla" serve più tempo per decidere
-const ICONA_TOAST = { ok: 'spunta', info: 'info', attenzione: 'info', errore: 'errore' };
+const ICONA_TOAST = { ok: 'spunta', info: 'info', attenzione: 'attenzione', errore: 'errore' };
 
 /**
  * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}, chiudibile?: boolean}) → {chiudi()}.
@@ -158,7 +164,9 @@ export function apriFoglio({ titolo, contenuto, centro = false, alChiudere, fine
   const precedente = document.activeElement;
   let chiuso = false;
   let chiedendo = false;
-  const foglio = h('div', { class: 'md-foglio', role: centro ? 'alertdialog' : 'dialog', 'aria-modal': 'true', 'aria-label': titolo ?? 'Finestra' });
+  // Il foglio è il riquadro di vetro (bordo speculare e sfocatura); il contenuto scorre nel suo interno (.md-foglio__scorri).
+  const scorri = h('div', { class: 'md-foglio__scorri' });
+  const foglio = h('div', { class: 'md-foglio', role: centro ? 'alertdialog' : 'dialog', 'aria-modal': 'true', 'aria-label': titolo ?? 'Finestra' }, scorri);
   const sipario = h('div', { class: 'md-sipario' + (centro ? ' md-sipario--centro' : '') }, foglio);
 
   function chiudi() {
@@ -202,10 +210,10 @@ export function apriFoglio({ titolo, contenuto, centro = false, alChiudere, fine
     );
   }
   const testa = h('div', { class: 'md-foglio__testa' }, centro ? null : h('div', { class: 'md-foglio__maniglia' }), riga);
-  foglio.append(testa, contenuto ?? '');
+  scorri.append(testa, contenuto ?? '');
   if (conPiede) {
     foglio.classList.add('md-foglio--con-piede');
-    foglio.append(h('div', { class: 'md-foglio__piede' },
+    scorri.append(h('div', { class: 'md-foglio__piede' },
       h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: richiediChiusura }, typeof fine === 'string' ? fine : 'Fine')));
   }
 
@@ -342,9 +350,12 @@ export function barraMacro({ etichetta, valore, min = null, max = null, colore =
     else if (max !== null && valore > max) parole = 'oltre';
     else if (min !== null || max !== null) parole = 'nel piano';
   }
+  // «oltre» e «nel piano» hanno anche un'icona (triangolo, spunta): lo stato non dipende dal colore.
+  const iconaStato = parole === 'oltre' ? 'attenzione' : parole === 'nel piano' ? 'spunta' : null;
+  const classeStato = parole === 'oltre' ? ' md-barra__stato--oltre' : parole === 'nel piano' ? ' md-barra__stato--nel-piano' : '';
   const radice = h('div', { class: 'md-barra', role: 'img', 'aria-label': `${etichetta}: ${formattaMacro(valore)} ${unita}${obiettivo}${parole ? `, ${parole}` : ''}` },
     h('span', { class: 'md-barra__etichetta' }, etichetta),
-    h('span', { class: 'md-barra__valore' }, `${formattaMacro(valore)}${obiettivo} ${unita}`, parole && h('span', { class: 'md-barra__stato' }, ` · ${parole}`)),
+    h('span', { class: 'md-barra__valore' }, `${formattaMacro(valore)}${obiettivo} ${unita}`, parole && h('span', { class: 'md-barra__stato' + classeStato }, ' · ', iconaStato && icona(iconaStato), parole)),
     traccia,
   );
   radice.style.setProperty('--md-barra-colore', colore);
@@ -414,12 +425,27 @@ export function vuoto({ icona: nomeIcona = 'info', testo, azione } = {}) {
 /** avviso(tipo, testo) → blocco md-avviso (info | attenzione | errore). */
 export function avviso(tipo, testo) {
   return h('div', { class: `md-avviso md-avviso--${tipo}`, role: tipo === 'errore' ? 'alert' : 'note' },
-    icona(tipo === 'info' ? 'info' : 'info'), h('div', {}, testo));
+    icona(tipo === 'attenzione' ? 'attenzione' : tipo === 'errore' ? 'errore' : 'info'), h('div', {}, testo));
 }
 
 /** spunta({spuntato, etichetta, onCambio}) → pulsante di spunta md-spunta. */
 export function spunta({ spuntato = false, etichetta = 'Spunta', onCambio } = {}) {
   const b = h('button', { class: 'md-spunta', type: 'button', role: 'checkbox', 'aria-checked': String(spuntato), 'aria-label': etichetta }, icona('spunta'));
+  b.addEventListener('click', () => {
+    const nuovo = b.getAttribute('aria-checked') !== 'true';
+    b.setAttribute('aria-checked', String(nuovo));
+    onCambio?.(nuovo);
+  });
+  return b;
+}
+
+/* ---------- Interruttore ---------- */
+/**
+ * interruttore({acceso = false, etichetta, onCambio}) → bottone role="switch" (classe md-sw, 51×31 con bersaglio da 44 px).
+ * `etichetta` è il nome accessibile; lo stato è in aria-checked, quindi si legge anche senza il colore.
+ */
+export function interruttore({ acceso = false, etichetta = 'Interruttore', onCambio } = {}) {
+  const b = h('button', { class: 'md-sw', type: 'button', role: 'switch', 'aria-checked': String(acceso), 'aria-label': etichetta });
   b.addEventListener('click', () => {
     const nuovo = b.getAttribute('aria-checked') !== 'true';
     b.setAttribute('aria-checked', String(nuovo));

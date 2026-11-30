@@ -21,8 +21,8 @@ test('manifest: campi di SPEC §7.5 e icone con le dimensioni esatte', () => {
   assert.equal(m.start_url, './#/oggi');
   assert.equal(m.scope, './');
   assert.equal(m.display, 'standalone');
-  assert.equal(m.background_color, '#F4F6FA'); // A1: avvio chiaro come il tema chiaro
-  assert.equal(m.theme_color, '#0A0E14');
+  assert.equal(m.background_color, '#F8FFEC'); // A1: avvio chiaro come il tema chiaro
+  assert.equal(m.theme_color, '#06130A');
   assert.equal(m.icons.length, 3);
   assert.equal(m.icons[2].purpose, 'maskable');
   for (const i of m.icons) {
@@ -41,8 +41,8 @@ test('app/index.html: meta PWA e fogli di stile', () => {
   // A1: barra di stato "default" (il bianco di black-translucent sparisce sull'intestazione chiara) e theme-color per tema.
   assert.ok(html.includes('apple-mobile-web-app-status-bar-style" content="default"'));
   assert.ok(!html.includes('black-translucent'));
-  assert.match(html, /name="theme-color" content="#F4F6FA" media="\(prefers-color-scheme: light\)"/);
-  assert.match(html, /name="theme-color" content="#0A0E14" media="\(prefers-color-scheme: dark\)"/);
+  assert.match(html, /name="theme-color" content="#F8FFEC" media="\(prefers-color-scheme: light\)"/);
+  assert.match(html, /name="theme-color" content="#06130A" media="\(prefers-color-scheme: dark\)"/);
   assert.ok(existsSync(RADICE + '.nojekyll'));
   assert.ok(readFileSync(RADICE + 'index.html', 'utf8').includes('./app/'));
 });

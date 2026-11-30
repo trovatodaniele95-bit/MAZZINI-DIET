@@ -62,8 +62,8 @@ const foto = async (page, nome) => { if (CARTELLA) await page.waitForTimeout(400
       const dati = await page.evaluate(() => [...document.querySelectorAll('.md-toast')].map((e) => ({ w: Math.round(e.getBoundingClientRect().width), bg: getComputedStyle(e).backgroundColor, col: getComputedStyle(e).color })));
       assert.equal(new Set(dati.map((d) => d.w)).size, 1, `larghezze uguali: ${JSON.stringify(dati.map((d) => d.w))}`);
       const sfondoToast = dati[0].bg;
-      if (schema === 'dark') assert.equal(sfondoToast, 'rgb(23, 33, 47)', 'tema scuro: superficie-2, non la superficie chiara');
-      else assert.equal(sfondoToast, 'rgb(14, 23, 38)');
+      if (schema === 'dark') assert.equal(sfondoToast, 'rgb(36, 53, 38)', 'tema scuro: superficie-2, non la superficie chiara');
+      else assert.equal(sfondoToast, 'rgb(14, 26, 10)');
       await foto(page, `${schema}-toast`);
       await page.evaluate(() => document.querySelectorAll('.md-toast').forEach((e) => e.remove()));
     });
@@ -74,7 +74,7 @@ const foto = async (page, nome) => { if (CARTELLA) await page.waitForTimeout(400
       assert.equal(await f.getByRole('button', { name: 'Chiudi' }).count(), 1);
       assert.equal(await f.getByRole('button', { name: 'Fine' }).count(), 0);
       const mani = await f.locator('.md-foglio__maniglia').evaluate((e) => getComputedStyle(e).backgroundColor);
-      assert.equal(mani, schema === 'dark' ? 'rgb(91, 110, 134)' : 'rgb(124, 139, 160)');
+      assert.equal(mani, schema === 'dark' ? 'rgb(127, 164, 90)' : 'rgb(106, 138, 64)');
       await foto(page, `${schema}-foglio-informativo`);
       await f.getByRole('button', { name: 'Chiudi' }).click();
       assert.equal(await page.locator('.md-foglio').count(), 0);
@@ -147,7 +147,7 @@ const foto = async (page, nome) => { if (CARTELLA) await page.waitForTimeout(400
       assert.deepEqual(m, { sotto: 'var(--md-testo-2)', ok: 'var(--md-ok)', sopra: 'var(--md-attenzione)' });
     });
 
-    await prova(etichetta('stile: disattivati a .55, etichette non in maiuscolo, card attiva senza bagliore, cifre in SF Pro'), async () => {
+    await prova(etichetta('stile: disattivati a .55, etichette non in maiuscolo, card attiva senza bagliore, cifre in SF Pro Rounded'), async () => {
       const r = await page.evaluate(() => {
         const mk = (html) => { const d = document.createElement('div'); d.innerHTML = html; document.body.append(d); return d; };
         const d = mk('<button class="md-btn md-btn--primario" disabled>Azzera</button><input class="md-campo" disabled><span class="md-etichetta">Giorni e pasti</span><div class="md-card md-card--attiva">x</div><span class="md-grammi__campo">1</span>');
@@ -164,7 +164,7 @@ const foto = async (page, nome) => { if (CARTELLA) await page.waitForTimeout(400
       assert.equal(r.trasf, 'none'); assert.ok(r.spaz === 'normal' || r.spaz === '0px');
       assert.equal(r.ombraToken, 'none');
       assert.ok(!/0 0 18px/.test(r.ombra), `senza bagliore: ${r.ombra}`);
-      assert.ok(r.fontNum.includes('-apple-system'), `--md-font-num = SF Pro: ${r.fontNum}`);
+      assert.ok(r.fontNum.includes('ui-rounded'), `--md-font-num = SF Pro Rounded: ${r.fontNum}`);
     });
 
     await prova(etichetta('nessun errore di console né richiesta fallita'), async () => {
