@@ -1,6 +1,6 @@
 // Schermata Costruttore di piatti (SPEC §6.2).
 import { componiPiatto, nomePredefinito, TESTI_AVVISI } from './regole.js';
-import { conVociPasto, vistaGiorno, vociPerse } from '../oggi/diario.js';
+import { conVociPasto, vistaGiorno } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
@@ -206,9 +206,11 @@ export async function monta(contenitore, ctx) {
       const op = opzioniVista(ctx.store, oggi);
       const nuovo = conVociPasto(diario, oggi, slot, r.voci, 'costruttore');
       // Come in Oggi (U6, U7): se il pasto aveva grammi modificati si chiede conferma, poi il toast ha "Annulla".
-      const prima = vistaGiorno(cat, diario, oggi, op);
-      const perse = vociPerse(prima, vistaGiorno(cat, nuovo, oggi, op));
-      if (perse.length && !(await conferma(`${slot === 'pranzo' ? 'Il pranzo' : 'La cena'} di oggi ha grammi modificati: sostituirli con questo piatto?`, { ok: 'Sostituisci' }))) return;
+      // Si perdono grammi se il pasto di oggi era già stato modificato (a mano, da una ricetta o da un altro piatto) e le voci cambiano.
+      const firma = (voci) => voci.map((x) => `${x.alimentoId}:${x.grammi}`).join('|');
+      const precedente = vistaGiorno(cat, diario, oggi, op).pasti.find((x) => x.slot === slot);
+      const perde = precedente?.modificato && firma(precedente.voci.filter((x) => !x.qb)) !== firma(r.voci.filter((x) => !x.qb));
+      if (perde && !(await conferma(`${slot === 'pranzo' ? 'Il pranzo' : 'La cena'} di oggi ha grammi modificati: sostituirli con questo piatto?`, { ok: 'Sostituisci' }))) return;
       ctx.annullabile(['diario'], () => ctx.store.scrivi('diario', nuovo), `Piatto usato a ${slot} di oggi`);
     } catch (e) { toast(e.message, { tipo: 'errore' }); }
   }
