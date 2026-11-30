@@ -4,35 +4,35 @@
 .pr-testa .md-seg { flex: 1 1 210px; }
 .pr-scheda { display: flex; flex-direction: column; gap: var(--md-s2); }
 .pr-scheda + .pr-scheda, .pr .md-card + .md-card { margin-top: 0; }
-.pr-scheda__titolo { font-size: 0.9375rem; }
+.pr-scheda__titolo { font-size: var(--md-t-sottotitolo); }
 .pr-coppia { display: grid; grid-template-columns: 1fr; gap: var(--md-s3); }
-.pr-nota { font-size: 0.8125rem; color: var(--md-testo-2); }
-.pr-etichetta { font-size: 0.875rem; color: var(--md-testo-2); }
+.pr-nota { font-size: var(--md-t-nota); color: var(--md-testo-2); }
+.pr-etichetta { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
 
 .pr-grafico { width: 100%; height: auto; overflow: visible; }
 .pr-grafico__griglia { stroke: var(--md-bordo); stroke-width: 1; }
-.pr-grafico__tacca { fill: var(--md-testo-2); font-size: 11px; font-family: var(--md-font-num); }
+.pr-grafico__tacca { fill: var(--md-testo-2); font-size: var(--md-t-didascalia); font-family: var(--md-font-num); }
 .pr-grafico__linea { fill: none; stroke: var(--md-accento); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .pr-grafico__media { fill: none; stroke: var(--md-accento); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .pr-grafico__punto { fill: var(--md-superficie); stroke: var(--md-testo-2); stroke-width: 1.5; }
 .pr-grafico__ultimo { fill: var(--md-accento); stroke: var(--md-superficie); stroke-width: 2; }
-.pr-grafico__valore { fill: var(--md-testo); paint-order: stroke; stroke: var(--md-superficie); stroke-width: 4px; stroke-linejoin: round; font-size: 12px; font-weight: 700; font-family: var(--md-font-num); }
+.pr-grafico__valore { fill: var(--md-testo); paint-order: stroke; stroke: var(--md-superficie); stroke-width: 4px; stroke-linejoin: round; font-size: var(--md-t-didascalia); font-weight: var(--md-w-bold); font-family: var(--md-font-num); }
 .pr-grafico__barra { fill: color-mix(in srgb, var(--md-accento) 55%, transparent); }
 .pr-grafico__barra--ultima { fill: var(--md-accento); }
 
 .pr-tabella-scroll { overflow-x: auto; margin: 0 calc(var(--md-s2) * -1); padding: 0 var(--md-s2); }
-.pr-tabella { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.pr-tabella { width: 100%; border-collapse: collapse; font-size: var(--md-t-nota); }
 .pr-tabella th, .pr-tabella td { padding: var(--md-s2) 4px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--md-bordo); font-variant-numeric: tabular-nums; }
-.pr-tabella thead th { font-size: 0.75rem; color: var(--md-testo-2); font-weight: 600; vertical-align: bottom; white-space: normal; }
-.pr-tabella tbody th { text-align: left; font-weight: 600; font-family: var(--md-font-num); }
+.pr-tabella thead th { font-size: var(--md-t-didascalia); color: var(--md-testo-2); font-weight: var(--md-w-semibold); vertical-align: bottom; white-space: normal; }
+.pr-tabella tbody th { text-align: left; font-weight: var(--md-w-semibold); font-family: var(--md-font-num); }
 .pr-tabella td { font-family: var(--md-font-num); }
 .pr-tabella thead th:first-child { text-align: left; }
 .pr-tabella tbody tr:last-child th, .pr-tabella tbody tr:last-child td { border-bottom: 0; }
 
 .pr-suggerimento { display: flex; flex-direction: column; gap: var(--md-s2); border-color: var(--md-accento); }
 .pr-suggerimento--dati-insufficienti { border-color: var(--md-bordo); }
-.pr-suggerimento__titolo { font-size: 1.125rem; }
-.pr-suggerimento__numeri { color: var(--md-testo-2); font-size: 0.875rem; }
+.pr-suggerimento__titolo { font-size: var(--md-t-titolo-3); }
+.pr-suggerimento__numeri { color: var(--md-testo-2); font-size: var(--md-t-sottotitolo); }
 .pr-forza { display: flex; align-items: center; gap: var(--md-s3); }
 .pr-forza .md-seg { flex: 1; }
 .pr-form { display: flex; flex-direction: column; gap: var(--md-s3); padding: var(--md-s3) 0; }
@@ -43,20 +43,20 @@
 
 /* U3: sintesi in cima, "Importa" secondario, tabelle nel riquadro a scomparsa */
 .pr-importa { flex: 0 0 auto; min-height: 44px; }
-.pr-sintesi { margin: 0; font-size: 1rem; font-weight: 600; }
-.pr-sottotitolo { font-size: 0.875rem; color: var(--md-testo-2); margin: var(--md-s2) 0; }
-.pr-dettagli__titolo { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.pr-sintesi { margin: 0; font-size: var(--md-t-corpo); font-weight: var(--md-w-semibold); }
+.pr-sottotitolo { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); margin: var(--md-s2) 0; }
+.pr-dettagli__titolo { cursor: pointer; font-weight: var(--md-w-semibold); min-height: 44px; display: flex; align-items: center; }
 .pr-dettagli[open] .pr-dettagli__titolo { border-bottom: 1px solid var(--md-bordo); margin-bottom: var(--md-s2); }
 
 /* U25: forza in palestra con bersagli da 44 px */
 .pr-forza { flex-direction: column; align-items: stretch; gap: var(--md-s2); }
 .pr-forza .md-seg__opt { min-height: 44px; }
-.pr-obiettivi a { color: var(--md-accento); font-weight: 600; display: inline-block; min-height: 44px; line-height: 44px; }
+.pr-obiettivi a { color: var(--md-accento); font-weight: var(--md-w-semibold); display: inline-block; min-height: 44px; line-height: 44px; }
 
 /* F16: alimentazione e aderenza */
 .pr-alim__testa { display: flex; flex-wrap: wrap; gap: var(--md-s3); }
 .pr-alim__num { display: flex; flex-direction: column; flex: 1 1 150px; min-width: 0; }
-.pr-alim__valore { font-size: 1.75rem; font-weight: 700; line-height: 1.1; }
+.pr-alim__valore { font-size: var(--md-t-titolo-1); font-weight: var(--md-w-bold); line-height: 1.1; }
 
 /* F20: mantenimento e giorni di controllo */
 .pr-azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }

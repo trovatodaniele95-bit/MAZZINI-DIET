@@ -47,7 +47,6 @@ const ELENCO = [
   './nucleo/router.js',
   './nucleo/sicurezza.js',
   './nucleo/store.js',
-  './nucleo/tema-iniziale.js',
   './nucleo/ui.js',
   './nutrizione/aggiustamento-porzioni.js',
   './nutrizione/calcolo.js',

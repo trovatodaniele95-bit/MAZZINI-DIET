@@ -3,7 +3,7 @@ import { analizzaSalute, unisciMisure, unisciAllenamenti, decodificaFrammento, M
 import { formattaNumero } from '../nucleo/numeri.js';
 import { formattaData } from '../nucleo/date.js';
 
-export const titolo = 'Importa da Salute';
+export const titolo = 'Importa';
 
 const AVVISO_SAFARI = 'Sei in Safari: i dati salvati qui NON compaiono nell\'app installata sulla Home. Usa il metodo degli appunti oppure tocca "Copia per l\'app".';
 const MISURE_VUOTE = { giorni: {} };

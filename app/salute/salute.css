@@ -1,19 +1,19 @@
 /* Schermata Importa da Salute (SPEC §6.7). Solo token del design system. */
 .sa { display: flex; flex-direction: column; gap: var(--md-s3); }
 .sa__passi { display: flex; flex-direction: column; gap: var(--md-s3); }
-.sa__testo { min-height: 120px; font-family: var(--md-font-num); font-size: 1rem; }
+.sa__testo { min-height: 120px; font-family: var(--md-font-num); font-size: var(--md-t-corpo); }
 .sa__azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
 .sa__azioni .md-btn { flex: 1 1 160px; }
 .sa__anteprima { display: flex; flex-direction: column; gap: var(--md-s2); }
 .sa__tabella-scroll { overflow-x: auto; }
-.sa__tabella { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
+.sa__tabella { width: 100%; border-collapse: collapse; font-size: var(--md-t-nota); }
 .sa__tabella th, .sa__tabella td { padding: var(--md-s2) 4px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--md-bordo); font-variant-numeric: tabular-nums; }
-.sa__tabella thead th { font-size: 0.75rem; color: var(--md-testo-2); font-weight: 600; }
+.sa__tabella thead th { font-size: var(--md-t-didascalia); color: var(--md-testo-2); font-weight: var(--md-w-semibold); }
 .sa__tabella tbody th { text-align: left; font-family: var(--md-font-num); }
 .sa__tabella td { font-family: var(--md-font-num); }
 .sa__tabella thead th:first-child { text-align: left; }
-.sa__nota { font-size: 0.875rem; color: var(--md-testo-2); }
-.sa__elenco { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--md-s1, 4px); font-size: 0.875rem; }
+.sa__nota { font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
+.sa__elenco { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--md-s1, 4px); font-size: var(--md-t-sottotitolo); }
 .sa__allenamenti { display: flex; flex-direction: column; gap: var(--md-s2); }
-.sa__svuota { display: flex; align-items: center; gap: var(--md-s3); min-height: 44px; font-size: 0.875rem; }
+.sa__svuota { display: flex; align-items: center; gap: var(--md-s3); min-height: 44px; font-size: var(--md-t-sottotitolo); }
 .sa__svuota input { width: 24px; height: 24px; flex: none; accent-color: var(--md-accento); }

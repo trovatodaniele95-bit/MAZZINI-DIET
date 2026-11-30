@@ -14,9 +14,9 @@ const luminanza = (hex) => {
   return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
 };
 const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-/** Valore di un token nel primo blocco (chiaro) o nel blocco scuro `:root[data-tema="scuro"]`. */
+/** Valore di un token nel primo blocco (chiaro) o nel blocco scuro `@media (prefers-color-scheme: dark)`. */
 const valore = (nome, scuro = false) => {
-  const blocco = scuro ? token.slice(token.indexOf(':root[data-tema="scuro"]')) : token.slice(0, token.indexOf('@media (prefers-color-scheme: dark)'));
+  const blocco = scuro ? token.slice(token.indexOf('@media (prefers-color-scheme: dark)')) : token.slice(0, token.indexOf('@media (prefers-color-scheme: dark)'));
   const m = blocco.match(new RegExp(`${nome}:\\s*(#[0-9A-Fa-f]{6})`));
   assert.ok(m, `token ${nome} non trovato`);
   return m[1];

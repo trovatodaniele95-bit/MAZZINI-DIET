@@ -59,7 +59,7 @@ let contenitoreToast = null;
 const TOAST_MASSIMI = 3;
 const TOAST_MINIMO = 5000; // ms: tempo minimo per leggere (A10)
 const TOAST_MINIMO_AZIONE = 10000; // ms: con "Annulla" serve più tempo per decidere
-const ICONA_TOAST = { ok: 'spunta', info: 'info', attenzione: 'info', errore: 'errore' }; // 'errore' ripiega su 'info' finché icone.js non ha l'icona
+const ICONA_TOAST = { ok: 'spunta', info: 'info', attenzione: 'info', errore: 'errore' };
 
 /**
  * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}, chiudibile?: boolean}) → {chiudi()}.

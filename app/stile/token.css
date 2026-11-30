@@ -1,5 +1,5 @@
-/* Token del design system "tech" (SPEC §7.1). :root = chiaro; scuro se il sistema lo chiede
-   (salvo impostazione manuale "chiaro") oppure se l'impostazione manuale è "scuro".
+/* Token del design system "tech" (SPEC §7.1). :root = chiaro; scuro quando lo chiede il sistema
+   (nessuna impostazione dentro l'app: A12, `dark-mode.md`).
 
    NOVITÀ del pacchetto Design P2 (revisione docs/revisione-apple-design.md). I nomi esistenti restano validi come alias.
    Scala tipografica (text style iOS, in rem sulla base -apple-system-body = 17 pt, quindi segue Dynamic Type):
@@ -85,7 +85,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema="chiaro"]) {
+  :root {
     color-scheme: dark;
     --md-sfondo: #0A0E14;
     --md-superficie: #111823;
@@ -115,35 +115,6 @@
   }
 }
 
-:root[data-tema="scuro"] {
-  color-scheme: dark;
-  --md-sfondo: #0A0E14;
-  --md-superficie: #111823;
-  --md-superficie-2: #17212F;
-  --md-bordo: #243244;
-  --md-bordo-forte: #5B6E86;
-  --md-testo: #E6EDF5;
-  --md-testo-2: #8A9BB0;
-  --md-accento: #22D3EE;
-  --md-accento-testo: #22D3EE;
-  --md-on-testo: #A3E635;
-  --md-su-accento: #04212A;
-  --md-on: #A3E635;
-  --md-off: #A78BFA;
-  --md-ok: #34D399;
-  --md-attenzione: #FBBF24;
-  --md-errore: #F87171;
-  --md-p: #38BDF8;
-  --md-c: #FB923C;
-  --md-g: #F472B6;
-  --md-fibre: #2DD4BF;
-  --md-ombra: 0 1px 0 rgb(255 255 255 / .04) inset, 0 8px 24px rgb(0 0 0 / .25);
-  --md-premuto: #1E2B3D;
-  --md-toast-sfondo: var(--md-superficie-2);
-  --md-toast-testo: var(--md-testo);
-  --md-toast-bordo: var(--md-bordo-forte);
-}
-
 /* Aumenta contrasto (A13): testo secondario e separatori più forti. */
 @media (prefers-contrast: more) {
   :root {
@@ -152,14 +123,8 @@
   }
 }
 @media (prefers-contrast: more) and (prefers-color-scheme: dark) {
-  :root:not([data-tema="chiaro"]) {
+  :root {
     --md-testo-2: #B4C1D0; /* 10,57:1 su #0A0E14 */
-    --md-bordo: var(--md-bordo-forte);
-  }
-}
-@media (prefers-contrast: more) {
-  :root[data-tema="scuro"] {
-    --md-testo-2: #B4C1D0;
     --md-bordo: var(--md-bordo-forte);
   }
 }

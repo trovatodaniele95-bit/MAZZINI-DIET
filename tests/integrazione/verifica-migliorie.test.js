@@ -187,7 +187,8 @@ test('migrazione: un backup della versione precedente (schema 1) si importa senz
   assert.deepEqual(esito.scartate, []);
   assert.equal(esito.ripuliti, 0);
   for (const [k, v] of Object.entries(vecchio.dati)) {
-    const atteso = k === 'ricette-utente' ? { modificate: {}, ...v } : v;
+    // A12: la migrazione 2→3 riporta il tema ad automatico, tutto il resto resta com'era.
+    const atteso = k === 'ricette-utente' ? { modificate: {}, ...v } : k === 'impostazioni' ? { ...v, tema: 'auto' } : v;
     assert.deepEqual(store.leggi(k), atteso, k);
   }
   // Il riesportato porta lo schema corrente e gli stessi dati.
@@ -207,7 +208,8 @@ test('migrazione: i dati di localStorage della versione precedente (senza _schem
   assert.equal(store.leggi('_schema'), SCHEMA_CORRENTE);
   assert.ok(copia && copia.dati.diario, 'copia di sicurezza prima della migrazione');
   for (const [k, v] of Object.entries(vecchio.dati)) {
-    const atteso = k === 'ricette-utente' ? { modificate: {}, ...v } : v;
+    // A12: la migrazione 2→3 riporta il tema ad automatico, tutto il resto resta com'era.
+    const atteso = k === 'ricette-utente' ? { modificate: {}, ...v } : k === 'impostazioni' ? { ...v, tema: 'auto' } : v;
     assert.deepEqual(store.leggi(k), atteso, k);
   }
   // Il giorno con voci modificate si legge ancora.

@@ -21,7 +21,7 @@ export function vetrina(radice, ctx) {
       COLORI.map((c) => h('div', { class: 'md-vetrina__campione', style: `background:var(--md-${c})` }, h('span', {}, c))))),
 
     blocco('Tipografia',
-      h('div', { style: 'font-size:40px;font-weight:700', class: 'md-num' }, '2.475'),
+      h('div', { style: 'font-size:var(--md-t-titolo-grande);font-weight:var(--md-w-bold)', class: 'md-num' }, '2.475'),
       h('h1', {}, 'Titolo schermata 28'), h('h2', {}, 'Titolo card 20'), h('p', {}, 'Corpo 16'),
       h('p', { class: 'md-secondario' }, 'Secondario 14'), h('p', { class: 'md-etichetta' }, 'Etichetta 12')),
 

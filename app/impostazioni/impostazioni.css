@@ -1,12 +1,12 @@
 /* Impostazioni e vetrina dei componenti */
 [data-schermata="impostazioni"] > section + section,
 [data-schermata="impostazioni"] > .md-card + .md-card { margin-top: var(--md-s3); }
-.md-impostazioni__componenti > summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+.md-impostazioni__componenti > summary { min-height: 44px; display: flex; align-items: center; font-weight: var(--md-w-semibold); cursor: pointer; }
 .md-vetrina { display: flex; flex-direction: column; gap: var(--md-s4); margin-top: var(--md-s3); }
 .md-vetrina__blocco { display: flex; flex-direction: column; gap: var(--md-s2); }
 .md-vetrina__riga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); }
 .md-vetrina__campioni { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: var(--md-s2); }
-.md-vetrina__campione { height: 44px; border-radius: var(--md-raggio-s); border: 1px solid var(--md-bordo); display: grid; place-items: center; font-size: .6875rem; font-family: var(--md-font-num); color: var(--md-testo); }
+.md-vetrina__campione { height: 44px; border-radius: var(--md-raggio-s); border: 1px solid var(--md-bordo); display: grid; place-items: center; font-size: var(--md-t-didascalia); font-family: var(--md-font-num); color: var(--md-testo); }
 .md-vetrina__campione span { background: color-mix(in srgb, var(--md-sfondo) 70%, transparent); padding: 0 4px; border-radius: 4px; }
 
 /* Backup, alimenti miei, informazioni */
