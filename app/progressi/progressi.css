@@ -16,7 +16,7 @@
 .pr-grafico__media { fill: none; stroke: var(--md-accento); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .pr-grafico__punto { fill: var(--md-superficie); stroke: var(--md-testo-2); stroke-width: 1.5; }
 .pr-grafico__ultimo { fill: var(--md-accento); stroke: var(--md-superficie); stroke-width: 2; }
-.pr-grafico__valore { fill: var(--md-testo); font-size: 12px; font-weight: 700; font-family: var(--md-font-num); }
+.pr-grafico__valore { fill: var(--md-testo); paint-order: stroke; stroke: var(--md-superficie); stroke-width: 4px; stroke-linejoin: round; font-size: 12px; font-weight: 700; font-family: var(--md-font-num); }
 .pr-grafico__barra { fill: color-mix(in srgb, var(--md-accento) 55%, transparent); }
 .pr-grafico__barra--ultima { fill: var(--md-accento); }
 
