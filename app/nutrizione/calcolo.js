@@ -16,6 +16,12 @@ export function zeroNutrienti() {
 /** Nutrienti di una voce {alimentoId, grammi, qb?}; "quanto basta" vale zero. */
 export function nutrientiVoce(alimenti, voce) {
   if (voce.qb) return zeroNutrienti();
+  // Voce "diretta" (pasto fuori casa, stima libera): nutrienti dichiarati, senza alimento del catalogo.
+  if (voce.diretto && typeof voce.diretto === 'object') {
+    const d = zeroNutrienti();
+    for (const k of NUTRIENTI) d[k] = Number.isFinite(Number(voce.diretto[k])) ? Number(voce.diretto[k]) : 0;
+    return d;
+  }
   const a = alimenti.get(voce.alimentoId);
   if (!a) throw new Error('Alimento sconosciuto: ' + voce.alimentoId);
   const n = zeroNutrienti();
@@ -43,7 +49,7 @@ export function arrotondaNutrienti(n) {
 export function calcolaVoci(alimenti, voci) {
   return voci.map((v) => {
     const a = alimenti.get(v.alimentoId);
-    if (!a) throw new Error('Alimento sconosciuto: ' + v.alimentoId);
-    return { ...v, nome: a.nome, nutrienti: nutrientiVoce(alimenti, v) };
+    if (!a && !v.diretto) throw new Error('Alimento sconosciuto: ' + v.alimentoId);
+    return { ...v, nome: a ? a.nome : (v.nome ?? 'Fuori casa'), nutrienti: nutrientiVoce(alimenti, v) };
   });
 }

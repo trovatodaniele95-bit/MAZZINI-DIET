@@ -9,18 +9,22 @@ export function fattoreON(piano, alimentoId) {
   return riga ? riga.on / riga.off : 1;
 }
 
-/** Voci di un pasto del menù/ricettario, con scalatura ON a pranzo e pane a cena. */
-export function vociPasto(catalogo, ricettaId, { tipo, pasto, senzaPaneON = false }) {
+/**
+ * Voci di un pasto del menù/ricettario, con scalatura ON a pranzo e pane a cena.
+ * `cenaON` (F3): 'piano' (predefinito, +30 g di pane) oppure 'scalata' (il carboidrato A della cena ON segue la tabella A, niente pane).
+ */
+export function vociPasto(catalogo, ricettaId, { tipo, pasto, senzaPaneON = false, cenaON = 'piano' }) {
+  const scalaCena = cenaON === 'scalata' && !senzaPaneON;
   const r = catalogo.ricette.get(ricettaId);
   if (!r) throw new Error('Ricetta sconosciuta: ' + ricettaId);
   const voci = r.ingredienti.map((i) => {
     let g = i.grammi;
-    if (tipo === 'ON' && pasto === 'pranzo' && i.ruolo === 'A' && !i.qb) {
+    if (tipo === 'ON' && (pasto === 'pranzo' || (pasto === 'cena' && scalaCena)) && i.ruolo === 'A' && !i.qb) {
       g = i.grammiON != null ? i.grammiON : arrotonda(i.grammi * fattoreON(catalogo.piano, i.alimentoId), 0);
     }
     return { alimentoId: i.alimentoId, grammi: g, ruolo: i.ruolo, qb: !!i.qb, aggiuntaON: false };
   });
-  if (tipo === 'ON' && pasto === 'cena' && !senzaPaneON) {
+  if (tipo === 'ON' && pasto === 'cena' && !senzaPaneON && !scalaCena) {
     const p = catalogo.piano.regole.paneCenaON;
     voci.push({ alimentoId: p.alimentoId, grammi: p.grammi, ruolo: 'A', qb: false, aggiuntaON: true });
   }
