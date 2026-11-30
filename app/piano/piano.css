@@ -13,3 +13,4 @@
 .piano__scelta { display: flex; align-items: center; gap: var(--md-s3); }
 .piano__etichetta { width: 52px; flex: none; color: var(--md-testo-2); font-size: var(--md-t-sottotitolo); }
 .piano__scelta .md-seg__opt { min-width: 48px; }
+.piano__dolce { flex: 1; min-width: 0; min-height: 44px; }

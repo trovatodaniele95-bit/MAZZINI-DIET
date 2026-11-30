@@ -92,3 +92,14 @@
 .sp__check--pasto { align-items: center; padding: var(--md-s1) 0; }
 .sp__check-testo { display: flex; flex-direction: column; min-width: 0; }
 .sp__di-cui { display: block; font-size: var(--md-t-nota); color: var(--md-testo-2); }
+
+/* Dolce di un giorno: interruttore, scelta e persone (G3b). Tutti i comandi da 44 px. */
+.sp__dolce-riga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); margin-top: var(--md-s2); }
+.sp__dolce-chip { min-height: 44px; }
+.sp__dolce-riga .sp__dolce { flex: 1 1 12em; min-width: 0; min-height: 44px; }
+.sp__dolce-persone { flex: 1 1 100
+/* Dolce di un giorno: interruttore, scelta e persone (G3b). Tutti i comandi da 44 px. */
+.sp__dolce-riga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); margin-top: var(--md-s2); }
+.sp__dolce-chip { min-height: 44px; }
+.sp__dolce-riga .sp__dolce { flex: 1 1 12em; min-width: 0; min-height: 44px; }
+.sp__dolce-persone { flex: 1 1 100%; justify-content: flex-end; }

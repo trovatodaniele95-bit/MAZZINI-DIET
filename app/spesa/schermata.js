@@ -1,5 +1,7 @@
 // Spesa (SPEC §6.4): seleziona i pasti (con gli ospiti di ciascuno), genera la lista per reparto, dispensa, condivisione.
 import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, ordinaReparti } from './genera.js';
+import { dolciDellaSelezione, impostaDolce, impostaPersoneDolce, limitaPersone, testoPersone, MAX_PERSONE_DOLCE } from './dolci.js';
+import { vistaGiorno, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
 import { MAX_OSPITI, ospitiDi, ospitiMassimi, testoOspiti, totaleOspiti, impostaOspiti, conservaOspiti, selezioneConOspiti } from './ospiti.js';
 import { creaPacchetto, validaPacchetto, codifica, leggiTestoPacchetto, linkPacchetto, differenze, applicaPacchetto, cosaSiMangia } from './condivisione.js';
 import { vociDaArchiviare, leggiImporto, archiviaSpesa, totaliPerMese, vociFrequenti, selezioneDaSpesa } from './storico.js';
@@ -15,7 +17,7 @@ import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
 export const titolo = 'Spesa';
 
 const SELEZIONE_PREDEFINITA = {
-  pasti: [], tipi: {}, persone: ['daniele'], includiFissi: true, includiDolce: false, dolceId: 'crema-proteica',
+  pasti: [], tipi: {}, persone: ['daniele'], includiFissi: true, dolci: [],
 };
 const SPESA_PREDEFINITA = { selezione: SELEZIONE_PREDEFINITA, spuntati: [], vociManuali: [], ricorrenti: [], ultimoScarico: null };
 
@@ -27,7 +29,11 @@ const leggiPersone = (store) => {
 const leggiSpesa = (store) => {
   const s = store.leggi('spesa', SPESA_PREDEFINITA);
   const grezza = { ...SELEZIONE_PREDEFINITA, ...(s?.selezione ?? {}) };
-  const selezione = Array.isArray(grezza.persone) && grezza.persone.length <= 1 ? grezza : selezioneConOspiti(grezza, leggiPersone(store));
+  const conOspiti = Array.isArray(grezza.persone) && grezza.persone.length <= 1 ? grezza : selezioneConOspiti(grezza, leggiPersone(store));
+  // Una selezione vecchia con un solo dolce per tutti i giorni (includiDolce, dolceId) diventa un dolce per ciascun giorno scelto.
+  const { includiDolce, dolceId, ...resto } = conOspiti;
+  void includiDolce; void dolceId;
+  const selezione = { ...resto, dolci: dolciDellaSelezione(conOspiti) };
   return { ...SPESA_PREDEFINITA, ...s, selezione };
 };
 const leggiDispensa = (store) => {
@@ -42,7 +48,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   const { store } = ctx;
   const cat = () => ctx.catalogo;
 
-  let scheda = leggiSpesa(store).selezione.pasti.length ? 'lista' : 'seleziona';
+  let scheda = leggiSpesa(store).selezione.pasti.length || leggiSpesa(store).selezione.dolci.length ? 'lista' : 'seleziona';
   const radice = h('div', { class: 'sp' });
   const corpo = h('div', { class: 'sp__corpo' });
   contenitore.append(radice);
@@ -119,6 +125,33 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
         onCambio: (n) => { aggiornaSel((x) => ({ ...x, pasti: impostaOspiti(x.pasti, [{ giorno: g, pasto }], n) })); disegnaCorpo(); },
       }));
 
+    /** Dolce del giorno: interruttore, scelta tra tutti i dolci con le kcal e quante persone lo mangiano (1 = solo tu). */
+    const dolceDi = (g) => sel.dolci.find((d) => d.giorno === g);
+    const dolcePrevisto = (g) => {
+      const iso = dateScorciatoia(ctx.oggiISO(), 'settimana').find((d) => giornoSettimana(d) === g);
+      const id = iso ? vistaGiorno(cat(), store.leggi('diario', {}), iso, opzioniVista(store, iso)).scelte.dolce : null;
+      return id ?? (cat().piano.dolci.find((d) => d.predefinito) ?? cat().piano.dolci[0])?.id ?? null;
+    };
+    const rigaDolce = (g, i) => {
+      const d = dolceDi(g);
+      const nome = NOMI_GIORNI[i].toLowerCase();
+      const interruttore = h('button', {
+        class: 'md-chip sp__dolce-chip' + (d ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(!!d), 'aria-label': `Dolce di ${nome}`,
+        onClick: () => { aggiornaSel((s) => ({ ...s, dolci: impostaDolce(dolciDellaSelezione(s), g, d ? null : dolcePrevisto(g)) })); disegnaCorpo(); },
+      }, 'Dolce');
+      if (!d) return h('div', { class: 'sp__dolce-riga' }, interruttore);
+      const scelta = h('select', {
+        class: 'md-campo sp__dolce', 'aria-label': `Dolce di ${nome}`,
+        onChange: (e) => { aggiornaSel((s) => ({ ...s, dolci: impostaDolce(dolciDellaSelezione(s), g, e.target.value) })); disegnaCorpo(); },
+      }, dolciSceglibili(cat()).map((x) => h('option', { value: x.id, selected: x.id === d.dolceId }, etichettaDolce(x))));
+      const cambiaPersone = (n) => { aggiornaSel((s) => ({ ...s, dolci: impostaPersoneDolce(dolciDellaSelezione(s), g, n) })); disegnaCorpo(); };
+      return h('div', { class: 'sp__dolce-riga' }, interruttore, scelta,
+        h('div', { class: 'sp__ospiti sp__dolce-persone', role: 'group', 'aria-label': `Persone per il dolce di ${nome}` },
+          h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'aria-label': 'Una persona in meno', disabled: d.persone <= 1, onClick: () => cambiaPersone(d.persone - 1) }, '−'),
+          h('span', { class: 'sp__ospiti-valore', 'aria-live': 'polite' }, testoPersone(d.persone)),
+          h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'aria-label': 'Una persona in più', disabled: d.persone >= MAX_PERSONE_DOLCE, onClick: () => cambiaPersone(d.persone + 1) }, '+')));
+    };
+
     const righe = GIORNI.map((g, i) => {
       const pr = scelto(g, 'pranzo');
       const ce = scelto(g, 'cena');
@@ -155,6 +188,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
           pr && rigaOspiti(g, 'pranzo', i, pr),
           h('span', { class: 'sp__etichetta' }, 'Cena'), h('div', { class: 'sp__ab-gruppo' }, bottoniAB('cena')),
           ce && rigaOspiti(g, 'cena', i, ce)),
+        rigaDolce(g, i),
         (pr || ce) && h('p', { class: 'sp__nomi' },
           [pr, ce].filter(Boolean).map((p) => cat().ricette.get(p.ricettaId)?.nome ?? p.ricettaId).join(' · ')));
     });
@@ -162,12 +196,6 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const principale = leggiPersone(store).find((p) => p.principale);
     const check = (testo, attivo, onCambio, extra) => h('label', { class: 'sp__check' },
       h('input', { type: 'checkbox', checked: attivo, onChange: (e) => onCambio(e.target.checked) }), h('span', {}, testo), extra);
-    const dolci = cat().piano?.dolci ?? [];
-    const selDolce = h('select', {
-      class: 'md-campo sp__dolce', 'aria-label': 'Dolce', disabled: !sel.includiDolce,
-      onChange: (e) => aggiornaSel((s) => ({ ...s, dolceId: e.target.value })),
-    }, dolci.map((d) => h('option', { value: d.id, selected: d.id === sel.dolceId }, d.nome)));
-
     const datiGiorni = () => ({
       diario: store.leggi('diario', {}), pianoSettimana: store.leggi('pianoSettimana', {}), giorniOnAbituali: store.leggi('giorniOnAbituali', null),
     });
@@ -187,12 +215,12 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
         onClick: () => { aggiornaSel((s) => ({ ...s, pasti: conservaOspiti(dallaSettimana.pasti, s.pasti), tipi: { ...s.tipi, ...dallaSettimana.tipi } })); disegnaCorpo(); },
       }, 'Dalla settimana'),
       sel.pasti.length > 0 && h('button', { class: 'md-chip sp__scorc', type: 'button', onClick: apriOspitiMultipli }, 'Ospiti su più pasti'),
-      sel.pasti.length > 0 && h('button', {
+      (sel.pasti.length > 0 || sel.dolci.length > 0) && h('button', {
         class: 'md-chip sp__scorc sp__scorc--azzera', type: 'button',
-        onClick: () => { aggiornaSel((s) => ({ ...s, pasti: [] })); disegnaCorpo(); },
+        onClick: () => { aggiornaSel((s) => ({ ...s, pasti: [], dolci: [] })); disegnaCorpo(); },
       }, 'Azzera'));
 
-    const giorniScelti = new Set(sel.pasti.map((p) => p.giorno)).size;
+    const giorniScelti = new Set([...sel.pasti.map((p) => p.giorno), ...sel.dolci.map((d) => d.giorno)]).size;
     const conOspiti = totaleOspiti(sel.pasti) > 0;
     const etichettaGenera = giorniScelti
       ? `Genera lista (${giorniScelti} ${giorniScelti === 1 ? 'giorno' : 'giorni'}${conOspiti ? ', con ospiti' : ''})`
@@ -205,10 +233,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       h('h2', { class: 'sp__reparto-titolo' }, 'Opzioni della lista'),
       h('div', { class: 'md-card sp__opzioni' },
         check(`Pasti fissi di ${principale?.nome ?? 'chi segue il piano'} (colazione, shake, caffè)`, sel.includiFissi,
-          (v) => aggiornaSel((s) => ({ ...s, includiFissi: v }))),
-        h('div', { class: 'sp__riga' },
-          check('Dolce', sel.includiDolce, (v) => { aggiornaSel((s) => ({ ...s, includiDolce: v })); selDolce.disabled = !v; }),
-          selDolce)),
+          (v) => aggiornaSel((s) => ({ ...s, includiFissi: v })))),
       h('div', { class: 'sp__barra-fissa' },
         h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: genera }, etichettaGenera)));
   }
@@ -228,7 +253,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const persone = [tutte.find((p) => p.principale) ?? tutte[0]];
     return {
       pasti: sel.pasti.filter((p) => cat().ricette.has(p.ricettaId)), tipi: sel.tipi, persone,
-      includiFissi: sel.includiFissi, includiDolce: sel.includiDolce, dolceId: sel.dolceId,
+      includiFissi: sel.includiFissi, dolci: sel.dolci.filter((d) => cat().piano.dolci.some((x) => x.id === d.dolceId)),
       dispensa: leggiDispensa(store), ordineReparti: store.leggi('impostazioni', {})?.ordineReparti ?? null,
       aggiustamentoKcal: Number(store.leggi('impostazioni', {})?.aggiustamentoKcal) || 0,
       kcalExtra: kcalExtraSettimana(),
@@ -238,7 +263,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
   function genera() {
     const r = richiestaCorrente();
-    if (!r.pasti.length) { toast('Scegli almeno un pasto.', { tipo: 'attenzione' }); return; }
+    if (!r.pasti.length && !r.dolci.length) { toast('Scegli almeno un pasto o un dolce.', { tipo: 'attenzione' }); return; }
     const lista = generaSpesa(cat(), r);
     const ids = new Set(lista.reparti.flatMap((x) => x.voci.map((v) => v.alimentoId)));
     aggiornaSpesa((s) => {
@@ -253,7 +278,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
   /* ---------- Lista ---------- */
   function titoloLista(r) {
-    const giorni = GIORNI.filter((g) => r.pasti.some((p) => p.giorno === g));
+    const giorni = GIORNI.filter((g) => r.pasti.some((p) => p.giorno === g) || r.dolci.some((d) => d.giorno === g));
     const nomi = giorni.map((g) => g.charAt(0).toUpperCase() + g.slice(1)).join(', ');
     const n = totaleOspiti(r.pasti);
     return n > 0 ? `${nomi} · ${n} ${n === 1 ? 'porzione' : 'porzioni'} per ospiti` : nomi;
@@ -311,7 +336,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: ordineCorsie }, icona('filtro'), ' Ordine corsie'));
 
     let lista = null;
-    if (r.pasti.length) {
+    if (r.pasti.length || r.dolci.length) {
       try { lista = generaSpesa(cat(), r); } catch (e) { console.error(e); }
     }
     if (!lista || !lista.totaleVoci) {
@@ -353,7 +378,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       const totale = leggiImporto(campo.value);
       ctx.annullabile(['storicoSpese', 'spesa'], () => {
         store.scrivi('storicoSpese', archiviaSpesa(store.leggi('storicoSpese', []), { data: ctx.oggiISO(), voci, totale, selezione: spesa.selezione }));
-        aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], selezione: { ...x.selezione, pasti: [] } }));
+        aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], selezione: { ...x.selezione, pasti: [], dolci: [] } }));
       }, 'Spesa archiviata nello storico');
       disegnaCorpo();
     };
@@ -388,7 +413,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
   async function condividi() {
     const r = richiestaCorrente();
-    if (!r.pasti.length) { toast('Genera prima una lista.', { tipo: 'attenzione' }); return; }
+    if (!r.pasti.length && !r.dolci.length) { toast('Genera prima una lista.', { tipo: 'attenzione' }); return; }
     const lista = generaSpesa(cat(), r);
     const testo = testoWhatsApp(lista, { titolo: titoloLista(r), vociManuali: leggiSpesa(store).vociManuali, alimenti: cat().alimenti });
     if (typeof navigator !== 'undefined' && navigator.share) {

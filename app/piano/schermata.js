@@ -1,5 +1,5 @@
 // Piano della settimana (F5, F6): vista interna di Oggi, raggiungibile da `#/oggi/settimana` (e `#/oggi/settimana/AAAA-MM-GG` per un'altra settimana).
-import { vistaGiorno, conScelta, statoKcalConSoglia, vociPerse } from '../oggi/diario.js';
+import { vistaGiorno, conScelta, statoKcalConSoglia, vociPerse, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { creaFogli } from '../oggi/fogli.js';
 import { alternaAB, applicaAbituali, conPianoGiorno, giorniDellaSettimana, normalizzaAbituali, selezioneSpesaDaPiano } from './settimana.js';
@@ -32,16 +32,18 @@ export async function monta(contenitore, ctx, rotta) {
   const radice = h('div', { class: 'piano md-pila' });
   contenitore.append(radice);
 
-  /** Cambia tipo, pizza, pranzo o cena di un giorno: aggiorna il piano e, se il giorno ha già scelte nel diario, anche il diario. */
+  /** Cambia tipo, pizza, pranzo, cena o dolce di un giorno: aggiorna il piano e, se il giorno ha già scelte nel diario, anche il diario. */
   async function cambia(d, cambi, messaggio) {
     const diario = store.leggi('diario', {});
     const v = vistaDi(d, diario);
-    const piano = conPianoGiorno(store.leggi('pianoSettimana', {}), d, { tipo: v.tipo, pizza: v.pizza, pranzo: v.scelte.pranzo ?? null, cena: v.scelte.cena ?? null, ...cambi });
+    // Pizza: il dolce deve essere uno di quelli ammessi (come in Oggi). Il dolce si scrive nel piano solo se già scelto o cambiato ora.
+    const ammessi = ctx.catalogo.menu.pizza.dolciAmmessi ?? [];
+    const c = { ...cambi };
+    if (c.pizza && c.dolce === undefined && v.scelte.dolce && !ammessi.includes(v.scelte.dolce)) c.dolce = ammessi[0] ?? null;
+    const dolce = c.dolce !== undefined ? { dolce: c.dolce } : v.origineDolce !== 'predefinito' ? { dolce: v.scelte.dolce ?? null } : {};
+    const piano = conPianoGiorno(store.leggi('pianoSettimana', {}), d, { tipo: v.tipo, pizza: v.pizza, pranzo: v.scelte.pranzo ?? null, cena: v.scelte.cena ?? null, ...dolce, ...c });
     let nuovoDiario = diario;
     if (diario[d]) {
-      const ammessi = ctx.catalogo.menu.pizza.dolciAmmessi ?? [];
-      const c = { ...cambi };
-      if (c.pizza && v.scelte.dolce && !ammessi.includes(v.scelte.dolce)) c.dolce = ammessi[0] ?? null;
       nuovoDiario = conScelta(diario, d, c, { tipo: v.tipo, pizza: v.pizza });
       // Come in Oggi (U6): avvisa se si perdono grammi modificati.
       const perse = vociPerse(v, vistaDi(d, nuovoDiario));
@@ -73,6 +75,11 @@ export async function monta(contenitore, ctx, rotta) {
           opzioni: [...o.map((id, i) => ({ valore: id, etichetta: lettere[i] ?? String(i + 1), tono: 'neutro' })), { valore: 'altra', etichetta: 'Altra…', tono: 'neutro' }],
           onCambio: (x) => { if (x === 'altra') { f.ricetta(slot, v); rinfresca(radice, disegna); } else cambia(d, { [slot]: x }, `${NOMI_GIORNI[g]}: ${slot} ${ctx.catalogo.ricette.get(x)?.nome ?? ''}`); } }));
     };
+    const dolciOpz = dolciSceglibili(ctx.catalogo, { pizza: v.pizza, corrente: v.scelte.dolce });
+    const selDolce = h('select', { class: 'md-campo piano__dolce', 'aria-label': `Dolce del ${NOMI_GIORNI[g]}`, onChange: (e) => cambia(d, { dolce: e.target.value || null }, `${NOMI_GIORNI[g]}: ${e.target.value ? 'dolce cambiato' : 'dolce tolto'}`) },
+      h('option', { value: '' }, 'Nessun dolce'),
+      dolciOpz.map((x) => h('option', { value: x.id, selected: v.scelte.dolce === x.id }, etichettaDolce(x))));
+    const schedaDolce = h('div', { class: 'piano__scelta' }, h('span', { class: 'piano__etichetta' }, 'Dolce'), selDolce);
     return h('article', { class: `md-card piano__giorno${d === oggi ? ' piano__giorno--oggi' : ''}`, dataset: { data: d } },
       h('div', { class: 'piano__testa' },
         h('a', { class: 'piano__nome', href: `#/oggi/${d}` }, `${NOMI_GIORNI[g]} ${formattaData(d, 'giorno-mese')}`),
@@ -81,7 +88,8 @@ export async function monta(contenitore, ctx, rotta) {
         segmentato({ etichetta: `Tipo ${NOMI_GIORNI[g]}`, valore: v.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }], onCambio: (t) => cambia(d, { tipo: t }, `${NOMI_GIORNI[g]}: giorno ${t}`) }),
         h('button', { class: 'oggi-pizza', type: 'button', role: 'checkbox', 'aria-checked': String(v.pizza), onClick: () => cambia(d, { pizza: !v.pizza }, v.pizza ? 'Pizza tolta' : `${NOMI_GIORNI[g]}: pizza`) },
           h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Pizza')),
-      v.pizza ? h('p', { class: 'md-secondario oggi-nota' }, 'Pranzo leggero e pizza a cena.') : [seg('pranzo'), seg('cena')]);
+      v.pizza ? h('p', { class: 'md-secondario oggi-nota' }, 'Pranzo leggero e pizza a cena.') : [seg('pranzo'), seg('cena')],
+      schedaDolce);
   }
 
   function disegna() {

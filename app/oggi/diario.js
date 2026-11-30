@@ -1,6 +1,7 @@
 // Vista del giorno e aggiornamenti del diario (SPEC §5.10). Modulo puro: niente DOM, niente store.
 import { calcolaVoci, sommaNutrienti, arrotonda } from '../nutrizione/calcolo.js';
 import { componiGiorno, sceltePredefinite, SLOT } from '../nutrizione/giornata.js';
+import { vociDolce } from '../nutrizione/pasti.js';
 import { obiettiviDelGiorno, confrontaObiettivi } from '../nutrizione/obiettivi.js';
 import { porzioniAggiustate, ripartisciKcalExtra } from '../nutrizione/aggiustamento-porzioni.js';
 import { giornoSettimana } from '../nucleo/date.js';
@@ -28,7 +29,10 @@ export function vistaGiorno(catalogo, diario, dataISO, {
   const dalPiano = {};
   if (pg?.pranzo) dalPiano.pranzo = pg.pranzo;
   if (pg?.cena) dalPiano.cena = pg.cena;
+  if (pg && pg.dolce !== undefined) dalPiano.dolce = pg.dolce;
   const scelte = { ...sceltePredefinite(catalogo, giorno), ...dalPiano, ...rec.scelte };
+  // Dolce giorno per giorno (G3b): diario > piano della settimana > dolce predefinito.
+  const origineDolce = rec.scelte?.dolce !== undefined ? 'diario' : pg && pg.dolce !== undefined ? 'piano' : 'predefinito';
   // Ricette o dolci che non esistono più (ricetta dell'utente eliminata, ricetta nascosta) non bloccano il giorno.
   const opzioniMenu = catalogo.menu.giorni.find((x) => x.giorno === giorno) ?? {};
   for (const slot of ['pranzo', 'cena']) {
@@ -73,11 +77,31 @@ export function vistaGiorno(catalogo, diario, dataISO, {
   const suggerisciFrutta = !!pr && !!ce && pr.stato !== 'saltato' && ce.stato !== 'saltato'
     && arrotonda(pr.totali.kcal, 0) < soglia && arrotonda(ce.totali.kcal, 0) < soglia;
   return {
-    data: dataISO, giorno, tipo, origineTipo, pizza, scelte, pasti, extra,
+    data: dataISO, giorno, tipo, origineTipo, origineDolce, pizza, scelte, pasti, extra,
     totali: { mangiato, proiezione, piano },
     obiettivi, confronto: confrontaObiettivi(proiezione, obiettivi), suggerisciFrutta,
   };
 }
+
+/** kcal di un dolce del piano (calcolate dal codice sulle sue voci). */
+export function kcalDolce(catalogo, dolceId) {
+  const voci = calcolaVoci(catalogo.alimenti, vociDolce(catalogo, dolceId));
+  return arrotonda(sommaNutrienti(voci.map((v) => v.nutrienti)).kcal, 0);
+}
+
+/**
+ * Dolci tra cui scegliere per un giorno (G3b): tutti quelli del piano, in un giorno pizza solo `menu.pizza.dolciAmmessi`
+ * (più quello già scelto, per non nasconderlo). → [{ id, nome, kcal }] (il "Nessun dolce" lo aggiunge l'interfaccia).
+ */
+export function dolciSceglibili(catalogo, { pizza = false, corrente = null } = {}) {
+  const ammessi = catalogo.menu?.pizza?.dolciAmmessi ?? [];
+  return catalogo.piano.dolci
+    .filter((d) => !pizza || ammessi.includes(d.id) || d.id === corrente)
+    .map((d) => ({ id: d.id, nome: d.nome, kcal: kcalDolce(catalogo, d.id) }));
+}
+
+/** Testo di un'opzione del selettore: "Nome · 171 kcal". */
+export const etichettaDolce = (d) => `${d.nome} · ${d.kcal} kcal`;
 
 /** Primo pasto ancora "previsto" nell'ordine della giornata, oppure null (striscia "Prossimo pasto", U2). */
 export function prossimoPasto(vista) {

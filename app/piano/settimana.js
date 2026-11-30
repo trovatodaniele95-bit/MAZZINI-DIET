@@ -1,5 +1,6 @@
 // Piano della settimana (F5, F6). Modulo puro: niente DOM, niente store.
-// Chiave `pianoSettimana`: { "AAAA-MM-GG": { pranzo: idRicetta|null, cena: idRicetta|null, tipo: 'ON'|'OFF', pizza: bool } }.
+// Chiave `pianoSettimana`: { "AAAA-MM-GG": { pranzo: idRicetta|null, cena: idRicetta|null, tipo: 'ON'|'OFF', pizza: bool, dolce?: idDolce|null } }.
+// `dolce` assente = dolce predefinito del piano; `null` = nessun dolce quel giorno (G3b).
 // Chiave `giorniOnAbituali`: array di 7 booleani, lunedì → domenica (F6).
 // Precedenza per ogni campo di un giorno: scelta esplicita nel diario > pianoSettimana > ON abituale / prima opzione del menù.
 import { aggiungiGiorni, giornoSettimana, GIORNI } from '../nucleo/date.js';
@@ -27,6 +28,8 @@ export function vocePiano(pianoSettimana, dataISO) {
     cena: typeof e.cena === 'string' ? e.cena : null,
     tipo: e.tipo === 'ON' ? 'ON' : e.tipo === 'OFF' ? 'OFF' : null,
     pizza: e.pizza === true,
+    // undefined = non scelto (vale il predefinito); null = nessun dolce; stringa = dolce scelto per quel giorno.
+    dolce: typeof e.dolce === 'string' ? e.dolce : e.dolce === null ? null : undefined,
   };
 }
 
@@ -40,8 +43,9 @@ export function pastiPianificati(pianoSettimana, menu, dataISO, { giorniOnAbitua
   const v = vocePiano(pianoSettimana, dataISO);
   const tipo = v?.tipo ?? tipoAbituale(giorniOnAbituali, dataISO);
   const pizza = !!v?.pizza;
-  if (pizza && menu?.pizza) return { tipo, pranzo: menu.pizza.pranzo, cena: menu.pizza.cena, pizza };
-  return { tipo, pranzo: v?.pranzo ?? g?.pranzo?.[0] ?? null, cena: v?.cena ?? g?.cena?.[0] ?? null, pizza };
+  const dolce = v?.dolce !== undefined ? { dolce: v.dolce } : {};
+  if (pizza && menu?.pizza) return { tipo, pranzo: menu.pizza.pranzo, cena: menu.pizza.cena, pizza, ...dolce };
+  return { tipo, pranzo: v?.pranzo ?? g?.pranzo?.[0] ?? null, cena: v?.cena ?? g?.cena?.[0] ?? null, pizza, ...dolce };
 }
 
 /** Nuovo pianoSettimana con i campi indicati aggiornati per `dataISO` (gli altri restano; giorno nuovo: OFF, nessuna scelta). */
@@ -49,12 +53,16 @@ export function conPianoGiorno(pianoSettimana, dataISO, campi) {
   if (!ISO.test(dataISO)) return pianoSettimana ?? {};
   const prima = vocePiano(pianoSettimana, dataISO) ?? { pranzo: null, cena: null, tipo: null, pizza: false };
   const v = { ...prima, ...campi };
-  return { ...pianoSettimana, [dataISO]: { pranzo: v.pranzo ?? null, cena: v.cena ?? null, tipo: v.tipo ?? 'OFF', pizza: !!v.pizza } };
+  return { ...pianoSettimana, [dataISO]: { pranzo: v.pranzo ?? null, cena: v.cena ?? null, tipo: v.tipo ?? 'OFF', pizza: !!v.pizza, ...(v.dolce !== undefined ? { dolce: v.dolce } : {}) } };
 }
 
-/** Allinea il piano a una vista del giorno (vistaGiorno): fotografa tipo, pizza, pranzo e cena effettivi. */
+/**
+ * Allinea il piano a una vista del giorno (vistaGiorno): fotografa tipo, pizza, pranzo e cena effettivi.
+ * Il dolce si fotografa solo se è stato scelto (diario o piano): il predefinito resta predefinito.
+ */
 export function conPianoDaVista(pianoSettimana, vista) {
-  return conPianoGiorno(pianoSettimana, vista.data, { tipo: vista.tipo, pizza: vista.pizza, pranzo: vista.scelte.pranzo ?? null, cena: vista.scelte.cena ?? null });
+  const dolce = vista.origineDolce && vista.origineDolce !== 'predefinito' ? { dolce: vista.scelte.dolce ?? null } : {};
+  return conPianoGiorno(pianoSettimana, vista.data, { tipo: vista.tipo, pizza: vista.pizza, pranzo: vista.scelte.pranzo ?? null, cena: vista.scelte.cena ?? null, ...dolce });
 }
 
 /** I 7 giorni (lunedì → domenica) a partire dal lunedì dato. */

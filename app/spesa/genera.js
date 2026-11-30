@@ -4,6 +4,7 @@ import { porzioniAggiustate, ripartisciKcalExtra } from '../nutrizione/aggiustam
 import { vociPasto, vociFisso, vociDolce, SLOT_FISSI } from '../nutrizione/pasti.js';
 import { GIORNI } from '../nucleo/date.js';
 import { limitaOspiti } from '../nucleo/migrazioni.js';
+import { dolciDellaSelezione } from './dolci.js';
 
 /** Persone di partenza (SPEC §4.8 'persone'): esattamente una principale. */
 export const PERSONE_PREDEFINITE = [
@@ -39,14 +40,17 @@ function grammiSpesa(x) {
 /**
  * generaSpesa(catalogo, richiesta) → {reparti: [{id, nome, voci}], totaleVoci}
  * `richiesta.kcalExtra` = mappa giorno → kcal di mantenimento (entrano nelle porzioni come l'aggiustamento, W2).
- * Tutte le persone mangiano pranzi e cene; pasti fissi e dolce solo la persona principale.
+ * Tutte le persone mangiano pranzi e cene; pasti fissi solo la persona principale.
+ * Dolci (G3b): `richiesta.dolci` = [{ giorno, dolceId, persone }], un dolce per giorno con le persone che lo mangiano
+ * (1 = solo la persona principale; le altre sono ospiti). Senza `dolci` vale il modo di prima: `includiDolce` + `dolceId`
+ * per ogni giorno con pasti scelti, solo per la persona principale.
  * Ogni pasto scelto può avere `ospiti` (0–12): ognuno mangia una porzione del piano (fattore 1) di quel pasto, ingredienti
  * compresi tutti. Le voci con ospiti portano `grammiOspiti` (la parte dei grammi lordi che serve agli ospiti).
  * Il risultato porta anche una proprietà NON enumerabile `bevande` (Set di id di alimenti in ml),
  * usata da testoWhatsApp; non fa parte del contratto dei dati e non altera i confronti in profondità.
  */
 export function generaSpesa(catalogo, richiesta) {
-  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, kcalExtra = {}, cenaON = 'piano' } = richiesta;
+  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dolci = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, kcalExtra = {}, cenaON = 'piano' } = richiesta;
   const acc = new Map();
   const aggiungi = (voce, molt, ospiti = 0) => {
     const e = acc.get(voce.alimentoId) ?? { lordo: 0, ospiti: 0, soloQb: true };
@@ -86,7 +90,13 @@ export function generaSpesa(catalogo, richiesta) {
     for (const g of giorni) {
       const tipo = tipi[g] ?? 'OFF';
       if (includiFissi) for (const slot of SLOT_FISSI) for (const v of vociFisso(catalogo, slot, tipo)) aggiungi(v, 1);
-      if (includiDolce && dolceId) for (const v of vociDolce(catalogo, dolceId)) aggiungi(v, 1);
+      if (!Array.isArray(dolci) && includiDolce && dolceId) for (const v of vociDolce(catalogo, dolceId)) aggiungi(v, 1);
+    }
+  }
+  // Dolci giorno per giorno: ogni persona oltre la prima è un ospite (stessa porzione), anche per un giorno senza pasti scelti.
+  if (Array.isArray(dolci)) {
+    for (const d of dolciDellaSelezione({ dolci })) {
+      for (const v of vociDolce(catalogo, d.dolceId)) aggiungi(v, 1, d.persone - 1);
     }
   }
 

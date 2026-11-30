@@ -4,6 +4,7 @@
 // (si copiano campi uno per uno) e anche l'import ignora tutto il resto.
 import { GIORNI } from '../nucleo/date.js';
 import { limitaOspiti, selezioneConOspiti } from './ospiti.js';
+import { dolciDellaSelezione } from './dolci.js';
 
 export const VERSIONE_PACCHETTO = 1;
 export const TIPO_PACCHETTO = 'mazzini-settimana';
@@ -35,8 +36,9 @@ function pulisciSelezione(sel) {
   return {
     pasti, tipi,
     persone: (Array.isArray(s.persone) ? s.persone : []).filter((x) => ID.test(x)).slice(0, 8),
-    includiFissi: s.includiFissi !== false, includiDolce: s.includiDolce === true,
-    dolceId: typeof s.dolceId === 'string' ? s.dolceId.slice(0, 60) : null,
+    includiFissi: s.includiFissi !== false,
+    // Dolci giorno per giorno (G3b); un pacchetto vecchio con `includiDolce` e `dolceId` diventa un dolce per ogni giorno con pasti.
+    dolci: dolciDellaSelezione({ ...s, pasti }).filter((d) => d.dolceId.length <= 60),
     // I pacchetti nuovi portano gli ospiti dentro ai pasti; quelli vecchi (senza il segno) hanno le persone scelte.
     ...(s.ospitiPerPasto === true ? { ospitiPerPasto: true } : {}),
   };
@@ -48,7 +50,7 @@ function puliscePiano(piano) {
   for (const [d, r] of Object.entries(piano).slice(0, 62)) {
     if (!ISO.test(d) || !èOggetto(r)) continue;
     const id = (x) => (typeof x === 'string' && x.length <= 80 ? x : null);
-    out[d] = { pranzo: id(r.pranzo), cena: id(r.cena), tipo: r.tipo === 'ON' ? 'ON' : 'OFF', pizza: r.pizza === true };
+    out[d] = { pranzo: id(r.pranzo), cena: id(r.cena), tipo: r.tipo === 'ON' ? 'ON' : 'OFF', pizza: r.pizza === true, ...(r.dolce === null || id(r.dolce) ? { dolce: id(r.dolce) } : {}) };
   }
   return out;
 }
