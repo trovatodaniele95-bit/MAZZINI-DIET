@@ -119,6 +119,45 @@ function dati() {
     const allen = await page.evaluate(() => JSON.parse(localStorage.getItem('md1:allenamenti')));
     segna(`${tema} F7 chiave allenamenti scritta`, allen?.[dopo]?.minuti === 52 && allen[dopo].tipi[0] === 'corsa', JSON.stringify(allen));
 
+    // --- Chiedi a Claude ---
+    await apri('#/oggi');
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+    await page.getByRole('button', { name: 'Chiedi a Claude' }).click();
+    await page.waitForSelector('.claude-rapide');
+    segna(`${tema} U26 quattro domande rapide`, (await page.locator('.claude-rapide .md-chip').count()) === 4);
+    await foto('claude');
+    await page.getByRole('button', { name: 'Com\'è andata la settimana?' }).click();
+    const dom = await page.inputValue('#claude-domanda');
+    segna(`${tema} U26 la chip precompila la domanda`, /Com'è andata la settimana/.test(dom), dom);
+    await page.locator('.claude-dettagli summary').click();
+    const anteprimaTesto = await page.locator('.claude-anteprima').innerText();
+    segna(`${tema} U26 anteprima con sezione SETTIMANE`, /== SETTIMANE ==/.test(anteprimaTesto) && /aderenza/.test(anteprimaTesto));
+    segna(`${tema} U26 riga "Include:"`, /Include: obiettivi di oggi/.test(await page.locator('.claude-inclusioni').innerText()));
+    const alt = await page.locator('.claude-rapide .md-chip').first().evaluate((e) => e.getBoundingClientRect().height);
+    segna(`${tema} U26 chip >= 44 px`, alt >= 44, `${alt}px`);
+    await page.getByRole('button', { name: 'Nuova ricetta' }).click();
+    await page.fill('#claude-ingredienti', 'zucchine, tonno');
+    const testoRicetta = await page.locator('.claude-anteprima').innerText();
+    segna(`${tema} F17 prompt ricetta con ingredienti e formato`, /Ingredienti che ho: zucchine, tonno/.test(testoRicetta) && /```json/.test(testoRicetta) && /pasta-semola/.test(testoRicetta));
+    await foto('claude-ricetta');
+    await page.getByRole('button', { name: 'Copia testo' }).click();
+    await page.waitForTimeout(200);
+    segna(`${tema} U13 pulsante diventa "Copiato ✓"`, (await page.getByRole('button', { name: 'Copiato ✓' }).count()) === 1);
+    const ric = { nome: 'Pasta tonno e zucchine', categoria: 'primi', pasti: ['pranzo', 'cena'], cucina: 'italiana', tag: ['pasta', 'pesce-scatola', 'veloce'], tempoMin: 20,
+      procedimento: 'Cuoci la pasta. Salta le zucchine con l\'olio. Unisci il tonno e servi.',
+      ingredienti: [{ alimentoId: 'pasta-semola', grammi: 85, ruolo: 'A' }, { alimentoId: 'tonno-naturale', grammi: 160, ruolo: 'B' }, { alimentoId: 'zucchine', grammi: 250, ruolo: 'C' }, { alimentoId: 'olio-evo', grammi: 10, ruolo: 'D' }] };
+    await page.getByRole('button', { name: 'Importa ricetta da Claude' }).click();
+    await page.fill('#claude-incolla', 'Ecco:\n```json\n' + JSON.stringify(ric) + '\n```');
+    await page.waitForTimeout(200);
+    const esitoTesto = await page.locator('.claude-esito').innerText();
+    segna(`${tema} F17 anteprima ricetta importata con macro`, /Pasta tonno e zucchine/.test(esitoTesto) && /kcal · P/.test(esitoTesto), esitoTesto.replace(/\n/g, ' ').slice(0, 140));
+    await foto('claude-importa');
+    await page.getByRole('button', { name: 'Salva tra le mie ricette' }).click();
+    await page.waitForTimeout(300);
+    const ru = await page.evaluate(() => JSON.parse(localStorage.getItem('md1:ricette-utente')));
+    segna(`${tema} F17 ricetta salvata in ricette-utente`, ru?.aggiunte?.length === 1 && ru.aggiunte[0].fonte === 'utente', ru?.aggiunte?.[0]?.id);
+    await page.fill('#claude-incolla', 'x').catch(() => {});
+
     segna(`${tema} nessun errore di pagina`, errori.length === 0, errori.slice(0, 2).join(' | '));
     await context.close();
   }

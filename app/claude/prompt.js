@@ -5,6 +5,68 @@ import { confrontaObiettivi } from '../nutrizione/obiettivi.js';
 
 export const LIMITE_URL = 14000;
 export const DOMANDA_PREDEFINITA = 'Dimmi se la giornata va bene e cosa posso migliorare.';
+export const DOMANDE_PREDEFINITE = {
+  settimana: 'Com\'è andata la settimana? Cosa devo correggere?',
+  stasera: 'Cosa posso mangiare stasera per chiudere la giornata negli obiettivi?',
+  ricetta: 'Proponimi una ricetta nuova con questi vincoli.',
+};
+
+/** Domande rapide del foglio (U26): precompilano la domanda e scelgono la modalità. */
+export const DOMANDE_RAPIDE = [
+  { id: 'stasera', etichetta: 'Cosa mangio stasera?', modalita: 'stasera', domanda: DOMANDE_PREDEFINITE.stasera },
+  { id: 'settimana', etichetta: 'Com\'è andata la settimana?', modalita: 'settimana', domanda: DOMANDE_PREDEFINITE.settimana },
+  { id: 'sostituisci', etichetta: 'Sostituisci questo pasto', modalita: 'giornata', domanda: 'Voglio sostituire un pasto di oggi con qualcosa di simile per kcal e proteine: cosa mi proponi?' },
+  { id: 'ricetta', etichetta: 'Nuova ricetta', modalita: 'ricetta', domanda: DOMANDE_PREDEFINITE.ricetta },
+];
+
+const domandaDi = (dati) => String(dati.domanda ?? '').trim() || DOMANDE_PREDEFINITE[dati.modalita] || DOMANDA_PREDEFINITA;
+
+const CATEGORIE_RICETTA = 'primi, legumi, secondi, veloci';
+const CUCINE_RICETTA = 'italiana, mediterranea, greca, mediorientale, asiatica, indiana, messicana, altra';
+const TAG_RICETTA = 'carne-bianca, carne-rossa, pesce-magro, pesce-grasso, pesce-scatola, uova, latticini, vegetale, legumi, pasta, riso, cereali, pane, patate, gnocchi, veloce, forno, padella, griglia, umido, zuppa, insalata, piatto-freddo, da-portare, piccante, inverno, estate';
+
+/** Righe della sezione SETTIMANE (modalità "settimana"). */
+function righeSettimana(st) {
+  const righe = [];
+  for (const w of st.settimane) {
+    const inizio = formattaData(w.inizio, 'giorno-mese');
+    if (!w.giorniRegistrati) { righe.push(`Sett. dal ${inizio}: nessun pasto segnato`); continue; }
+    const m = w.medie;
+    righe.push(`Sett. dal ${inizio}: ${m ? `${formattaNumero(m.kcal)} kcal medie · P ${formattaMacro(m.proteine)} · C ${formattaMacro(m.carboidrati)} · G ${formattaMacro(m.grassi)} · Fibre ${formattaMacro(m.fibre)} · ` : ''}${w.giorniRegistrati} giorni registrati (${w.giorniON} ON) · pasti: ${w.pasti.mangiato} mangiati, ${w.pasti.saltato} saltati, ${w.pasti.previsto} non segnati, ${w.pasti.modificati} con grammi modificati${w.aderenza !== null ? ` · aderenza ${w.aderenza}%` : ''}`);
+  }
+  if (st.aderenza !== null) righe.push(`Aderenza al piano nelle ultime 2 settimane: ${st.aderenza}%`);
+  const s = st.sintesi;
+  const parti = [];
+  if (s?.pesoMedio != null) parti.push(`peso medio ${num(s.pesoMedio, 1)} kg`);
+  if (s?.variazioneSettimanale != null) parti.push(`${num(s.variazioneSettimanale, 2)} kg/sett.`);
+  if (s?.deltaVita != null) parti.push(`vita ${num(s.deltaVita, 1)} cm nel periodo`);
+  if (parti.length) righe.push(`Misure: ${parti.join(' · ')}`);
+  if (st.stima) righe.push(`Fabbisogno stimato (indicativo, 7.700 kcal/kg): circa ${formattaNumero(st.stima.stima)} kcal al giorno`);
+  return righe;
+}
+
+function righeRicetta(dati) {
+  const r = dati.richiesta;
+  const pasto = r.pasto === 'cena' ? 'cena' : 'pranzo';
+  return [
+    `Pasto: ${pasto} di un giorno ${r.tipo}`,
+    `Ingredienti che ho: ${r.ingredienti.length ? r.ingredienti.join(', ') : 'nessun vincolo'}`,
+    `Tempo massimo: ${r.tempoMin ? `${r.tempoMin} minuti` : 'nessun vincolo'}`,
+    'Il pasto deve stare tra 550 e 700 kcal con almeno 30 g di proteine, con una proteina (ruolo B), un carboidrato in tabella A, una verdura e un condimento.',
+  ];
+}
+
+function righeFormato(dati) {
+  const a = dati.alimenti ?? {};
+  return [
+    'Rispondi con UNA ricetta in un blocco ```json con questi campi:',
+    `nome (testo), categoria (${CATEGORIE_RICETTA}), pasti (["pranzo"], ["cena"] o entrambi), cucina (${CUCINE_RICETTA}), tag (almeno 2 tra: ${TAG_RICETTA}), tempoMin (intero), procedimento (da 2 a 4 frasi, ognuna chiusa da un punto), ingredienti: [{"alimentoId": "...", "grammi": numero, "ruolo": "A|B|C|D|extra"}].`,
+    'Per ingredienti a piacere usa {"alimentoId": "...", "grammi": 0, "ruolo": "extra", "qb": true}.',
+    'Ruoli: A = carboidrato (solo gli id elencati in A), B = proteina, C = verdura, D = condimento, extra = il resto.',
+    'Usa SOLO questi alimentoId:',
+    ...['A', 'B', 'C', 'D', 'extra'].map((k) => `${k}: ${(a[k] ?? []).join(', ')}`),
+  ];
+}
 
 const PREFISSI = { claude: 'claude://claude.ai/new?q=', https: 'https://claude.ai/new?q=' };
 
@@ -67,11 +129,12 @@ export function costruisciPrompt(dati, { livello = 3 } = {}) {
   const nome = String(dati.profilo?.nome ?? '').trim();
   const o = dati.obiettivi;
   const c = confrontaObiettivi(dati.totaliPrevisto, o);
-  const domanda = String(dati.domanda ?? '').trim() || DOMANDA_PREDEFINITA;
+  const domanda = domandaDi(dati);
+  const modalita = dati.modalita ?? 'giornata';
 
   const intro = `${nome ? `Ciao Claude! Sono ${nome} e uso` : 'Ciao Claude! Uso'} l'app Mazzini Diet per seguire il mio piano alimentare (ricomposizione corporea). Ecco il riepilogo; rispondi in italiano.`;
 
-  const sezioni = [
+  const giornata = [
     ['== GIORNATA ==', [
       `Data: ${formattaData(dati.data, 'lungo').toLowerCase()} · giorno ${dati.tipo}`,
       `Obiettivi: ${formattaNumero(o.kcal[0])}–${formattaNumero(o.kcal[1])} kcal · proteine ${formattaNumero(o.proteine[0])}–${formattaNumero(o.proteine[1])} g · carboidrati ~${formattaMacro(o.carboidrati)} g · grassi ~${formattaMacro(o.grassi)} g · fibre ≥ ${formattaNumero(o.fibreMin)} g`,
@@ -83,7 +146,19 @@ export function costruisciPrompt(dati, { livello = 3 } = {}) {
       `Rispetto agli obiettivi (previsto): kcal ${c.kcal} · proteine ${c.proteine} · carboidrati ${c.carboidrati} · grassi ${c.grassi} · fibre ${c.fibre}`,
     ]],
   ];
-  if (lv >= 1) {
+  let sezioni = giornata;
+  if (modalita === 'settimana') {
+    sezioni = [giornata[0], ['== SETTIMANE ==', righeSettimana(dati.settimana)]];
+  } else if (modalita === 'ricetta') {
+    sezioni = [['== RICHIESTA ==', righeRicetta(dati)], ['== FORMATO DELLA RISPOSTA ==', righeFormato(dati)]];
+  } else if (modalita === 'stasera') {
+    const r = dati.rimanente;
+    sezioni = [...giornata, ['== RIMANENTE OGGI ==', [
+      `Mi restano ${formattaNumero(r.kcal[0])}–${formattaNumero(r.kcal[1])} kcal e ${formattaNumero(r.proteine[0])}–${formattaNumero(r.proteine[1])} g di proteine; fibre ancora da raggiungere: ${formattaNumero(r.fibre)} g`,
+      ...(dati.dispensa?.length ? [`In dispensa: ${dati.dispensa.map((d) => `${d.nome} ${formattaQuantita(d.grammi)}`).join(', ')}`] : []),
+    ]]];
+  }
+  if (lv >= 1 && modalita !== 'ricetta') {
     const righeDati = righeUltimiDati(dati, lv);
     if (righeDati.length) sezioni.push(['== ULTIMI DATI ==', righeDati]);
     const profilo = righeProfilo(dati.profilo);
@@ -122,7 +197,7 @@ export function promptAdattato(dati, { limite = LIMITE_URL, schema = 'claude' } 
     const testo = costruisciPrompt(dati, { livello });
     if (entra(testo, limite)) return { testo, url: linkClaude(testo, { schema }), livello, troncato: false };
   }
-  const domanda = Array.from(String(dati.domanda ?? '').trim() || DOMANDA_PREDEFINITA);
+  const domanda = Array.from(domandaDi(dati));
   const con = (k) => costruisciPrompt({
     ...dati,
     domanda: k >= domanda.length ? domanda.join('') : `${domanda.slice(0, k).join('')}…`,

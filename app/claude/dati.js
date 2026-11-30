@@ -3,6 +3,22 @@ import { vistaGiorno } from '../oggi/diario.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { lunediDi } from '../nucleo/date.js';
 import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana } from '../salute/aggiustamento.js';
+import { statisticheSettimanali, aderenzaRecente, stimaFabbisogno, sintesiMisure } from '../progressi/statistiche.js';
+
+export const MODALITA = ['giornata', 'settimana', 'stasera', 'ricetta'];
+
+/** Elenco degli alimenti ammessi per una ricetta, per ruolo: {A: [id], B: [id], C, D, extra}. */
+export function alimentiPerRuolo(catalogo) {
+  const righeA = new Set((catalogo.piano?.tabelle?.A ?? []).map((x) => x.alimentoId));
+  const out = { A: [], B: [], C: [], D: [], extra: [] };
+  for (const a of catalogo.alimenti.values()) {
+    const c = a.categoria;
+    if (c === 'A') (righeA.has(a.id) ? out.A : out.extra).push(a.id);
+    else if (c === 'B' || c === 'C' || c === 'D') out[c].push(a.id);
+    else out.extra.push(a.id);
+  }
+  return out;
+}
 
 const SERIE = ['peso', 'vita', 'passi', 'sonnoMin', 'massaGrassa'];
 
@@ -25,7 +41,7 @@ function mediaPesoSettimana(giorni, oggi) {
  * costruisciDatiPrompt({catalogo, oggi, diario, misure, profilo, impostazioni, domanda}) → DatiPrompt.
  * misure = il campo `giorni` della chiave `misure` (SPEC §4.8). Il profilo tiene solo i campi compilati.
  */
-export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {}, profilo = {}, impostazioni = {}, domanda = '' }) {
+export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {}, profilo = {}, impostazioni = {}, domanda = '', modalita = 'giornata', dispensa = [], richiesta = {} }) {
   const vista = vistaGiorno(catalogo, diario, oggi, { aggiustamentoKcal: impostazioni.aggiustamentoKcal ?? 0 });
   const giorni = misure ?? {};
   const compilato = (x) => x !== null && x !== undefined && String(x).trim() !== '';
@@ -37,7 +53,31 @@ export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {},
   for (const campo of SERIE) misureDati[campo] = serie(giorni, campo);
   misureDati.mediaPesoSettimana = mediaPesoSettimana(giorni, oggi);
 
+  const extra = {};
+  if (modalita === 'settimana') {
+    const settimane = statisticheSettimanali(catalogo, diario, { oggi, settimane: 4, aggiustamentoKcal: impostazioni.aggiustamentoKcal ?? 0 });
+    extra.modalita = modalita;
+    extra.settimana = {
+      settimane, aderenza: aderenzaRecente(settimane), sintesi: sintesiMisure({ giorni }), stima: stimaFabbisogno(settimane, { giorni }),
+    };
+  } else if (modalita === 'stasera') {
+    const o = vista.obiettivi;
+    const m = vista.totali.mangiato;
+    const resto = (v, [a, b]) => [Math.max(0, Math.round(a - v)), Math.max(0, Math.round(b - v))];
+    extra.modalita = modalita;
+    extra.rimanente = { kcal: resto(m.kcal, o.kcal), proteine: resto(m.proteine, o.proteine), fibre: Math.max(0, Math.round(o.fibreMin - m.fibre)) };
+    extra.dispensa = (dispensa ?? []).map((d) => ({ nome: catalogo.alimenti.get(d.alimentoId)?.nome ?? d.alimentoId, grammi: d.grammi })).filter((d) => d.nome);
+  } else if (modalita === 'ricetta') {
+    extra.modalita = modalita;
+    extra.richiesta = {
+      ingredienti: (richiesta.ingredienti ?? []).map(String).filter(Boolean), tempoMin: richiesta.tempoMin ?? null,
+      tipo: richiesta.tipo === 'ON' || richiesta.tipo === 'OFF' ? richiesta.tipo : vista.tipo, pasto: richiesta.pasto === 'cena' ? 'cena' : 'pranzo',
+    };
+    extra.alimenti = alimentiPerRuolo(catalogo);
+  }
+
   return {
+    ...extra,
     profilo: profiloPulito,
     data: oggi,
     tipo: vista.tipo,
