@@ -157,6 +157,8 @@ async function statoPagina(page) {
     tema = schema;
     const ctx = await browser.newContext(opzioniIphone({ colorScheme: schema, deviceScaleFactor: 1 }));
     const page = await ctx.newPage();
+    // i toast (anche l'avviso "dati cancellati" dopo ogni azzeramento della prova) non devono intercettare i tocchi dello script
+    await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const st = document.createElement('style'); st.textContent = '.md-toast-contenitore, .md-toast-contenitore *{pointer-events:none!important}'; document.head.appendChild(st); }); });
     await page.addInitScript(() => { window.__condivisi = []; window.__aperti = []; navigator.share = async (d) => { window.__condivisi.push(d); }; window.open = (u) => { window.__aperti.push(u); return null; };
       try { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.__copiato = t; }, readText: async () => window.__appunti ?? '' }, configurable: true }); } catch (e) { /* */ } });
 
@@ -566,4 +568,5 @@ async function statoPagina(page) {
   for (const n of risultati.note) console.log(n);
   await browser.close();
   server.ferma();
+  if (risultati.note.some((n) => n.startsWith('FLUSSO '))) process.exit(1); // almeno un flusso è fallito
 })().catch((e) => { console.error(e); process.exit(1); });

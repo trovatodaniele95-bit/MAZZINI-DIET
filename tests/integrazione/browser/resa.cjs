@@ -2,14 +2,15 @@
 // NON fa parte di `npm test` (il nome non finisce in .test.js) e non è una dipendenza dell'app:
 // richiede Playwright con Chromium già installati nella macchina di chi verifica.
 // Uso (dalla radice del repository):
-//   python3 -m http.server 8000 &          (serve la radice)
+//   (il server locale parte da solo su una porta libera)
 //   node tests/integrazione/browser/resa.cjs [cartella-screenshot]
 // Esce con 1 se almeno un controllo fallisce. Stampa una riga "PASSA"/"FALLISCE" per ciascun problema.
 const { chromium } = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs');
 
-const BASE = process.env.MD_BASE ?? 'http://localhost:8000/app/';
+const { avviaServer } = require('./aiuti-browser.cjs');
+let BASE;
 const CARTELLA = process.argv[2] ?? null;
 if (CARTELLA) fs.mkdirSync(CARTELLA, { recursive: true });
 
@@ -17,6 +18,8 @@ const esiti = [];
 const segna = (id, ok, dettaglio = '') => esiti.push({ id, ok, dettaglio });
 
 (async () => {
+  const server = process.env.MD_BASE ? { base: process.env.MD_BASE, ferma() {} } : await avviaServer();
+  BASE = process.env.MD_BASE ?? `${server.base}app/`;
   const browser = await chromium.launch();
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await context.newPage();
@@ -128,6 +131,7 @@ const segna = (id, ok, dettaglio = '') => esiti.push({ id, ok, dettaglio });
   await foto('V11-costruttore');
 
   await browser.close();
+  server.ferma();
   for (const e of esiti) console.log(`${e.ok ? 'PASSA    ' : 'FALLISCE '} ${e.id}  ${e.dettaglio}`);
   if (errori.length) console.log('Errori di pagina:\n  ' + errori.join('\n  '));
   process.exit(esiti.every((e) => e.ok) ? 0 : 1);
