@@ -285,7 +285,7 @@ export async function monta(contenitore, ctx) {
     return h('section', { class: `md-card pr-scheda pr-mant${promemoria.dovuto ? ' pr-mant--promemoria' : ''}`, 'aria-label': 'Mantenimento' },
       h('h3', { class: 'pr-scheda__titolo' }, 'Mantenimento'),
       attivo
-        ? h('p', {}, `In mantenimento fino a ${formattaData(mant.fino, 'breve')} (${resta} ${resta === 1 ? 'giorno' : 'giorni'}, oggi compreso): +${mant.kcal} kcal sull'obiettivo.`)
+        ? h('p', {}, `In mantenimento fino a ${formattaData(mant.fino, 'breve')} (${resta} ${resta === 1 ? 'giorno' : 'giorni'}, oggi compreso): +${mant.kcal} kcal sull'obiettivo e sulle porzioni.`)
         : h('p', { class: 'md-secondario' }, promemoria.dovuto
           ? `Sono passate ${promemoria.settimane} settimane dall'${mant.storico.length ? 'ultimo mantenimento' : 'inizio del piano'}: valuta 1–2 settimane a +${mant.kcal} kcal.`
           : `Ogni 8–12 settimane il piano prevede 1–2 settimane a +${mant.kcal} kcal, senza toccare lo storico degli aggiustamenti.`),

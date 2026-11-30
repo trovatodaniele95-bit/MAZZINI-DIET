@@ -25,6 +25,7 @@ export function opzioniVista(store, quando) {
   return {
     aggiustamentoKcal: aggiustamentoAl(imp, quando),
     kcalObiettivoExtra: mant,
+    kcalPorzioniExtra: mant,
     pianoSettimana: store.leggi('pianoSettimana', {}),
     giorniOnAbituali: normalizzaAbituali(store.leggi('giorniOnAbituali', null)),
     aggiustaPorzioni: true,

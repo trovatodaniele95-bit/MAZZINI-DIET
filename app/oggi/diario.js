@@ -12,12 +12,13 @@ const conRuolo = (voci) => voci.map((v) => ({ ruolo: 'extra', qb: false, aggiunt
  * Vista di un giorno: pasti composti dal piano, grammi modificati, stati, extra, totali e confronto con gli obiettivi.
  * Opzioni (tutte facoltative; senza, il comportamento è quello di sempre):
  * - aggiustamentoKcal: sposta l'intervallo obiettivo; con `aggiustaPorzioni` entra anche nelle porzioni di pranzo e cena (F24).
- * - kcalObiettivoExtra: kcal da sommare solo agli obiettivi (mantenimento, F20).
+ * - kcalObiettivoExtra: kcal da sommare agli obiettivi (mantenimento, F20).
+ * - kcalPorzioniExtra: kcal che, come l'aggiustamento, entrano anche nelle porzioni di pranzo e cena (mantenimento, W2).
  * - pianoSettimana, giorniOnAbituali: valori predefiniti del giorno quando il diario non ha una scelta esplicita (F5, F6).
  * - cenaON: 'piano' | 'scalata' (F3).
  */
 export function vistaGiorno(catalogo, diario, dataISO, {
-  aggiustamentoKcal = 0, kcalObiettivoExtra = 0, pianoSettimana = null, giorniOnAbituali = null, aggiustaPorzioni = false, cenaON = 'piano',
+  aggiustamentoKcal = 0, kcalObiettivoExtra = 0, kcalPorzioniExtra = 0, pianoSettimana = null, giorniOnAbituali = null, aggiustaPorzioni = false, cenaON = 'piano',
 } = {}) {
   const giorno = giornoSettimana(dataISO);
   const rec = diario?.[dataISO] ?? {};
@@ -40,7 +41,7 @@ export function vistaGiorno(catalogo, diario, dataISO, {
   const pizza = pizzaVoluta && catalogo.ricette.has(catalogo.menu.pizza.pranzo) && catalogo.ricette.has(catalogo.menu.pizza.cena);
   const comp = componiGiorno(catalogo, { giorno, tipo, pranzoId: scelte.pranzo, cenaId: scelte.cena, dolceId: scelte.dolce, pizza, cenaON });
 
-  const extraKcal = aggiustaPorzioni && !pizza ? ripartisciKcalExtra(aggiustamentoKcal) : { pranzo: 0, cena: 0 };
+  const extraKcal = aggiustaPorzioni && !pizza ? ripartisciKcalExtra(aggiustamentoKcal + kcalPorzioniExtra) : { pranzo: 0, cena: 0 };
   const pasti = comp.pasti.map((p0) => {
     const o = rec.pasti?.[p0.slot] ?? {};
     const p = !o.voci && extraKcal[p0.slot] ? porzioniAggiustate(p0, extraKcal[p0.slot], catalogo, catalogo.piano) : p0;

@@ -37,12 +37,13 @@ function grammiSpesa(x) {
 
 /**
  * generaSpesa(catalogo, richiesta) → {reparti: [{id, nome, voci}], totaleVoci}
+ * `richiesta.kcalExtra` = mappa giorno → kcal di mantenimento (entrano nelle porzioni come l'aggiustamento, W2).
  * Tutte le persone mangiano pranzi e cene; pasti fissi e dolce solo la persona principale.
  * Il risultato porta anche una proprietà NON enumerabile `bevande` (Set di id di alimenti in ml),
  * usata da testoWhatsApp; non fa parte del contratto dei dati e non altera i confronti in profondità.
  */
 export function generaSpesa(catalogo, richiesta) {
-  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, cenaON = 'piano' } = richiesta;
+  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, kcalExtra = {}, cenaON = 'piano' } = richiesta;
   const acc = new Map();
   const aggiungi = (voce, molt) => {
     const e = acc.get(voce.alimentoId) ?? { lordo: 0, soloQb: true };
@@ -58,11 +59,11 @@ export function generaSpesa(catalogo, richiesta) {
   const principale = persone.find((p) => p.principale);
   const moltPrincipale = principale ? fattorePersona(principale) : 0;
   const moltAltri = moltiplicatorePersone(persone) - moltPrincipale;
-  const extraGiorno = ripartisciKcalExtra(Number(aggiustamentoKcal) || 0);
   for (const sel of pasti) {
     const tipo = tipi[sel.giorno] ?? 'OFF';
     const base = vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON });
-    const extra = extraGiorno[sel.pasto] ?? 0;
+    // Come Oggi: aggiustamento + kcal del mantenimento di quel giorno (kcalExtra: { lun: 300, … }) → porzioni di pranzo e cena.
+    const extra = ripartisciKcalExtra((Number(aggiustamentoKcal) || 0) + (Number(kcalExtra?.[sel.giorno]) || 0))[sel.pasto] ?? 0;
     if (!extra || !moltPrincipale) {
       for (const v of base) aggiungi(v, moltAltri + moltPrincipale);
       continue;

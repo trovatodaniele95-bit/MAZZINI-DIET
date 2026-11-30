@@ -89,7 +89,7 @@ for (const [nome, imp] of [['senza aggiustamento', {}], ['+150 kcal', { aggiusta
 
 /* ---------- W2: mantenimento solo sull'obiettivo ---------- */
 
-test('W2: in mantenimento (+300) le porzioni di pranzo e cena crescono come con un aggiustamento di +300 (F20 coerente con F24)', { todo: 'W2' }, () => {
+test('W2: in mantenimento (+300) le porzioni di pranzo e cena crescono come con un aggiustamento di +300 (F20 coerente con F24)', () => {
   const mant = storeCon({ pianoSettimana: pianoLun(), mantenimento: { inizio: LUN, fino: aggiungiGiorni(LUN, 6), kcal: 300 } });
   const agg = storeCon({ pianoSettimana: pianoLun(), impostazioni: { aggiustamentoKcal: 300 } });
   const vM = vistaGiorno(cat, {}, LUN, opzioniVista(mant, LUN));
@@ -99,7 +99,7 @@ test('W2: in mantenimento (+300) le porzioni di pranzo e cena crescono come con 
     `proiezione in mantenimento ${arrotonda(vM.totali.proiezione.kcal, 0)} kcal contro obiettivo ${vM.obiettivi.kcal.join('–')}`);
 });
 
-test('W2: la Spesa di un giorno di mantenimento compra i grammi che Oggi mostra (kcalExtra per giorno della settimana)', { todo: 'W2' }, () => {
+test('W2: la Spesa di un giorno di mantenimento compra i grammi che Oggi mostra (kcalExtra per giorno della settimana)', () => {
   const store = storeCon({ pianoSettimana: pianoLun(), mantenimento: { inizio: LUN, fino: aggiungiGiorni(LUN, 6), kcal: 300 } });
   const oggi = vistaGiorno(cat, {}, LUN, opzioniVista(store, LUN));
   const spesa = grammiSpesaDalPiano(store, LUN, { kcalExtra: { lun: 300 } });

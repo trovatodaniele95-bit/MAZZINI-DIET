@@ -1,7 +1,8 @@
 // Opzioni di vistaGiorno per data (W1, W2): aggiustamento e mantenimento valgono dalla data in cui sono stati applicati.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aggiustamentoAl } from '../../app/oggi/opzioni.js';
+import { aggiustamentoAl, opzioniVista } from '../../app/oggi/opzioni.js';
+import { creaStore, backendMemoria } from '../../app/nucleo/store.js';
 
 const imp = (aggiustamentoKcal, storicoAggiustamenti) => ({ aggiustamentoKcal, storicoAggiustamenti });
 
@@ -29,4 +30,15 @@ test('aggiustamentoAl: un azzeramento senza traccia non inventa un aggiustamento
   const i = imp(0, [{ data: '2026-11-10', deltaKcal: 150 }]);
   assert.equal(aggiustamentoAl(i, '2026-11-05'), 0);
   assert.equal(aggiustamentoAl(i, '2026-11-30'), 0);
+});
+
+test('opzioniVista: il mantenimento entra in obiettivo e porzioni solo nei giorni del periodo (W2)', () => {
+  const store = creaStore({ backend: backendMemoria() });
+  store.scrivi('mantenimento', { inizio: '2026-11-30', fino: '2026-12-02', kcal: 300 });
+  const dentro = opzioniVista(store, '2026-12-01');
+  const fuori = opzioniVista(store, '2026-12-03');
+  assert.equal(dentro.kcalObiettivoExtra, 300);
+  assert.equal(dentro.kcalPorzioniExtra, 300);
+  assert.equal(fuori.kcalObiettivoExtra, 0);
+  assert.equal(fuori.kcalPorzioniExtra, 0);
 });
