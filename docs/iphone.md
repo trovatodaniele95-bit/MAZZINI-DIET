@@ -15,11 +15,13 @@ Serve Safari (non Chrome o altri browser: su iPhone installano solo da Safari).
 ## 2. Primo avvio
 
 - Al primo avvio compare la schermata **Benvenuto** (tre passi: giorni OFF e ON, data di inizio del piano, dati sul telefono). Puoi completarla o toccare **Salta**. Poi si apre la scheda **Oggi**. Il piano è già caricato; non serve creare nulla.
-- Scegli il tema dall'ingranaggio in alto a destra → **Tema** (Automatico, Chiaro o Scuro).
+- L'aspetto (chiaro o scuro) segue quello dell'iPhone: si cambia da **Impostazioni di iPhone → Schermo e luminosità**. Nell'app non c'è un selettore del tema.
 - Controlla il **Profilo** nelle stesse Impostazioni: nome, altezza e anno di nascita restano solo su questo iPhone.
 - In **Piano e attività** imposta la data di inizio del piano.
 
-Le schede in basso sono cinque: **Oggi**, **Costruttore**, **Ricette**, **Spesa**, **Progressi**.
+Le schede in basso sono cinque: **Oggi**, **Costruttore** (icona di un piatto), **Ricette**, **Spesa**, **Progressi**. La scheda aperta ha l'icona piena ed etichetta in grassetto.
+
+Per tornare indietro usa la freccia in alto a sinistra, oppure scorri dal bordo sinistro dello schermo. Il testo grande di iPhone è supportato fino al limite dell'app.
 
 ## 3. Uso offline
 

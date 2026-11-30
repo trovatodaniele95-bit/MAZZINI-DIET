@@ -10,6 +10,12 @@ Mazzini Diet è una piccola app (PWA) per seguire il piano alimentare: cosa mang
 ## Funzioni principali
 
 - **Benvenuto (primo avvio).** Al primo avvio compaiono tre schermate brevi: cosa sono i giorni OFF e ON, la data di inizio del piano e il fatto che i dati restano sul telefono. Si può saltare con il pulsante **Salta**. Non compare più dopo la prima volta.
+- **Aspetto.** L'app segue il chiaro o lo scuro di iPhone (Impostazioni di iPhone → Schermo e luminosità). Non c'è un selettore del tema nell'app.
+- **Navigazione.** La barra in basso ha icone piene per la scheda aperta. Indietro è sempre in alto a sinistra e si può tornare indietro anche scorrendo dal bordo sinistro. Ogni scheda ricorda dove eri.
+- **Spesa.** Le voci sono tre: **Pasti**, **Lista** e **Dispensa**. Le voci **Persone** e **Condivisione** stanno nel menu **…**.
+- **Oggi, foglio "Altro".** Contiene **Copia da…** e **Fuori casa**.
+- **Avvisi.** Restano sullo schermo almeno 5 secondi e si fermano quando li tocchi.
+- **Testo grande.** Il testo grande di iPhone è supportato fino al limite dell'app.
 - **Oggi.** È la schermata di ogni giorno: pasti, porzioni, extra e calorie. Dalla testata si apre la vista **Settimana**.
 - **Settimana (Oggi → Settimana).** Mostra sette giorni insieme: per ogni giorno si vede se è ON o OFF, pranzo e cena, pizza. Si cambia settimana con le frecce e compare un riepilogo con gli avvisi sul piano. Da qui si prepara anche la spesa della settimana.
 - **Da fare oggi.** Una card in Oggi con i promemoria del giorno (per esempio misure, backup, spesa). Ogni voce si può rimandare; nessuna notifica viene inviata.
