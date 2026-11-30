@@ -2,6 +2,7 @@
 import { aggiungiGiorni } from '../nucleo/date.js';
 import { vistaGiorno } from '../oggi/diario.js';
 import { arrotonda } from '../nutrizione/calcolo.js';
+import { eProdotto } from './genera.js';
 
 /** Quanti giorni al massimo si scaricano in una volta (evita di svuotare la dispensa per un diario dimenticato). */
 export const GIORNI_MASSIMI_SCARICO = 14;
@@ -57,4 +58,50 @@ export function scaricaDispensa(dispensa, consumi) {
     return { ...d, grammi: dopo };
   });
   return { dispensa: nuova, scalati };
+}
+
+/**
+ * Voci spuntate che hanno un alimento, pronte per "Chiudi spesa" (Funzione A).
+ * Dalla lista: le voci spuntate con grammi (quanto serve comprare, ospiti e dolci compresi; le "q.b." e quelle già in dispensa no).
+ * Dalle voci a mano: i prodotti del database spuntati (alimento presente nel catalogo). Le voci di solo testo restano fuori.
+ * Lo stesso alimento in più voci si somma. → [{ alimentoId, grammi, metti: true }] (`metti` è l'interruttore "Metti in dispensa").
+ */
+export function vociPerDispensa(lista, vociManuali = [], spuntati = [], catalogo = null) {
+  const fatti = new Set(spuntati);
+  const somma = new Map();
+  const aggiungi = (alimentoId, grammi) => {
+    if (!Number.isFinite(grammi) || grammi <= 0) return;
+    somma.set(alimentoId, (somma.get(alimentoId) ?? 0) + grammi);
+  };
+  for (const v of (lista?.reparti ?? []).flatMap((r) => r.voci)) {
+    if (!v.qb && !v.inDispensa && fatti.has(v.alimentoId)) aggiungi(v.alimentoId, v.grammi);
+  }
+  for (const m of vociManuali) {
+    if (eProdotto(m) && fatti.has(m.id) && (!catalogo || catalogo.alimenti.has(m.alimentoId))) aggiungi(m.alimentoId, m.grammi);
+  }
+  return [...somma].map(([alimentoId, grammi]) => ({ alimentoId, grammi: arrotonda(grammi, 1), metti: true }));
+}
+
+/**
+ * sommaInDispensa(dispensa, voci) → { dispensa, aggiunti }.
+ * Mette in dispensa le voci con `metti !== false` e grammi > 0: se l'alimento c'è già, i grammi si sommano, altrimenti la riga
+ * si aggiunge in fondo. `aggiunti` elenca le variazioni: [{ alimentoId, prima, dopo, grammi }]. Non muta l'input.
+ */
+export function sommaInDispensa(dispensa, voci) {
+  const nuova = dispensa.map((d) => ({ ...d }));
+  const aggiunti = [];
+  for (const v of voci) {
+    const g = Number(v?.grammi);
+    if (v?.metti === false || !v?.alimentoId || !Number.isFinite(g) || g <= 0) continue;
+    const riga = nuova.find((d) => d.alimentoId === v.alimentoId);
+    if (riga) {
+      const prima = riga.grammi;
+      riga.grammi = arrotonda(prima + g, 1);
+      aggiunti.push({ alimentoId: v.alimentoId, prima, dopo: riga.grammi, grammi: arrotonda(g, 1) });
+    } else {
+      nuova.push({ alimentoId: v.alimentoId, grammi: arrotonda(g, 1) });
+      aggiunti.push({ alimentoId: v.alimentoId, prima: 0, dopo: arrotonda(g, 1), grammi: arrotonda(g, 1) });
+    }
+  }
+  return { dispensa: nuova, aggiunti };
 }

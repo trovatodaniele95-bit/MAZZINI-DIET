@@ -155,3 +155,37 @@ export function pastiDiGiorniInteri(catalogo, giorni, opzione = 0) {
   }
   return out;
 }
+
+/* ---------- Prodotti dal database nella lista ---------- */
+/** Limite dei grammi di un prodotto aggiunto a mano (anche per il pacchetto di condivisione). */
+export const MAX_GRAMMI_PRODOTTO = 100000;
+
+/** Una voce a mano è un prodotto del database se porta `alimentoId` e grammi validi (le voci di solo testo no). */
+export const eProdotto = (m) => typeof m?.alimentoId === 'string' && m.alimentoId.length > 0
+  && Number.isFinite(m?.grammi) && m.grammi > 0 && m.grammi <= MAX_GRAMMI_PRODOTTO;
+
+/** Voce a mano per un alimento del database: `testo` resta il nome (le versioni vecchie la leggono come voce di testo). */
+export function nuovoProdotto(alimento, grammi, { id, ricorrente = false } = {}) {
+  return {
+    id, testo: alimento.nome ?? alimento.id, reparto: alimento.reparto ?? 'altro',
+    alimentoId: alimento.id, grammi: Math.min(MAX_GRAMMI_PRODOTTO, Math.max(0.1, arrotonda(grammi, 1))),
+    ...(ricorrente ? { ricorrente: true } : {}),
+  };
+}
+
+/**
+ * Distribuisce lista e voci a mano nei reparti: i prodotti del database (alimento presente nel catalogo) vanno nel reparto
+ * del loro alimento, insieme alle voci della lista; le voci di solo testo (e i prodotti di un alimento sconosciuto) restano a parte.
+ * → { reparti: [{ id, nome, voci, prodotti }], testi: [voce a mano] }; i reparti vuoti non compaiono.
+ */
+export function repartiConProdotti(lista, vociManuali, catalogo, ordineReparti = null) {
+  const prodotti = [];
+  const testi = [];
+  for (const m of vociManuali ?? []) (eProdotto(m) && catalogo.alimenti.get(m.alimentoId) ? prodotti : testi).push(m);
+  const dellaLista = new Map((lista?.reparti ?? []).map((r) => [r.id, r.voci]));
+  const reparti = ordinaReparti(catalogo.reparti, ordineReparti).map((r) => ({
+    id: r.id, nome: r.nome, voci: dellaLista.get(r.id) ?? [],
+    prodotti: prodotti.filter((m) => catalogo.alimenti.get(m.alimentoId).reparto === r.id),
+  })).filter((r) => r.voci.length || r.prodotti.length);
+  return { reparti, testi };
+}
