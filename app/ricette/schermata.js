@@ -119,7 +119,9 @@ async function montaElenco(contenitore, ctx) {
     const conta = h('p', { class: 'md-secondario' });
     const disegna = () => {
       const q = normalizza(campo.value);
-      const visibili = alimenti.filter((a) => !q || normalizza(a.nome).includes(q) || selezione.has(a.id) && !q).slice(0, 80);
+      const visibili = q
+        ? alimenti.filter((a) => normalizza(a.nome).includes(q))
+        : [...alimenti.filter((a) => selezione.has(a.id)), ...alimenti.filter((a) => !selezione.has(a.id))];
       lista.replaceChildren(...visibili.map((a) => h('li', {}, h('div', { class: 'md-voce' },
         spunta({ spuntato: selezione.has(a.id), etichetta: a.nome, onCambio: (v) => { if (v) selezione.add(a.id); else selezione.delete(a.id); conta.textContent = `${selezione.size} alimenti disponibili`; } }),
         h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, a.nome))))));
