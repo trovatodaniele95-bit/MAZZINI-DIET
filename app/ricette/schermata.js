@@ -257,7 +257,9 @@ async function montaDettaglio(contenitore, ctx, id) {
     contenitore.append(vuoto({ icona: 'ricette', testo: 'Ricetta non trovata.', azione: { etichetta: 'Torna alle ricette', onClick: () => ctx.naviga('ricette') } }));
     return;
   }
-  ctx.impostaTitolo?.(r.nome);
+  // Un solo titolo (A2): l'intestazione dice "Ricetta", il nome è l'h1 nel contenuto; "‹ Ricette" è l'unico Indietro.
+  ctx.impostaTitolo?.('Ricetta');
+  document.title = `${r.nome} · Mazzini Diet`;
   ctx.impostaIndietro?.('#/ricette', 'Ricette');
   const ru = leggiRU(ctx);
   const èUtente = ru.aggiunte.some((x) => x.id === id);
@@ -369,7 +371,6 @@ async function montaDettaglio(contenitore, ctx, id) {
 
   contenitore.append(h('div', { class: 'ric-dettaglio md-pila' },
     h('div', { class: 'md-riga' },
-      h('a', { class: 'md-btn md-btn--fantasma md-btn--icona', href: '#/ricette', 'aria-label': 'Torna alle ricette' }, icona('indietro')),
       h('h1', { class: 'ric-dettaglio__titolo' }, r.nome),
       stellaPreferita),
     h('div', { class: 'md-chip-gruppo' },
@@ -412,10 +413,10 @@ async function montaEditor(contenitore, ctx, id) {
   } else {
     ricetta = prendiBozza() ?? { nome: '', categoria: 'primi', pasti: ['pranzo'], ingredienti: [], procedimento: '', tag: [], cucina: 'italiana', tempoMin: 20 };
   }
-  ctx.impostaTitolo?.(id ? 'Modifica ricetta' : 'Nuova ricetta');
+  ctx.impostaTitolo?.('Ricetta');
+  document.title = `${id ? 'Modifica ricetta' : 'Nuova ricetta'} · Mazzini Diet`;
   ctx.impostaIndietro?.(id ? `#/ricette/${encodeURIComponent(id)}` : '#/ricette', id ? 'Ricetta' : 'Ricette');
   contenitore.append(h('div', { class: 'md-riga ric-editor__testa' },
-    h('a', { class: 'md-btn md-btn--fantasma md-btn--icona', href: id ? `#/ricette/${encodeURIComponent(id)}` : '#/ricette', 'aria-label': 'Indietro' }, icona('indietro')),
     h('h1', {}, esistente ? 'Modifica ricetta' : 'Nuova ricetta')));
   disegnaEditor(contenitore, ctx, {
     ricetta, esistente,

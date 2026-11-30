@@ -162,7 +162,12 @@ const sicuro = async (nome, fn) => { try { await fn(); } catch (e) { risultati.p
     for (const sch of ['Pasti', 'Lista', 'Dispensa', 'Persone', 'Altro']) {
       await sicuro(`${tema}/spesa-${sch}`, async () => {
         await vai('#/spesa');
-        await page.locator('.md-seg__opt', { hasText: sch }).first().tap(); await page.waitForTimeout(300);
+        // A14: "Persone" e "Altro" sono fogli aperti dal pulsante "…" dell'intestazione, non voci del segmentato.
+        if (sch === 'Persone' || sch === 'Altro') {
+          await page.locator('#sp-altro').tap(); await page.waitForTimeout(200);
+          await page.locator('.md-foglio button', { hasText: sch === 'Persone' ? /^Persone/ : /^Condivisione/ }).tap();
+        } else await page.locator('.md-seg__opt', { hasText: sch }).first().tap();
+        await page.waitForTimeout(300);
         await foto(page, `${tema}-spesa-${sch}`, true);
         await controlla(page, `${tema}/spesa-${sch}`);
         await copertura(page, `${tema}/spesa-${sch}`);

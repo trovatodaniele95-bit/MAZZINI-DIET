@@ -524,8 +524,9 @@ async function statoPagina(page) {
       ex.generaListaY = await page.locator('button:has-text("Genera lista")').evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
       await page.locator('button:has-text("Genera lista")').evaluate((e) => e.scrollIntoView({ block: 'end' })); await page.waitForTimeout(150);
       await page.screenshot({ path: path.join(OUT, 'light-extra-spesa-fondo-selezione.png') });
-      await page.locator('.md-seg__opt', { hasText: 'Persone' }).tap(); await page.waitForTimeout(300);
+      await page.locator('#sp-altro').tap(); await page.waitForTimeout(200); await page.locator('.md-foglio button', { hasText: /^Persone/ }).tap(); await page.waitForTimeout(300);
       await page.screenshot({ path: path.join(OUT, 'light-extra-spesa-persone.png') });
+      await page.locator('.md-foglio button', { hasText: 'Fine' }).tap(); await page.waitForTimeout(200);
       // g) Spesa: lista, dove si trova la condivisione rispetto alla lunghezza
       await page.locator('.md-seg__opt', { hasText: 'Pasti' }).tap();
       await page.locator('button', { hasText: 'Giorno intero' }).first().tap(); await page.locator('button:has-text("Genera lista")').tap(); await page.waitForTimeout(500);
