@@ -1,5 +1,5 @@
 // Schermata Costruttore di piatti (SPEC §6.2).
-import { componiPiatto, TESTI_AVVISI } from './regole.js';
+import { componiPiatto, nomePredefinito, TESTI_AVVISI } from './regole.js';
 import { conVociPasto } from '../oggi/diario.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
@@ -174,7 +174,7 @@ export async function monta(contenitore, ctx) {
       const r = componiPiatto(cat, { a: stato.a, b: stato.b, c: stato.c.filter((x) => x.grammi > 0), d: stato.d, tipo: 'OFF', pasto: stato.pasto, parmigiano: stato.parmigiano });
       const legumi = bLegumi();
       impostaBozza({
-        nome: '', categoria: legumi ? 'legumi' : 'primi', pasti: [stato.pasto], cucina: 'italiana', tempoMin: 20, procedimento: '', tag: [],
+        nome: nomePredefinito(stato.b ? nome(stato.b) : '', stato.a ? nome(stato.a) : ''), categoria: legumi ? 'legumi' : 'primi', pasti: [stato.pasto], cucina: 'italiana', tempoMin: 20, procedimento: '', tag: [],
         ingredienti: r.voci.filter((v) => !v.aggiuntaON).map((v) => ({ alimentoId: v.alimentoId, grammi: v.grammi, ruolo: v.ruolo })),
       });
       ctx.naviga('ricette/nuova');
