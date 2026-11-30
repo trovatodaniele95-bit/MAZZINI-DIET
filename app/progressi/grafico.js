@@ -77,7 +77,7 @@ function evidenzia(svg, px, py, valore, decimali) {
   svg.append(el('circle', { cx: px, cy: py, r: 5.5, class: 'pr-grafico__ultimo' }));
   const sinistra = px > L - 56;
   svg.append(el('text', {
-    x: sinistra ? px - 9 : px + 9, y: Math.max(py - 8, 12), class: 'pr-grafico__valore', 'text-anchor': sinistra ? 'end' : 'start',
+    x: sinistra ? px + 4 : px + 9, y: Math.max(py - (sinistra ? 12 : 8), 12), class: 'pr-grafico__valore', 'text-anchor': sinistra ? 'end' : 'start',
   }, formattaNumero(valore, decimali)));
 }
 
