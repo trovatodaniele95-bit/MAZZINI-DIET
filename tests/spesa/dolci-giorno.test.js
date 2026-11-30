@@ -5,7 +5,7 @@ import { catalogoReale } from '../integrazione/aiuti.js';
 import { vistaGiorno, conScelta, dolciSceglibili, kcalDolce } from '../../app/oggi/diario.js';
 import { conPianoGiorno, conPianoDaVista } from '../../app/piano/settimana.js';
 import { generaSpesa, PERSONE_PREDEFINITE } from '../../app/spesa/genera.js';
-import { dolciDellaSelezione, impostaDolce, impostaPersoneDolce, limitaPersone } from '../../app/spesa/dolci.js';
+import { dolciDaDate, dolciDellaSelezione, impostaDolce, impostaPersoneDolce, limitaPersone } from '../../app/spesa/dolci.js';
 import { creaPacchetto, validaPacchetto } from '../../app/spesa/condivisione.js';
 
 const cat = catalogoReale();
@@ -125,4 +125,11 @@ test('pacchetto: i dolci per giorno e il dolce del piano viaggiano; i vecchi pac
   assert.deepEqual(r.pacchetto.selezione.dolci, p.selezione.dolci);
   const vecchio = creaPacchetto({ persone: PERSONE_PREDEFINITE, spesa: { selezione: { ...sel, dolci: undefined, includiDolce: true, dolceId: 'fondente-frutta' } }, pianoSettimana: {} }, { oggi: LUN });
   assert.deepEqual(vecchio.selezione.dolci, [{ giorno: 'lun', dolceId: 'fondente-frutta', persone: 1 }]);
+});
+
+test('scorciatoie: un dolce per giorno scelto, "Nessun dolce" resta senza, 1 persona', () => {
+  const mappa = { [LUN]: 'crema-proteica', [MAR]: null }; const dolceDel = (d) => (d in mappa ? mappa[d] : 'skyr-frutti-bosco');
+  const r = dolciDaDate([LUN, MAR, MER], ['lun', 'mar', 'mer'], dolceDel);
+  assert.deepEqual(r, [{ giorno: 'lun', dolceId: 'crema-proteica', persone: 1 }, { giorno: 'mer', dolceId: 'skyr-frutti-bosco', persone: 1 }]);
+  assert.deepEqual(dolciDaDate([LUN, MER], ['mer'], dolceDel).map((d) => d.giorno), ['mer']);
 });
