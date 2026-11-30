@@ -293,6 +293,11 @@ const PRODOTTO = {
       await p2.reload();
       await p2.getByText('I dati sembrano cancellati').first().waitFor({ timeout: 4000 });
       await foto(p2, `${schema}-perdita-dati`);
+      const chiudiToast = p2.locator('.md-toast', { hasText: 'I dati sembrano cancellati' }).getByRole('button', { name: 'Chiudi' });
+      const box = await chiudiToast.boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44, `Chiudi ≥ 44 px (${box.width}×${box.height})`);
+      await chiudiToast.click();
+      assert.equal(await p2.locator('.md-toast', { hasText: 'I dati sembrano cancellati' }).count(), 0, 'toast chiuso');
       await p2.getByRole('button', { name: /Ripristina la copia interna/ }).click();
       await p2.locator('.md-foglio').getByRole('button', { name: 'Ripristina', exact: true }).click();
       await toastVisibile(p2, 'Copia ripristinata');

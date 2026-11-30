@@ -51,12 +51,13 @@ let contenitoreToast = null;
 const TOAST_MASSIMI = 3;
 
 /**
- * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}}) → {chiudi()}.
+ * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}, chiudibile?: boolean}) → {chiudi()}.
+ * chiudibile: true aggiunge il pulsante "Chiudi" (44×44 px), utile per i toast con durata 0.
  * Durata predefinita: 3 s, oppure 6 s se c'è un'azione (il tempo per leggere e toccare). durata 0 = resta finché non si chiude.
  * Sopra un foglio aperto il contenitore passa in alto (CSS) per non coprire i pulsanti del foglio.
  * Al massimo 3 toast insieme: i più vecchi spariscono. Per le azioni annullabili vedi `toastAnnulla` e `ctx.annullabile`.
  */
-export function toast(messaggio, { tipo = 'info', durata, azione } = {}) {
+export function toast(messaggio, { tipo = 'info', durata, azione, chiudibile = false } = {}) {
   if (!contenitoreToast || !contenitoreToast.isConnected) {
     contenitoreToast = h('div', { class: 'md-toast-contenitore', 'aria-live': 'polite' });
     document.body.append(contenitoreToast);
@@ -67,6 +68,7 @@ export function toast(messaggio, { tipo = 'info', durata, azione } = {}) {
   const el = h('div', { class: `md-toast md-toast--${tipo}`, role: 'status' },
     h('span', { class: 'md-toast__testo' }, messaggio),
     azione && h('button', { class: 'md-toast__azione', type: 'button', onClick: () => { chiudi(); azione.onClick(); } }, azione.etichetta),
+    chiudibile && h('button', { class: 'md-toast__chiudi', type: 'button', 'aria-label': 'Chiudi', onClick: chiudi }, icona('chiudi')),
   );
   contenitoreToast.append(el);
   while (contenitoreToast.children.length > TOAST_MASSIMI) contenitoreToast.firstElementChild.remove();
