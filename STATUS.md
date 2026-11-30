@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-30 13:12 UTC
+Ultimo aggiornamento: 2026-11-30 13:27 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -19,7 +19,7 @@ Ultimo aggiornamento: 2026-11-30 13:12 UTC
 Fase "problemi aperti": completata. Valori alimenti verificati (121 CREA, 10 Open Food Facts, 22 senza fonte), Comando rapido confrontato con la guida Apple, import tollerante, backup provato in browser con iPhone emulato, 0 errori/404 in locale e sul sito pubblicato, V14 corretto. 272 test verdi.
 
 Fase "migliorie" (richiesta di Daniele: correggere U1–U29 e realizzare F1–F26), piano in docs/analisi/piano-lavori.md.
-- Unite: A (fondamenta), D (ricette/costruttore), E (progressi/salute/claude). 349 test verdi.
-- In corso: C (Oggi/piano/nutrizione, ripreso dopo il limite di utilizzo) e B (spesa, senza le parti che dipendono da C).
+- Unite: A, B, C, D, E e l'allineamento Claude/Progressi. 420 test verdi.
+- In corso: verifica indipendente delle 55 voci (Opus, branch verifica-migliorie, rapporto in docs/verifica-2.md).
 
-Prossima azione: unire C; poi chiedere a B di agganciare pastiPianificati e porzioniAggiustate; unire B; verifica finale.
+Prossima azione: affidare le correzioni W1… a un Sonnet, unire, consegna.
