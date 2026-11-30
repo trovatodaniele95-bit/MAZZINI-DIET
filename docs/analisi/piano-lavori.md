@@ -32,3 +32,5 @@ Fonti: `docs/analisi/ux.md` (U = problemi di usabilità), `docs/analisi/funzioni
 - `acqua` (C): `{ "AAAA-MM-GG": ml }`.
 - `storicoSpese` (B): array di liste salvate.
 - `preferiti` (D scrive, già unito): `{ alimenti: [{ alimentoId, grammiTipici }], ricette: [id] }`, letto e scritto tramite `app/ricette/preferiti.js`. C lo usa per le scorciatoie preferiti/ultimi usati negli extra di Oggi.
+- `mantenimento` (E scrive, già unito): vedi `app/salute/mantenimento.js`. C DEVE usare `kcalMantenimento(m, oggi)` (oppure `obiettivoEffettivo(piano, tipo, { aggiustamentoKcal, mantenimento, oggi })`) per calcolare gli obiettivi del giorno in Oggi: obiettivi = `obiettiviDelGiorno(piano, tipo, aggiustamentoKcal + kcalMantenimento(...))`. Così F20 è completo.
+- `allenamenti` (E scrive, già unito): C mostra in Oggi il suggerimento ON quando c'è un allenamento oggi/ieri (F7).

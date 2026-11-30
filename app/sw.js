@@ -2,13 +2,14 @@
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
-const VERSIONE = 'v-9b05615cdf';
+const VERSIONE = 'v-912ecc911a';
 const ELENCO = [
   './',
   './claude/claude.css',
   './claude/dati.js',
   './claude/prompt.js',
   './claude/pulsante.js',
+  './claude/ricetta.js',
   './costruttore/costruttore.css',
   './costruttore/regole.js',
   './costruttore/schermata.js',
@@ -49,6 +50,7 @@ const ELENCO = [
   './progressi/grafico.js',
   './progressi/progressi.css',
   './progressi/schermata.js',
+  './progressi/statistiche.js',
   './ricette/editor.js',
   './ricette/filtri.js',
   './ricette/preferiti.js',
@@ -56,6 +58,7 @@ const ELENCO = [
   './ricette/schermata.js',
   './salute/aggiustamento.js',
   './salute/importa.js',
+  './salute/mantenimento.js',
   './salute/medie.js',
   './salute/salute.css',
   './salute/schermata-importa.js',
