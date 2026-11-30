@@ -36,10 +36,11 @@ export async function monta(contenitore, ctx, rotta) {
 
   const leggiDiario = () => store.leggi('diario', {});
   const opzioni = () => opzioniVista(store, data);
-  const vistaDi = (iso, diario = leggiDiario(), op = opzioni()) => vistaGiorno(ctx.catalogo, diario, iso, op);
+  // Le opzioni sono sempre quelle della data della vista (aggiustamento e mantenimento valgono per data, W12).
+  const vistaDi = (iso, diario = leggiDiario()) => vistaGiorno(ctx.catalogo, diario, iso, opzioniVista(store, iso));
   const vistaSettimana = () => {
-    const d = leggiDiario(); const op = opzioni();
-    return giorniDellaSettimana(lunediDi(data)).map((iso) => vistaDi(iso, d, op));
+    const d = leggiDiario();
+    return giorniDellaSettimana(lunediDi(data)).map((iso) => vistaDi(iso, d));
   };
   const nomeAlimento = (id) => ctx.catalogo.alimenti.get(id)?.nome ?? id;
   const espansi = new Set(); // pasti mangiati riaperti a mano (U2c)
@@ -57,10 +58,10 @@ export async function monta(contenitore, ctx, rotta) {
 
   /** Cambio di tipo, pizza, pranzo, cena o dolce: avvisa se si perdono grammi modificati (U6) e tiene allineato il piano della settimana. */
   async function cambiaScelta(cambi, messaggio, giorno = data) {
-    const diario = leggiDiario(); const op = opzioni();
-    const prima = vistaDi(giorno, diario, op);
+    const diario = leggiDiario();
+    const prima = vistaDi(giorno, diario);
     const nuovo = conScelta(diario, giorno, cambi, { tipo: prima.tipo, pizza: prima.pizza });
-    const dopo = vistaDi(giorno, nuovo, op);
+    const dopo = vistaDi(giorno, nuovo);
     const perse = vociPerse(prima, dopo);
     if (perse.length) {
       const nomi = perse.map((p) => p.nome.toLowerCase()).join(' e ');

@@ -25,8 +25,9 @@ export async function monta(contenitore, ctx, rotta) {
   ctx.impostaIndietro?.('#/oggi', 'Oggi');
 
   const date = giorniDellaSettimana(lunedi);
+  // Ogni giorno con le opzioni della propria data (aggiustamento e mantenimento valgono per data, W12).
   const opzioni = () => opzioniVista(store, oggi);
-  const vistaDi = (iso, diario = store.leggi('diario', {}), op = opzioni()) => vistaGiorno(ctx.catalogo, diario, iso, op);
+  const vistaDi = (iso, diario = store.leggi('diario', {})) => vistaGiorno(ctx.catalogo, diario, iso, opzioniVista(store, iso));
   const radice = h('div', { class: 'piano md-pila' });
   contenitore.append(radice);
 
@@ -77,8 +78,8 @@ export async function monta(contenitore, ctx, rotta) {
   }
 
   function disegna() {
-    const op = opzioni(); const diario = store.leggi('diario', {});
-    const viste = date.map((d) => vistaDi(d, diario, op));
+    const diario = store.leggi('diario', {});
+    const viste = date.map((d) => vistaDi(d, diario));
     const cons = contaSettimana(ctx.catalogo, viste);
     const righe = valutaSettimana(cons, ctx.catalogo.piano);
     const avvisi = avvisiSettimana(cons, ctx.catalogo);

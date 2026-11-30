@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { aggiustamentoAl, opzioniVista } from '../../app/oggi/opzioni.js';
+import { vistaGiorno } from '../../app/oggi/diario.js';
+import { catalogoReale } from '../integrazione/aiuti.js';
 import { creaStore, backendMemoria } from '../../app/nucleo/store.js';
 
 const imp = (aggiustamentoKcal, storicoAggiustamenti) => ({ aggiustamentoKcal, storicoAggiustamenti });
@@ -41,4 +43,17 @@ test('opzioniVista: il mantenimento entra in obiettivo e porzioni solo nei giorn
   assert.equal(dentro.kcalPorzioniExtra, 300);
   assert.equal(fuori.kcalObiettivoExtra, 0);
   assert.equal(fuori.kcalPorzioniExtra, 0);
+});
+
+test('W12: con il mantenimento che finisce a metà settimana ogni giorno ha obiettivo e porzioni della propria data', () => {
+  const store = creaStore({ backend: backendMemoria() });
+  store.scrivi('mantenimento', { inizio: '2026-11-30', fino: '2026-12-02', kcal: 300 }); // lun-mer
+  const cat = catalogoReale();
+  const vista = (d) => vistaGiorno(cat, {}, d, opzioniVista(store, d));
+  const mer = vista('2026-12-02');
+  const gio = vista('2026-12-03');
+  const senza = vistaGiorno(cat, {}, '2026-12-03', opzioniVista(creaStore({ backend: backendMemoria() }), '2026-12-03'));
+  assert.deepEqual(gio.obiettivi.kcal, senza.obiettivi.kcal);
+  assert.equal(gio.totali.proiezione.kcal, senza.totali.proiezione.kcal);
+  assert.equal(mer.obiettivi.kcal[0] - gio.obiettivi.kcal[0], 300);
 });
