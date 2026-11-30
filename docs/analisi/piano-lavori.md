@@ -31,3 +31,4 @@ Fonti: `docs/analisi/ux.md` (U = problemi di usabilità), `docs/analisi/funzioni
 - `allenamenti` (E scrive dall'import Salute): `{ "AAAA-MM-GG": { minuti: number, tipi: string[] } }`. C la legge per suggerire il giorno ON (F7).
 - `acqua` (C): `{ "AAAA-MM-GG": ml }`.
 - `storicoSpese` (B): array di liste salvate.
+- `preferiti` (D scrive, già unito): `{ alimenti: [{ alimentoId, grammiTipici }], ricette: [id] }`, letto e scritto tramite `app/ricette/preferiti.js`. C lo usa per le scorciatoie preferiti/ultimi usati negli extra di Oggi.
