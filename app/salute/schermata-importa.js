@@ -1,5 +1,5 @@
 // Importa da Salute (SPEC §6.7): appunti, testo incollato o frammento dell'URL → anteprima → unione nelle misure.
-import { analizzaSalute, unisciMisure, decodificaFrammento, MOTIVI_SCARTO } from './importa.js';
+import { analizzaSalute, unisciMisure, unisciAllenamenti, decodificaFrammento, MOTIVI_SCARTO } from './importa.js';
 import { formattaNumero } from '../nucleo/numeri.js';
 import { formattaData } from '../nucleo/date.js';
 
@@ -7,6 +7,7 @@ export const titolo = 'Importa da Salute';
 
 const AVVISO_SAFARI = 'Sei in Safari: i dati salvati qui NON compaiono nell\'app installata sulla Home. Usa il metodo degli appunti oppure tocca "Copia per l\'app".';
 const MISURE_VUOTE = { giorni: {} };
+const conta = (o) => Object.keys(o ?? {}).length;
 
 function elencoFonti(valore) {
   if (Array.isArray(valore)) return valore.map((f) => String(f).trim()).filter(Boolean);
@@ -81,7 +82,8 @@ export async function monta(contenitore, ctx, rotta) {
     if (errore) { zonaEsito.append(avviso('errore', errore)); return; }
     if (!anteprima) return;
     const giorni = Object.entries(anteprima.giorni);
-    if (!giorni.length) {
+    const allenamenti = Object.entries(anteprima.allenamenti ?? {});
+    if (!giorni.length && !allenamenti.length) {
       zonaEsito.append(avviso('attenzione', 'Nessuna misura utilizzabile nel testo: controlla date, valori e fonti.'), ...noteAnteprima(anteprima));
       return;
     }
@@ -94,23 +96,32 @@ export async function monta(contenitore, ctx, rotta) {
         ? formattaNumero(m.energiaAttiva + (m.energiaRiposo ?? 0)) + (typeof m.energiaRiposo === 'number' ? '' : ' (attive)')
         : '–'),
       h('td', {}, cella(m.sonnoMin, 1, (x) => x / 60))));
-    zonaEsito.append(
+    const righeAllenamenti = allenamenti.map(([d, a]) => h('li', { class: 'sa__allenamento' },
+      h('strong', {}, formattaData(d, 'giorno-mese')), ` ${formattaNumero(a.minuti)} min · ${a.tipi.join(', ')}`));
+    zonaEsito.append(...[
       h('h3', {}, `Anteprima: ${giorni.length} ${giorni.length === 1 ? 'giorno' : 'giorni'}`),
-      h('div', { class: 'sa__tabella-scroll' }, h('table', { class: 'sa__tabella' },
+      giorni.length > 0 && h('div', { class: 'sa__tabella-scroll' }, h('table', { class: 'sa__tabella' },
         h('thead', {}, h('tr', {}, ...['Giorno', 'Peso', 'Grasso', 'Passi', 'Kcal', 'Sonno'].map((t) => h('th', { scope: 'col' }, t)))),
         h('tbody', {}, righe))),
+      allenamenti.length > 0 && h('div', { class: 'sa__allenamenti' },
+        h('h3', {}, `Allenamenti: ${allenamenti.length} ${allenamenti.length === 1 ? 'giorno' : 'giorni'}`),
+        h('ul', { class: 'sa__elenco' }, righeAllenamenti),
+        h('p', { class: 'sa__nota' }, 'In Oggi i giorni con allenamento potranno proporti il giorno ON.')),
       ...noteAnteprima(anteprima),
-      h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Importa'));
+      h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Importa'),
+    ].filter(Boolean));
   }
 
   function conferma() {
-    if (!anteprima || !Object.keys(anteprima.giorni).length) return;
+    if (!anteprima || !(conta(anteprima.giorni) || conta(anteprima.allenamenti))) return;
     try {
-      const n = Object.keys(anteprima.giorni).length;
-      store.aggiorna('misure', (m) => unisciMisure(m && m.giorni ? m : MISURE_VUOTE, anteprima), MISURE_VUOTE);
+      const n = conta(anteprima.giorni);
+      if (n) store.aggiorna('misure', (m) => unisciMisure(m && m.giorni ? m : MISURE_VUOTE, anteprima), MISURE_VUOTE);
+      if (conta(anteprima.allenamenti)) store.aggiorna('allenamenti', (a) => unisciAllenamenti(a, anteprima.allenamenti), {});
       store.aggiorna('salute-log', (log) => [...(Array.isArray(log) ? log : []),
-        { il: new Date().toISOString(), giorni: n, scartati: anteprima.scartati, origine }].slice(-20), []);
-      toast(`Importati ${n} ${n === 1 ? 'giorno' : 'giorni'}`, { tipo: 'ok' });
+        { il: new Date().toISOString(), giorni: n, allenamenti: conta(anteprima.allenamenti), scartati: anteprima.scartati, origine }].slice(-20), []);
+      const na = conta(anteprima.allenamenti);
+      toast(`Importati ${n} ${n === 1 ? 'giorno' : 'giorni'}${na ? ` e ${na} ${na === 1 ? 'allenamento' : 'allenamenti'}` : ''}`, { tipo: 'ok' });
       ctx.naviga('progressi');
     } catch (e) {
       toast(e.message, { tipo: 'errore' });
@@ -140,16 +151,16 @@ export async function monta(contenitore, ctx, rotta) {
   }
 
   const inSafari = navigator.standalone !== true;
-  radice.append(
+  radice.append(...[
     (daFrammento && inSafari) && avviso('attenzione', AVVISO_SAFARI),
     h('div', { class: 'sa__passi' },
       h('p', { class: 'md-secondario' }, 'Esegui il Comando rapido "Mazzini Salute" sull\'iPhone: copia i dati negli appunti. Poi tocca "Incolla dagli appunti". Rifare l\'import non crea doppioni.'),
       h('div', { class: 'sa__azioni' },
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: incolla }, 'Incolla dagli appunti'),
-        (daFrammento && inSafari) && h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: copiaPerApp }, 'Copia per l\'app')),
+        ...((daFrammento && inSafari) ? [h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: copiaPerApp }, 'Copia per l\'app')] : [])),
       h('div', { class: 'md-campo-gruppo' }, h('label', { for: 'sa-testo' }, 'Oppure incolla il testo qui'), area)),
     zonaEsito,
-  );
+  ].filter(Boolean));
   if (area.value) aggiorna(); else disegnaEsito();
   if (errore) disegnaEsito();
 }

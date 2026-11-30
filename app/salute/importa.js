@@ -8,6 +8,7 @@ const TIPI_ALIAS = {
   peso: 'peso', massagrassa: 'massaGrassa', grasso: 'massaGrassa', grassocorporeo: 'massaGrassa',
   percentualegrassocorporeo: 'massaGrassa', passi: 'passi', energiaattiva: 'energiaAttiva',
   energiariposo: 'energiaRiposo', sonno: 'sonno',
+  allenamento: 'allenamento', allenamenti: 'allenamento', workout: 'allenamento', attivita: 'allenamento',
 };
 const CONTEGGI = ['passi', 'energiaAttiva', 'energiaRiposo'];
 export const MOTIVI_SCARTO = {
@@ -17,6 +18,23 @@ export const MOTIVI_SCARTO = {
   intervallo: 'intervallo di sonno non valido',
   forma: 'voce non valida',
 };
+
+const NOMI_ALLENAMENTO = {
+  running: 'corsa', run: 'corsa', corsa: 'corsa', walking: 'camminata', camminata: 'camminata', hiking: 'escursione',
+  cycling: 'ciclismo', ciclismo: 'ciclismo', bici: 'ciclismo', swimming: 'nuoto', nuoto: 'nuoto', tennis: 'tennis',
+  traditionalstrengthtraining: 'palestra', functionalstrengthtraining: 'palestra', strengthtraining: 'palestra',
+  palestra: 'palestra', pesi: 'palestra', yoga: 'yoga', highintensityintervaltraining: 'hiit', hiit: 'hiit',
+  soccer: 'calcio', calcio: 'calcio', basketball: 'basket', basket: 'basket', rowing: 'canottaggio',
+  elliptical: 'ellittica', crosstraining: 'cross training', other: 'allenamento',
+};
+
+/** Nome dell'allenamento in italiano minuscolo: "HKWorkoutActivityTypeRunning" → "corsa"; sconosciuto → testo ripulito. */
+export function nomeAllenamento(valore) {
+  const grezzo = String(valore ?? '').trim();
+  if (!grezzo) return 'allenamento';
+  const k = chiaveNome(grezzo).replace(/^hkworkoutactivitytype/, '');
+  return NOMI_ALLENAMENTO[k] ?? (grezzo.replace(/^HKWorkoutActivityType/, '').replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase().slice(0, 40) || 'allenamento');
+}
 
 const chiaveNome = (s) => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
 
@@ -188,6 +206,8 @@ export function analizzaSalute(testo, { fontiAttivita = ['fitbit', 'google'] } =
   const sommeSenza = { passi: new Map(), energiaAttiva: new Map(), energiaRiposo: new Map() };
   const intervalli = new Map(); // giorno → [[a, b]]
   const intervalliSenza = new Map();
+  const allen = new Map(); // giorno → [{a, b, nome}]
+  const allenSenza = new Map();
 
   for (const c of campioni) {
     if (!c || typeof c !== 'object' || Array.isArray(c)) { scarta('forma'); continue; }
@@ -199,6 +219,26 @@ export function analizzaSalute(testo, { fontiAttivita = ['fitbit', 'google'] } =
     let fine = leggiData(c.fine);
     if (!inizio || (c.fine !== undefined && c.fine !== '' && !fine)) { scarta('data'); continue; }
     if (!fine && tipo !== 'sonno') fine = inizio;
+
+    if (tipo === 'allenamento') {
+      let b = fine;
+      if (!b || b.ms === inizio.ms) {
+        const dur = leggiDurata(c.durata ?? c.durataMin ?? c.durataMinuti);
+        if (dur) b = leggiData(new Date(inizio.muro + dur).toISOString().slice(0, 19) + inizio.fuso);
+      }
+      if (!b || b.ms <= inizio.ms) { scarta(b ? 'intervallo' : 'data'); continue; }
+      const nome = nomeAllenamento(c.valore ?? c.nome ?? c.attivita);
+      const chiave = `allenamento|${inizio.ms}|${b.ms}|${fonte}|${nome}`;
+      if (visti.has(chiave)) { duplicati++; continue; }
+      visti.add(chiave);
+      const vuota = fonte === '';
+      if (!vuota && !daFonte(fonte)) { ignorati.n++; ignorati.fonti.add(fonteGrezza); continue; }
+      const mappa = vuota ? allenSenza : allen;
+      if (vuota) senzaFonte++;
+      if (!mappa.has(inizio.giorno)) mappa.set(inizio.giorno, []);
+      mappa.get(inizio.giorno).push({ a: inizio.ms, b: b.ms, nome });
+      continue;
+    }
 
     if (tipo === 'sonno') {
       const fase = String(c.valore ?? '');
@@ -276,15 +316,42 @@ export function analizzaSalute(testo, { fontiAttivita = ['fitbit', 'google'] } =
     voce(g).sonnoMin = Math.round(totale / 60000);
   }
 
+  for (const [g, l] of allenSenza) if (!allen.has(g)) allen.set(g, l);
+  const allenamenti = {};
+  for (const g of [...allen.keys()].sort()) {
+    const ord = [...allen.get(g)].sort((x, y) => x.a - y.a);
+    let totale = 0;
+    let [ca, cb] = [ord[0].a, ord[0].b];
+    for (const w of ord.slice(1)) {
+      if (w.a <= cb) cb = Math.max(cb, w.b);
+      else { totale += cb - ca; [ca, cb] = [w.a, w.b]; }
+    }
+    totale += cb - ca;
+    allenamenti[g] = { minuti: Math.round(totale / 60000), tipi: [...new Set(ord.map((w) => w.nome))] };
+  }
+
   const ordinati = {};
   for (const g of Object.keys(giorni).sort()) ordinati[g] = giorni[g];
-  return { giorni: ordinati, scartati, duplicati, motivi, ignorati: { n: ignorati.n, fonti: [...ignorati.fonti] }, senzaFonte };
+  return { giorni: ordinati, allenamenti, scartati, duplicati, motivi, ignorati: { n: ignorati.n, fonti: [...ignorati.fonti] }, senzaFonte };
 }
 
 /** importaSalute(testo, {fontiAttivita}) → {giorni: {data: MisuraImportata}, scartati} (SPEC §5.7) */
 export function importaSalute(testo, opzioni) {
   const { giorni, scartati } = analizzaSalute(testo, opzioni);
   return { giorni, scartati };
+}
+
+/**
+ * unisciAllenamenti(esistenti, nuovi) → nuova mappa {AAAA-MM-GG: {minuti, tipi}}. Per ogni giorno tiene i minuti maggiori
+ * (rifare l'import non somma due volte) e l'unione dei tipi. Non modifica gli input.
+ */
+export function unisciAllenamenti(esistenti, nuovi) {
+  const r = structuredClone(esistenti ?? {});
+  for (const [g, n] of Object.entries(nuovi ?? {})) {
+    const e = r[g];
+    r[g] = e ? { minuti: Math.max(Number(e.minuti) || 0, n.minuti), tipi: [...new Set([...(e.tipi ?? []), ...n.tipi])] } : { minuti: n.minuti, tipi: [...n.tipi] };
+  }
+  return Object.fromEntries(Object.entries(r).sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
 /** unisciMisure(esistenti, importate) → nuove misure {giorni}. Non modifica gli input. */

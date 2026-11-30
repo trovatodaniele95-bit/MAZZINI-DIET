@@ -27,13 +27,13 @@ Dopo il primo avvio con connessione, l'app si salva sull'iPhone e si apre anche 
 
 ## 4. Comando rapido "Mazzini Salute" (Salute → Mazzini Diet)
 
-Il Comando legge da Salute peso, percentuale di grasso, passi, energia attiva e a riposo, sonno degli ultimi giorni, e li copia negli appunti in un formato che l'app capisce. Poi tu li incolli in Mazzini Diet. Prerequisito: Fitbit sincronizzato con Salute (tramite Google Health), e le bilance che scrivono in Salute.
+Il Comando legge da Salute peso, percentuale di grasso, passi, energia attiva e a riposo, sonno e allenamenti degli ultimi giorni, e li copia negli appunti in un formato che l'app capisce. Poi tu li incolli in Mazzini Diet. Prerequisito: Fitbit sincronizzato con Salute (tramite Google Health), e le bilance che scrivono in Salute.
 
 ### A. Creare il comando
 
 Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **Mazzini Salute**.
 
-1. Per ciascuna delle sei voci qui sotto, aggiungi un blocco (passi 2–4):
+1. Per ciascuna delle sette voci qui sotto, aggiungi un blocco (passi 2–4):
 
    | Tipo in Salute | Valore da scrivere nel testo (`tipo`) |
    |---|---|
@@ -43,6 +43,7 @@ Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **
    | Energia attiva | `energiaAttiva` |
    | Energia a riposo | `energiaRiposo` |
    | Analisi del sonno | `sonno` |
+| Allenamenti | `allenamento` |
 
 2. Aggiungi l'azione **Trova campioni di Salute**:
    - "Tipo": scegli la voce della tabella;
@@ -54,6 +55,11 @@ Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **
    {"tipo":"peso","valore":"[Valore]","unita":"[Unità]","inizio":"[Data di inizio]","fine":"[Data di fine]","fonte":"[Origine]"}
    ```
    Sostituisci `"peso"` con il valore `tipo` della riga. Per le due date, tocca la variabile → "Formato data" → **ISO 8601** → attiva **Includi ora**. Se le date compaiono nel formato breve italiano (per esempio `28/11/26, 07:12`) l'app le legge lo stesso, ma ISO 8601 è più sicuro. La proprietà "Origine" può chiamarsi "Sorgente" a seconda della versione di iOS. Se "Valore" è seguito dall'unità (per esempio `82,4 kg`) l'app la riconosce comunque.
+   Per gli **allenamenti** (tipo `allenamento`) il testo del ciclo è diverso: "Valore" è il nome dell'allenamento (corsa, tennis, palestra…) e la durata si ricava dalle due date; se il tuo iOS espone la proprietà "Durata", puoi aggiungerla:
+   ```
+   {"tipo":"allenamento","valore":"[Tipo di allenamento]","durata":"[Durata]","inizio":"[Data di inizio]","fine":"[Data di fine]","fonte":"[Origine]"}
+   ```
+   L'app riconosce i nomi di Salute (per esempio `Running`, `Traditional Strength Training`) e li traduce in italiano; i minuti dello stesso giorno si sommano (allenamenti sovrapposti contano una volta) e finiscono nella chiave `allenamenti` dell'app, da cui Oggi potrà suggerire il giorno ON. Se la voce "Allenamenti" non compare nell'azione **Trova campioni di Salute**, usa l'azione **Trova allenamenti** (se presente) con lo stesso filtro sulla data, oppure salta questo blocco: l'import resta valido senza allenamenti.
    Nota: i nomi delle azioni **Ripeti con ogni**, **Aggiungi alla variabile**, **Combina testo**, **Formatta data**, "Formato data → ISO 8601" e della variabile "Ripeti elemento" sono controllati sulla guida Apple di Comandi Rapidi (iOS 26). I nomi di **Trova campioni di Salute** e delle sue proprietà (Tipo, Data di inizio, Valore, Unità, Origine) non compaiono nella guida e vanno verificati sull'iPhone: se differiscono, scegli la voce più simile.
 4. Sempre dentro il ciclo, aggiungi **Aggiungi alla variabile** con nome `Campioni`. Chiudi il ciclo.
 5. Dopo i sei blocchi, aggiungi **Combina testo**: elementi `Campioni`, separatore "Personalizzato" con una virgola `,`.
@@ -84,7 +90,7 @@ Alternativa più comoda: automazione personale **App** → **Scegli** → **Fitd
 
 1. Apri **Mazzini** → **Progressi** → **Importa da Salute**.
 2. Tocca **Incolla dagli appunti** (oppure incolla a mano nel riquadro).
-3. Controlla l'anteprima (giorni, peso, massa grassa, passi, calorie, sonno) e tocca **Importa**.
+3. Controlla l'anteprima (giorni, peso, massa grassa, passi, calorie, sonno ed eventuali allenamenti) e tocca **Importa**.
 
 L'import è idempotente: rifarlo non crea doppioni.
 
