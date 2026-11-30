@@ -135,7 +135,7 @@ export async function monta(contenitore, ctx, rotta) {
     const restano = Math.max(0, arrotonda(t.kcal - mangiato.kcal));
     const previsti = v.pasti.filter((p) => p.stato === 'previsto');
     const imp = opzioni();
-    return h('section', { class: 'md-card oggi-riepilogo', 'aria-label': 'Riepilogo del giorno' },
+    const scheda = h('section', { class: 'md-card oggi-riepilogo', 'aria-label': 'Riepilogo del giorno' },
       h('div', { class: 'oggi-riepilogo__kcal' },
         h('span', { class: 'oggi-riepilogo__numero md-num' }, formattaNumero(arrotonda(mangiato.kcal))),
         h('span', { class: 'md-secondario' }, ` kcal mangiate · P ${formattaMacro(arrotonda(mangiato.proteine, 1))} g`)),
@@ -151,9 +151,31 @@ export async function monta(contenitore, ctx, rotta) {
         barraMacro({ etichetta: 'Carboidrati', valore: arrotonda(t.carboidrati, 1), max: ob.carboidrati, colore: COLORE_STATO[c.carboidrati] }),
         barraMacro({ etichetta: 'Grassi', valore: arrotonda(t.grassi, 1), max: ob.grassi, colore: COLORE_STATO[c.grassi] }),
         barraMacro({ etichetta: 'Fibre', valore: arrotonda(t.fibre, 1), min: ob.fibreMin, colore: COLORE_STATO[c.fibre] })),
-      previsti.length > 0 && h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button',
-        onClick: () => applica((d) => conStatoTutti(d, data, previsti.map((p) => p.slot), 'mangiato'), `${previsti.length} ${previsti.length === 1 ? 'pasto segnato' : 'pasti segnati'} come mangiati`) },
-      icona('spunta'), 'Segna tutto come mangiato'));
+      h('div', { class: 'oggi-riepilogo__azioni' },
+        // W15: ON/OFF anche in basso, accanto a "Segna tutto" (raggiungibile con il pollice).
+        segmentato({ etichetta: 'Tipo di giorno, in basso', valore: v.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
+          onCambio: (t) => cambiaScelta({ tipo: t }, `Giorno ${t}`) }),
+        previsti.length > 0 && h('button', { class: 'md-btn md-btn--secondario', type: 'button',
+          onClick: () => applica((d) => conStatoTutti(d, data, previsti.map((p) => p.slot), 'mangiato'), `${previsti.length} ${previsti.length === 1 ? 'pasto segnato' : 'pasti segnati'} come mangiati`) },
+        icona('spunta'), 'Segna tutto come mangiato')));
+    return conSwipe(scheda);
+  }
+
+  /** W15: gesto orizzontale sul riepilogo (> 60 px, quasi senza spostamento verticale) per il giorno precedente o successivo. */
+  function conSwipe(el) {
+    let inizio = null;
+    el.addEventListener('pointerdown', (e) => { inizio = e.target.closest?.('button, a, input, select, [role="radio"]') ? null : { x: e.clientX, y: e.clientY }; });
+    el.addEventListener('pointercancel', () => { inizio = null; });
+    el.addEventListener('pointerup', (e) => {
+      if (!inizio) return;
+      const dx = e.clientX - inizio.x; const dy = e.clientY - inizio.y;
+      inizio = null;
+      if (Math.abs(dx) > 60 && Math.abs(dy) < 30) {
+        const iso = aggiungiGiorni(data, dx < 0 ? 1 : -1);
+        ctx.naviga(iso === oggi ? 'oggi' : `oggi/${iso}`);
+      }
+    });
+    return el;
   }
 
   function rigaSettimana(v) {
@@ -351,7 +373,8 @@ export async function monta(contenitore, ctx, rotta) {
       return;
     }
     const ordine = v.pasti.filter((p) => p.slot !== 'dolce');
-    const figli = [intestazione(v), prossimo(v), daFare(v, vIeri), riepilogo(v), rigaSettimana(v), divario(v)];
+    // "Da fare oggi" dopo il riepilogo: "Segna tutto" resta nella prima schermata (W10).
+    const figli = [intestazione(v), prossimo(v), riepilogo(v), daFare(v, vIeri), rigaSettimana(v), divario(v)];
     for (const p of ordine) {
       figli.push(schedaPasto(v, p));
       if (p.slot === 'cena') figli.push(schedaDolce(v));

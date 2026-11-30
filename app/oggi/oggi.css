@@ -30,7 +30,7 @@
 .oggi-riepilogo__numero { font-size: 2.5rem; font-weight: 700; line-height: 1; color: var(--md-testo); }
 .oggi-riepilogo__restano { margin: 0 0 var(--md-s3); font-size: 0.9375rem; }
 .oggi-riepilogo__barre { gap: var(--md-s3); }
-.oggi-riepilogo .md-btn--blocco { margin-top: var(--md-s3); }
+
 
 /* Riga della settimana e divario */
 .oggi-settimana { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; font: inherit; color: inherit; min-height: 44px; }
@@ -118,3 +118,8 @@
 .oggi-freq__riga:first-child { border-top: 0; }
 .oggi-freq__riga span:last-child { font-size: 0.8125rem; text-align: right; }
 .oggi-cenaon summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--md-accento); font-weight: 600; }
+
+/* W15: ON/OFF ripetuto accanto a "Segna tutto"; swipe orizzontale sul riepilogo */
+.oggi-riepilogo { touch-action: pan-y; }
+.oggi-riepilogo__azioni { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); margin-top: var(--md-s3); }
+.oggi-riepilogo__azioni .md-btn { flex: 1 1 200px; }
