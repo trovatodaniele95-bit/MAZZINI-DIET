@@ -3,6 +3,8 @@
 // la vista di un giorno: per la stessa data, gli stessi dati danno gli stessi grammi e totali.
 import { kcalMantenimento } from '../salute/mantenimento.js';
 import { normalizzaAbituali } from '../piano/settimana.js';
+import { vistaGiorno } from './diario.js';
+import { arrotonda } from '../nutrizione/calcolo.js';
 
 /**
  * Aggiustamento calorico (impostazioni.aggiustamentoKcal) valido in una certa data: vale dal giorno in cui è stato
@@ -31,4 +33,23 @@ export function opzioniVista(store, quando) {
     aggiustaPorzioni: true,
     cenaON: imp.cenaON === 'scalata' ? 'scalata' : 'piano',
   };
+}
+
+/**
+ * Effetto di un nuovo aggiustamento di `deltaKcal` sulle porzioni di `data` (W13): stessa vista di Oggi, calcolata prima e dopo.
+ * → { modifiche: [{ slot, nome, da, a }], kcalDa, kcalA } (kcal della giornata prevista).
+ */
+export function effettoSullePorzioni(catalogo, diario, data, opzioni, deltaKcal) {
+  const prima = vistaGiorno(catalogo, diario, data, opzioni);
+  const dopo = vistaGiorno(catalogo, diario, data, { ...opzioni, aggiustamentoKcal: (Number(opzioni.aggiustamentoKcal) || 0) + (Number(deltaKcal) || 0) });
+  const modifiche = [];
+  for (const p of dopo.pasti) {
+    if (p.modificato) continue;
+    const prec = prima.pasti.find((x) => x.slot === p.slot);
+    for (const m of p.adeguamento?.modifiche ?? []) {
+      const da = prec?.voci.find((v) => v.alimentoId === m.alimentoId)?.grammi ?? m.da;
+      if (da !== m.a) modifiche.push({ slot: p.slot, nome: m.nome, da, a: m.a });
+    }
+  }
+  return { modifiche, kcalDa: arrotonda(prima.totali.proiezione.kcal, 0), kcalA: arrotonda(dopo.totali.proiezione.kcal, 0) };
 }

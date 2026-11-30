@@ -1,7 +1,7 @@
 // Opzioni di vistaGiorno per data (W1, W2): aggiustamento e mantenimento valgono dalla data in cui sono stati applicati.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { aggiustamentoAl, opzioniVista } from '../../app/oggi/opzioni.js';
+import { aggiustamentoAl, opzioniVista, effettoSullePorzioni } from '../../app/oggi/opzioni.js';
 import { vistaGiorno } from '../../app/oggi/diario.js';
 import { catalogoReale } from '../integrazione/aiuti.js';
 import { creaStore, backendMemoria } from '../../app/nucleo/store.js';
@@ -56,4 +56,20 @@ test('W12: con il mantenimento che finisce a metà settimana ogni giorno ha obie
   assert.deepEqual(gio.obiettivi.kcal, senza.obiettivi.kcal);
   assert.equal(gio.totali.proiezione.kcal, senza.totali.proiezione.kcal);
   assert.equal(mer.obiettivi.kcal[0] - gio.obiettivi.kcal[0], 300);
+});
+
+test('W13: effettoSullePorzioni mostra grammi e kcal della giornata prima e dopo, gli stessi di Oggi', () => {
+  const cat = catalogoReale();
+  const store = creaStore({ backend: backendMemoria() });
+  store.scrivi('pianoSettimana', { '2026-11-30': { pranzo: 'menu-lun-pranzo-a', cena: 'menu-lun-cena-a', tipo: 'OFF', pizza: false } });
+  const ef = effettoSullePorzioni(cat, {}, '2026-11-30', opzioniVista(store, '2026-11-30'), 150);
+  assert.ok(ef.modifiche.length > 0 && ef.modifiche.every((m) => m.a > m.da));
+  assert.ok(ef.kcalA > ef.kcalDa);
+  // dopo "Applica" Oggi mostra proprio quei valori
+  store.scrivi('impostazioni', { aggiustamentoKcal: 150, storicoAggiustamenti: [{ data: '2026-11-30', codice: 'aumenta', deltaKcal: 150 }] });
+  const v = vistaGiorno(cat, {}, '2026-11-30', opzioniVista(store, '2026-11-30'));
+  assert.equal(Math.round(v.totali.proiezione.kcal), ef.kcalA);
+  for (const m of ef.modifiche) assert.equal(v.pasti.find((p) => p.slot === m.slot).voci.find((x) => x.nome.toLowerCase() === m.nome.toLowerCase()).grammi, m.a);
+  // senza variazione non c'è nulla da mostrare
+  assert.deepEqual(effettoSullePorzioni(cat, {}, '2026-11-30', opzioniVista(creaStore({ backend: backendMemoria() }), '2026-11-30'), 0).modifiche, []);
 });
