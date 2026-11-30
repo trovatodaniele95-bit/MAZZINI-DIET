@@ -14,7 +14,7 @@ Serve Safari (non Chrome o altri browser: su iPhone installano solo da Safari).
 
 ## 2. Primo avvio
 
-- Al primo avvio l'app mostra la scheda **Oggi**. Il piano è già caricato; non serve creare nulla.
+- Al primo avvio compare la schermata **Benvenuto** (tre passi: giorni OFF e ON, data di inizio del piano, dati sul telefono). Puoi completarla o toccare **Salta**. Poi si apre la scheda **Oggi**. Il piano è già caricato; non serve creare nulla.
 - Scegli il tema dall'ingranaggio in alto a destra → **Tema** (Automatico, Chiaro o Scuro).
 - Controlla il **Profilo** nelle stesse Impostazioni: nome, altezza e anno di nascita restano solo su questo iPhone.
 - In **Piano e attività** imposta la data di inizio del piano.
@@ -124,6 +124,33 @@ Quando esce una nuova versione compare un avviso **"Nuova versione disponibile"*
 - **I dati dell'app installata sulla Home non ci sono dopo aver usato Safari.** Safari e l'app installata hanno spazi di memoria separati. Usa sempre gli appunti dall'app installata, oppure la versione di Safari solo per la consultazione.
 - **Ho cancellato i dati di Safari o disinstallato l'app.** I dati si perdono se non hai un backup: importa l'ultimo file esportato (punto 5).
 - **La pagina non si carica.** Controlla la connessione e riprova. Per la prima apertura serve la rete.
+
+## 8. Funzioni nuove: passi pratici
+
+Le funzioni sono descritte nel [README](../README.md#funzioni-principali). Qui solo i passi sull'iPhone.
+
+**Vista Settimana.** In **Oggi** tocca **Settimana** in alto. Le frecce cambiano settimana. Da qui si preparano i pasti della settimana.
+
+**Promemoria sul Calendario.**
+1. Apri **Progressi** → **Promemoria sul Calendario** → **Aggiungi promemoria al Calendario**.
+2. Se si apre il foglio di condivisione, scegli **Calendario**.
+3. Se il foglio non si apre, il file `promemoria-mazzini-diet.ics` viene scaricato: apri l'app **File**, tocca il file e scegli di aggiungerlo a **Calendario** (su iPhone compare di solito un pulsante per aggiungere tutti gli eventi).
+
+Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì alle 7:40, backup il primo del mese alle 20:00. Ogni evento ha un avviso. I nomi dei pulsanti dipendono dalla versione di iOS: se non corrispondono, cerca la voce più simile.
+
+**Spesa da condividere con il papà.**
+1. Apri **Spesa** e scorri fino a **Condividi con il papà**.
+2. **Invia la settimana**: si apre il foglio di condivisione (per esempio WhatsApp o Messaggi) con un link. Se il foglio non è disponibile, il link viene copiato negli appunti.
+3. **Invia come file**: si condivide un file `settimana-mazzini.json`, oppure viene scaricato nell'app **File**.
+4. Chi riceve apre **Spesa** → **Condividi con il papà** → **Importa**, incolla il link o il codice (oppure tocca **Oppure scegli un file**), tocca **Mostra anteprima** e poi **Importa**. Prima di importare vede cosa cambia.
+
+**Cucina per N.** Se hai più persone attive, nella scheda di una ricetta e in **Oggi** compare il pulsante **Cucina per N**. Toccalo per avere i grammi da pesare in pentola.
+
+**Alimenti miei.** **Impostazioni** → scorri fino a **I miei alimenti** → aggiungi, modifica o elimina. Dopo un'eliminazione puoi annullare dal messaggio che compare.
+
+**Acqua.** In **Oggi** tocca **+250 ml** o **+500 ml** ogni volta che bevi. Il **−250** serve a correggere un errore.
+
+**Allenamenti.** Dopo il Comando rapido (sezione 4), in **Progressi** → **Importa da Salute** → **Incolla dagli appunti** → **Importa**, gli allenamenti compaiono nell'anteprima con tipo e minuti. Se il giorno è ancora OFF, **Oggi** ti propone di segnarlo come ON.
 
 ## Pubblicazione (per il coordinatore)
 
