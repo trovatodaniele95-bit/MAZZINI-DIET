@@ -1,4 +1,4 @@
-/* Base: reset, tipografia, guscio dell'app (header, vista, tab bar) — SPEC §6 e §7.2 */
+/* Base: reset, tipografia, campo di colore, guscio dell'app (header, vista, barra schede) — SPEC §6 e §7.2; design Aurora (DECISIONI 47) */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 /* Dynamic Type: su Safari iOS il testo segue la dimensione scelta nelle impostazioni (main.js la limita a 34 px, il 200 % della dimensione predefinita). */
@@ -12,13 +12,31 @@ body {
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
+
+/* Campo di colore fisso dietro tutta l'app: quattro macchie sfumate (--md-c1…--md-c4) che il vetro lascia intravedere.
+   Si muove lentissimo, solo con transform, e solo per i primi 20 s dopo l'apertura o il ritorno in primo piano (main.js aggiunge html.md-aurora-viva); poi resta fermo. */
+.md-aurora { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+.md-aurora i {
+  position: absolute; width: clamp(480px, 58vmax, 1000px); aspect-ratio: 1; border-radius: 50%; opacity: .95; will-change: transform;
+  animation-play-state: paused; animation-timing-function: ease-in-out; animation-iteration-count: infinite; animation-direction: alternate;
+}
+.md-aurora i:nth-child(1) { left: -44%; top: -11%; background: radial-gradient(closest-side, var(--md-c1), transparent); animation-name: md-deriva-1; animation-duration: 52s; }
+.md-aurora i:nth-child(2) { left: 31%; top: 18%; background: radial-gradient(closest-side, var(--md-c2), transparent); animation-name: md-deriva-2; animation-duration: 61s; }
+.md-aurora i:nth-child(3) { left: -38%; top: 50%; background: radial-gradient(closest-side, var(--md-c3), transparent); animation-name: md-deriva-3; animation-duration: 57s; }
+.md-aurora i:nth-child(4) { left: 23%; top: 66%; background: radial-gradient(closest-side, var(--md-c4), transparent); animation-name: md-deriva-4; animation-duration: 66s; }
+html.md-aurora-viva .md-aurora i { animation-play-state: running; }
+@keyframes md-deriva-1 { to { transform: translate3d(120px, 140px, 0); } }
+@keyframes md-deriva-2 { to { transform: translate3d(-140px, 90px, 0); } }
+@keyframes md-deriva-3 { to { transform: translate3d(160px, -110px, 0); } }
+@keyframes md-deriva-4 { to { transform: translate3d(-120px, -130px, 0); } }
+
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--md-accento-testo); }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: var(--md-t-xl); line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
-h2 { font-size: var(--md-t-l); line-height: 1.25; font-weight: 650; }
-h3 { font-size: 1rem; font-weight: 650; }
+h2 { font-size: var(--md-t-l); line-height: 1.25; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
 img, svg { display: block; max-width: 100%; }
 [hidden] { display: none !important; }
 
@@ -28,16 +46,29 @@ img, svg { display: block; max-width: 100%; }
 .md-solo-lettori { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* Guscio */
+/* Barra in alto: trasparente in cima, diventa vetro con filo sfumato quando la pagina scorre (html.md-scorso, main.js). */
 .md-header {
   position: fixed; inset: 0 0 auto 0; z-index: 20;
   display: flex; align-items: center; gap: var(--md-s2);
   height: calc(var(--md-alt-header) + env(safe-area-inset-top));
   padding: env(safe-area-inset-top) calc(var(--md-s2) + env(safe-area-inset-right)) 0 calc(var(--md-s4) + env(safe-area-inset-left));
-  background: color-mix(in srgb, var(--md-sfondo) 88%, transparent);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--md-bordo);
+  isolation: isolate;
 }
-.md-header__titolo { flex: 1; min-width: 0; font-size: min(var(--md-t-l), 1.75rem); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: color-mix(in srgb, var(--md-velo) calc(var(--md-ab) * 1% - 6%), transparent);
+  -webkit-backdrop-filter: var(--md-bf); backdrop-filter: var(--md-bf);
+  opacity: 0; transition: opacity .2s;
+}
+.md-header::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: 0; transition: opacity .2s;
+  background: linear-gradient(90deg, transparent, var(--md-separatore) 20%, var(--md-separatore) 80%, transparent);
+}
+html.md-scorso .md-header::before { opacity: 1; }
+html.md-scorso .md-header::after { opacity: .5; }
+.md-header__titolo { flex: 1; min-width: 0; font-size: min(var(--md-t-l), 1.75rem); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity .2s; }
+/* Se la schermata ha il proprio titolo grande (h1), quello della barra compare solo scorrendo. */
+html:not(.md-scorso) .md-header__titolo[role="presentation"] { opacity: 0; }
 .md-header__indietro { padding: 0 var(--md-s2); gap: 2px; margin-left: calc(var(--md-s2) * -1); }
 .md-header__indietro .md-icona { width: 20px; height: 20px; }
 .md-header__azioni { display: flex; gap: var(--md-s1); }
@@ -57,27 +88,42 @@ html.md-testo-grande .md-header__titolo { font-size: 28px; } /* altezza fissa: i
 }
 .md-vista__titolo { margin-bottom: var(--md-s4); }
 
+/* Barra schede: capsula di vetro flottante con l'indicatore luminoso della scheda attiva. */
 .md-tabbar {
-  position: fixed; inset: auto 0 0 0; z-index: 20;
-  display: flex; justify-content: space-around;
-  height: calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom));
-  padding: var(--md-s1) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-  background: color-mix(in srgb, var(--md-superficie) 92%, transparent);
-  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  border-top: 1px solid var(--md-bordo);
+  position: fixed; z-index: 20; isolation: isolate;
+  left: calc(var(--md-s4) + env(safe-area-inset-left)); right: calc(var(--md-s4) + env(safe-area-inset-right));
+  bottom: max(12px, calc(env(safe-area-inset-bottom) - 10px));
+  display: flex; gap: 2px; height: 66px; padding: 4px; border-radius: 33px;
+  background: var(--md-vetro-barra);
+  -webkit-backdrop-filter: var(--md-bf); backdrop-filter: var(--md-bf);
+  box-shadow: var(--md-ombra);
+}
+.md-tabbar::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 2;
+  background: var(--md-bordo-spec);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude;
 }
 .md-tabbar__voce {
-  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  flex: 1; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-width: 44px; min-height: 44px; border: 0; background: none; text-decoration: none;
-  color: var(--md-testo-2); border-radius: var(--md-raggio-s);
-  /* C1: come nelle app di sistema, le etichette della barra non seguono il testo dinamico (11 px = minimo iOS). */
-  font-size: 11px; font-weight: 600; line-height: 1.2;
+  color: var(--md-testo-2); border-radius: 29px;
+  /* C1: come nelle app di sistema, le etichette della barra non seguono il testo dinamico; 13 px = minimo del design system. */
+  font-size: 13px; font-weight: 600; line-height: 16px;
 }
 .md-tabbar__voce span { max-width: 100%; padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .md-tabbar__voce svg { width: 24px; height: 24px; }
-/* C2: la scheda attiva non si distingue solo per il colore: icona piena ed etichetta in grassetto. */
+/* C2: la scheda attiva non si distingue solo per il colore: icona piena, etichetta in grassetto e indicatore luminoso in alto. */
 .md-tabbar__voce .md-icona--piena { display: none; }
-.md-tabbar__voce[aria-current="page"] { color: var(--md-accento); font-weight: 700; }
+.md-tabbar__voce[aria-current="page"] {
+  color: var(--md-accento-testo); font-weight: 700;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--md-indicatore) 20%, transparent), color-mix(in srgb, var(--md-indicatore) 7%, transparent));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--md-indicatore) 30%, transparent) inset;
+}
+.md-tabbar__voce[aria-current="page"]::before {
+  content: ""; position: absolute; top: 3px; left: 50%; margin-left: -11px; width: 22px; height: 3px; border-radius: 2px;
+  background: var(--md-indicatore); box-shadow: 0 0 10px 1px var(--md-indicatore);
+}
 .md-tabbar__voce[aria-current="page"] .md-icona--linea { display: none; }
 .md-tabbar__voce[aria-current="page"] .md-icona--piena { display: block; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .md-tabbar__voce:active { transform: scale(.96); }
@@ -89,7 +135,7 @@ html.md-testo-grande .md-header__titolo { font-size: 28px; } /* altezza fissa: i
 /* Scheletro di caricamento */
 .md-scheletro {
   border-radius: var(--md-raggio); min-height: 72px;
-  background: linear-gradient(90deg, var(--md-superficie) 25%, var(--md-superficie-2) 50%, var(--md-superficie) 75%);
+  background: linear-gradient(90deg, var(--md-vetro-barra) 25%, var(--md-riempimento) 50%, var(--md-vetro-barra) 75%);
   background-size: 200% 100%; animation: md-scheletro 1.4s linear infinite;
 }
 #md-vista > .md-scheletro + .md-scheletro, .md-schermata > .md-scheletro + .md-scheletro { margin-top: var(--md-s3); }
@@ -98,5 +144,6 @@ html.md-testo-grande .md-header__titolo { font-size: 28px; } /* altezza fissa: i
 @keyframes md-scheletro { to { background-position: -200% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .md-aurora i { animation: none !important; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }

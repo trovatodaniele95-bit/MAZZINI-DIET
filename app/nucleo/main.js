@@ -27,7 +27,7 @@ registroErrori.installa();
 function applicaTema() {
   if (document.querySelector('meta[name="theme-color"]')) return;
   const scuro = matchMedia('(prefers-color-scheme: dark)').matches;
-  document.head.append(h('meta', { name: 'theme-color', content: scuro ? '#0A0E14' : '#F4F6FA' }));
+  document.head.append(h('meta', { name: 'theme-color', content: scuro ? '#06130A' : '#F8FFEC' }));
 }
 
 /** Dynamic Type (U28, C1): su iOS il testo segue le impostazioni di sistema, fino a 34 px (200 % della dimensione predefinita di 17 px). */
@@ -45,6 +45,29 @@ function limitaDimensioneTesto() {
     // Se la dimensione cambia dopo l'avvio (prove, strumenti per sviluppatori) la classe si riallinea.
     new MutationObserver(segna).observe(radice, { attributes: true, attributeFilter: ['style'] });
   } catch { /* facoltativo */ }
+}
+
+/**
+ * Campo di colore (.md-aurora, index.html): si muove lentissimo (solo transform, via CSS) al massimo 20 s dopo l'apertura o il ritorno
+ * in primo piano, poi resta fermo; fermo anche con «Riduci movimento» e mentre la pagina è in secondo piano.
+ * Barra in alto: html.md-scorso (vetro e titolo) compare appena la pagina scorre.
+ */
+const DURATA_CAMPO_MS = 20000;
+function animaCampoEBarra() {
+  const radice = document.documentElement;
+  let timer = null;
+  const ferma = () => { clearTimeout(timer); radice.classList.remove('md-aurora-viva'); };
+  const avvia = () => {
+    ferma();
+    if (document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    radice.classList.add('md-aurora-viva');
+    timer = setTimeout(ferma, DURATA_CAMPO_MS);
+  };
+  document.addEventListener('visibilitychange', () => (document.hidden ? ferma() : avvia()));
+  avvia();
+  const segna = () => radice.classList.toggle('md-scorso', window.scrollY > 4);
+  window.addEventListener('scroll', segna, { passive: true });
+  segna();
 }
 
 /** Segnaposto con la forma della schermata che sta per aprirsi (U29). */
@@ -78,6 +101,7 @@ async function avvia() {
   const leggiImpostazioni = () => ({ ...IMPOSTAZIONI_PREDEFINITE, ...store.leggi('impostazioni', {}) });
   applicaTema();
   limitaDimensioneTesto();
+  animaCampoEBarra();
 
   // Sentinella e copia giornaliera: se i dati sono spariti dal dispositivo l'app lo dice (F22).
   const sicurezza = { deposito, perdita: false, copie: null };

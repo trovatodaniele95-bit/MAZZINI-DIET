@@ -47,7 +47,7 @@ const RICETTA = 'primi-pasta-zucchine-gamberi';
     verifica(etichette.join() === 'Oggi,Piatto,Ricette,Spesa,Progressi', `${schema} A3: etichette ${etichette}`);
     await foto('oggi-normale');
 
-    /* C1: testo a 34 px (200 %): etichette a 11 px, nessuna sovrapposizione, nessuno scorrimento orizzontale */
+    /* C1: testo a 34 px (200 %): etichette a 13 px, nessuna sovrapposizione, nessuno scorrimento orizzontale */
     for (const hash of ['#/oggi', '#/costruttore', '#/ricette', '#/progressi']) {
       await apri(hash);
       await page.evaluate(() => { document.documentElement.style.fontSize = '34px'; });
@@ -59,7 +59,7 @@ const RICETTA = 'primi-pasta-zucchine-gamberi';
         const sovr = rect.some((a, i) => rect.slice(i + 1).some((b) => a.right > b.left + 1));
         return { testi, sovr, largo: document.documentElement.scrollWidth - document.documentElement.clientWidth };
       });
-      verifica(r.testi.every((t) => t.px === '11px' && t.dentro), `${schema} C1 ${hash}: etichette ${JSON.stringify(r.testi)}`);
+      verifica(r.testi.every((t) => t.px === '13px' && t.dentro), `${schema} C1 ${hash}: etichette ${JSON.stringify(r.testi)}`);
       verifica(!r.sovr, `${schema} C1 ${hash}: schede sovrapposte`);
       verifica(r.largo <= 0, `${schema} C1 ${hash}: scorrimento orizzontale +${r.largo}px (la Spesa resta a P4)`);
       if (hash === '#/oggi' || hash === '#/costruttore') await foto(`testo-grande-${hash.slice(2)}`);
