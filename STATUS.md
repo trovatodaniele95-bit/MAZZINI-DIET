@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-30 11:57 UTC
+Ultimo aggiornamento: 2026-11-30 13:12 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -19,8 +19,7 @@ Ultimo aggiornamento: 2026-11-30 11:57 UTC
 Fase "problemi aperti": completata. Valori alimenti verificati (121 CREA, 10 Open Food Facts, 22 senza fonte), Comando rapido confrontato con la guida Apple, import tollerante, backup provato in browser con iPhone emulato, 0 errori/404 in locale e sul sito pubblicato, V14 corretto. 272 test verdi.
 
 Fase "migliorie" (richiesta di Daniele: correggere U1–U29 e realizzare F1–F26), piano in docs/analisi/piano-lavori.md.
-- Ondata 1: pacchetto A (fondamenta) e D (ricette/costruttore) in corso.
-- Ondata 2: C (Oggi/piano/nutrizione) ed E (Progressi/Salute/Claude).
-- Ondata 3: B (Spesa). Ondata 4: verifica.
+- Unite: A (fondamenta), D (ricette/costruttore), E (progressi/salute/claude). 349 test verdi.
+- In corso: C (Oggi/piano/nutrizione, ripreso dopo il limite di utilizzo) e B (spesa, senza le parti che dipendono da C).
 
-Prossima azione: unire A e D quando finiscono (npm test + genera-precache, push su main), poi lanciare C ed E.
+Prossima azione: unire C; poi chiedere a B di agganciare pastiPianificati e porzioniAggiustate; unire B; verifica finale.
