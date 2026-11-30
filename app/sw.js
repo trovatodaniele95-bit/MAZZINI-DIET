@@ -2,7 +2,7 @@
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
-const VERSIONE = 'v-98eaf65bcc';
+const VERSIONE = 'v-bb35a0f0ce';
 const ELENCO = [
   './',
   './claude/claude.css',
@@ -36,10 +36,12 @@ const ELENCO = [
   './index.html',
   './manifest.webmanifest',
   './nucleo/alimenti-utente.js',
+  './nucleo/anelli.js',
   './nucleo/annulla.js',
   './nucleo/backup.js',
   './nucleo/date.js',
   './nucleo/dati.js',
+  './nucleo/grafico7.js',
   './nucleo/icone.js',
   './nucleo/main.js',
   './nucleo/migrazioni.js',
@@ -79,6 +81,7 @@ const ELENCO = [
   './progressi/progressi.css',
   './progressi/promemoria-ics.js',
   './progressi/schermata.js',
+  './progressi/sette-giorni.js',
   './progressi/statistiche.js',
   './ricette/editor.js',
   './ricette/filtri.js',
@@ -106,6 +109,7 @@ const ELENCO = [
   './spesa/testo.js',
   './stile/base.css',
   './stile/componenti.css',
+  './stile/grafici.css',
   './stile/token.css',
 ];
 // </elenco-precache>
