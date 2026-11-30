@@ -1,6 +1,6 @@
 // Spesa (SPEC §6.4): seleziona i pasti (con gli ospiti di ciascuno), genera la lista per reparto, dispensa, condivisione.
 import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, ordinaReparti } from './genera.js';
-import { dolciDellaSelezione, impostaDolce, impostaPersoneDolce, limitaPersone, testoPersone, MAX_PERSONE_DOLCE } from './dolci.js';
+import { dolciDaDate, dolciDellaSelezione, impostaDolce, impostaPersoneDolce, limitaPersone, testoPersone, MAX_PERSONE_DOLCE } from './dolci.js';
 import { vistaGiorno, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
 import { MAX_OSPITI, ospitiDi, ospitiMassimi, testoOspiti, totaleOspiti, impostaOspiti, conservaOspiti, selezioneConOspiti } from './ospiti.js';
 import { creaPacchetto, validaPacchetto, codifica, leggiTestoPacchetto, linkPacchetto, differenze, applicaPacchetto, cosaSiMangia } from './condivisione.js';
@@ -127,10 +127,11 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
     /** Dolce del giorno: interruttore, scelta tra tutti i dolci con le kcal e quante persone lo mangiano (1 = solo tu). */
     const dolceDi = (g) => sel.dolci.find((d) => d.giorno === g);
+    // Dolce di una data: diario > piano della settimana > predefinito; null = "Nessun dolce" quel giorno.
+    const dolceDellaData = (iso) => vistaGiorno(cat(), store.leggi('diario', {}), iso, opzioniVista(store, iso)).scelte.dolce ?? null;
     const dolcePrevisto = (g) => {
       const iso = dateScorciatoia(ctx.oggiISO(), 'settimana').find((d) => giornoSettimana(d) === g);
-      const id = iso ? vistaGiorno(cat(), store.leggi('diario', {}), iso, opzioniVista(store, iso)).scelte.dolce : null;
-      return id ?? (cat().piano.dolci.find((d) => d.predefinito) ?? cat().piano.dolci[0])?.id ?? null;
+      return (iso ? dolceDellaData(iso) : null) ?? (cat().piano.dolci.find((d) => d.predefinito) ?? cat().piano.dolci[0])?.id ?? null;
     };
     const rigaDolce = (g, i) => {
       const d = dolceDi(g);
@@ -202,7 +203,8 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const applicaScorciatoia = (date, opzione = 0) => {
       const dati = datiGiorni();
       const { pasti, tipi } = selezioneDaDate(cat(), date, (d) => tipoPrevisto(d, dati), opzione);
-      aggiornaSel((s) => ({ ...s, pasti: conservaOspiti(pasti, s.pasti), tipi: { ...s.tipi, ...tipi } }));
+      const dolci = dolciDaDate(date, pasti.map((p) => p.giorno), dolceDellaData);
+      aggiornaSel((s) => ({ ...s, pasti: conservaOspiti(pasti, s.pasti), tipi: { ...s.tipi, ...tipi }, dolci }));
       disegnaCorpo();
     };
     const dallaSettimana = pastiDaSettimana({ catalogo: cat(), pianoSettimana: store.leggi('pianoSettimana', {}), giorniOnAbituali: store.leggi('giorniOnAbituali', null), date: dateScorciatoia(ctx.oggiISO(), 'settimana') });
@@ -212,7 +214,10 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       }, c.etichetta)),
       dallaSettimana && h('button', {
         class: 'md-chip sp__scorc', type: 'button',
-        onClick: () => { aggiornaSel((s) => ({ ...s, pasti: conservaOspiti(dallaSettimana.pasti, s.pasti), tipi: { ...s.tipi, ...dallaSettimana.tipi } })); disegnaCorpo(); },
+        onClick: () => {
+          const dolci = dolciDaDate(dateScorciatoia(ctx.oggiISO(), 'settimana'), dallaSettimana.pasti.map((p) => p.giorno), dolceDellaData);
+          aggiornaSel((s) => ({ ...s, pasti: conservaOspiti(dallaSettimana.pasti, s.pasti), tipi: { ...s.tipi, ...dallaSettimana.tipi }, dolci })); disegnaCorpo();
+        },
       }, 'Dalla settimana'),
       sel.pasti.length > 0 && h('button', { class: 'md-chip sp__scorc', type: 'button', onClick: apriOspitiMultipli }, 'Ospiti su più pasti'),
       (sel.pasti.length > 0 || sel.dolci.length > 0) && h('button', {

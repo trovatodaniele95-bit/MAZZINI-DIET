@@ -2,7 +2,7 @@
 // `selezione.dolci` = [{ giorno, dolceId, persone }]: un dolce per giorno della settimana, con quante persone lo mangiano
 // (1 = solo tu, fino a 13). Ogni persona mangia una porzione del dolce. Le vecchie selezioni con `includiDolce` e `dolceId`
 // (un dolce per tutti i giorni scelti, solo per la persona principale) restano valide: si leggono con `dolciDellaSelezione`.
-import { GIORNI } from '../nucleo/date.js';
+import { GIORNI, giornoSettimana } from '../nucleo/date.js';
 import { MAX_OSPITI } from '../nucleo/migrazioni.js';
 
 export const MAX_PERSONE_DOLCE = MAX_OSPITI + 1;
@@ -52,3 +52,18 @@ export function impostaPersoneDolce(dolci, giorno, n) {
 
 /** Totale delle persone-porzione di dolce (per riepiloghi). */
 export const totalePorzioniDolci = (dolci) => dolci.reduce((t, d) => t + limitaPersone(d.persone), 0);
+
+/**
+ * Dolci da compilare con una scelta rapida: uno per ciascun giorno (della settimana) coperto da `date` e presente in `giorni`,
+ * quello del giorno secondo `dolceDelGiorno(dataISO)` (id, oppure null = "Nessun dolce": il giorno resta senza). 1 persona. Puro.
+ */
+export function dolciDaDate(date, giorni, dolceDelGiorno) {
+  const per = new Map();
+  for (const d of date) {
+    const g = giornoSettimana(d);
+    if (!giorni.includes(g) || per.has(g)) continue;
+    const id = dolceDelGiorno(d);
+    if (id) per.set(g, { giorno: g, dolceId: id, persone: 1 });
+  }
+  return GIORNI.filter((g) => per.has(g)).map((g) => per.get(g));
+}
