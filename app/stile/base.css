@@ -1,18 +1,20 @@
 /* Base: reset, tipografia, guscio dell'app (header, vista, tab bar) — SPEC §6 e §7.2 */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* Dynamic Type: su Safari iOS il testo segue la dimensione scelta nelle impostazioni (main.js la limita a 24 px). */
+@supports (font: -apple-system-body) { html { font: -apple-system-body; } }
 body {
   margin: 0;
   background: var(--md-sfondo);
   color: var(--md-testo);
-  font: 16px/1.45 var(--md-font);
+  font-family: var(--md-font); font-size: max(16px, 1rem); line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
-a { color: var(--md-accento); }
+a { color: var(--md-accento-testo); }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -.01em; }
 h2 { font-size: 20px; line-height: 1.25; font-weight: 650; }
@@ -36,8 +38,11 @@ img, svg { display: block; max-width: 100%; }
   border-bottom: 1px solid var(--md-bordo);
 }
 .md-header__titolo { flex: 1; min-width: 0; font-size: 20px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.md-header__indietro { padding: 0 var(--md-s2); gap: 2px; margin-left: calc(var(--md-s2) * -1); }
+.md-header__indietro .md-icona { width: 20px; height: 20px; }
 .md-header__azioni { display: flex; gap: var(--md-s1); }
 
+#md-vista:focus { outline: none; }
 #md-vista {
   min-height: 100dvh;
   padding:
@@ -61,7 +66,7 @@ img, svg { display: block; max-width: 100%; }
 .md-tabbar__voce {
   flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
   min-width: 44px; min-height: 44px; border: 0; background: none; text-decoration: none;
-  color: var(--md-testo-2); font-size: 11px; font-weight: 600; border-radius: var(--md-raggio-s);
+  color: var(--md-testo-2); font-size: 12px; font-weight: 600; border-radius: var(--md-raggio-s);
 }
 .md-tabbar__voce svg { width: 24px; height: 24px; }
 .md-tabbar__voce[aria-current="page"] { color: var(--md-accento); }
@@ -77,6 +82,9 @@ img, svg { display: block; max-width: 100%; }
   background: linear-gradient(90deg, var(--md-superficie) 25%, var(--md-superficie-2) 50%, var(--md-superficie) 75%);
   background-size: 200% 100%; animation: md-scheletro 1.4s linear infinite;
 }
+#md-vista > .md-scheletro + .md-scheletro, .md-schermata > .md-scheletro + .md-scheletro { margin-top: var(--md-s3); }
+.md-scheletro--riepilogo { min-height: 168px; }
+.md-scheletro--scheda { min-height: 120px; }
 @keyframes md-scheletro { to { background-position: -200% 0; } }
 
 @media (prefers-reduced-motion: reduce) {
