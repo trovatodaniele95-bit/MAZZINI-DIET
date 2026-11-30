@@ -1,6 +1,13 @@
 /* Schermata Ricette (prefisso ric-) */
 .ric { gap: var(--md-s3); }
-.ric-chip { flex-wrap: wrap; }
+.ric-chip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.ric-chip::-webkit-scrollbar { display: none; }
+.ric-chip .md-chip { flex: none; white-space: nowrap; }
+.ric-fisso { position: sticky; top: calc(var(--md-alt-header) + env(safe-area-inset-top)); z-index: 6; display: flex; flex-direction: column; gap: var(--md-s2); background: var(--md-sfondo); padding: var(--md-s2) var(--md-s4); margin: calc(var(--md-s2) * -1) calc(var(--md-s4) * -1) 0; }
+.ric-frigo-barra__filtri { display: block; font-size: 14px; color: var(--md-testo-2); }
+.ric-frigo-filtri { align-items: center; flex-wrap: wrap; }
+.ric-stella { flex: none; font-size: 24px; color: var(--md-testo-2); }
+.ric-stella[aria-pressed="true"] { color: var(--md-attenzione); }
 .ric-filtri2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--md-s2); }
 .ric-azioni { gap: var(--md-s2); }
 .ric-azioni__frigo { flex: 1; }
@@ -17,7 +24,7 @@
 .ric-interruttore[aria-checked="true"] .md-spunta { background: var(--md-accento); border-color: var(--md-accento); }
 .ric-interruttore[aria-checked="true"] .md-spunta svg { opacity: 1; }
 
-.ric-dettaglio__titolo { font-size: 24px; min-width: 0; overflow-wrap: anywhere; }
+.ric-dettaglio__titolo { flex: 1; font-size: 24px; min-width: 0; overflow-wrap: anywhere; }
 .ric-kcal { display: flex; flex-direction: column; gap: 2px; }
 .ric-kcal__n { font-size: 28px; font-weight: 700; line-height: 1.1; }
 .ric-kcal__n small { font-size: 14px; font-weight: 500; color: var(--md-testo-2); }

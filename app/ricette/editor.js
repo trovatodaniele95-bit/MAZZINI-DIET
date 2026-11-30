@@ -106,6 +106,8 @@ export function disegnaEditor(contenitore, ctx, { ricetta, esistente, alSalvatag
 
   const campoNome = h('input', { class: 'md-campo', type: 'text', value: bozza.nome ?? '', placeholder: 'Es. Pasta e zucchine', autocomplete: 'off', 'aria-label': 'Nome della ricetta' });
   campoNome.addEventListener('input', () => { bozza.nome = campoNome.value; });
+  // Nome proposto (es. da "Salva come ricetta"): selezionato al focus, si sovrascrive scrivendo.
+  campoNome.addEventListener('focus', () => { if (!esistente && campoNome.value) campoNome.select(); });
   const selCategoria = h('select', { class: 'md-campo', 'aria-label': 'Categoria' }, categorie.map((c) => h('option', { value: c.valore, selected: c.valore === bozza.categoria }, c.etichetta)));
   selCategoria.addEventListener('change', () => { bozza.categoria = selCategoria.value; });
   const selCucina = h('select', { class: 'md-campo', 'aria-label': 'Cucina' }, CUCINE.map((c) => h('option', { value: c, selected: c === bozza.cucina }, c)));

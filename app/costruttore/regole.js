@@ -69,3 +69,12 @@ export function componiPiatto(catalogo, { a = null, b = null, c = [], d = null, 
   if (k > kmax) avvisi.push('kcal-sopra');
   return { voci: vc, totali, avvisi };
 }
+
+/** Nome proposto per "Salva come ricetta": "Proteina con carboidrato" (es. "Manzo magro con pasta all'uovo"). */
+export function nomePredefinito(nomeB, nomeA) {
+  const b = String(nomeB ?? '').trim();
+  const a = String(nomeA ?? '').trim();
+  const aMin = a ? a.charAt(0).toLowerCase() + a.slice(1) : '';
+  if (b && aMin) return `${b} con ${aMin}`;
+  return b || a;
+}

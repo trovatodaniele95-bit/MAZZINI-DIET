@@ -1,5 +1,6 @@
 // Ricerca e "cosa ho in frigo" (SPEC §5.6). Modulo puro: niente DOM.
 import { arrotonda, calcolaVoci, sommaNutrienti } from '../nutrizione/calcolo.js';
+import { ultimeRicette } from './preferiti.js';
 
 /** Minuscolo, senza accenti, spazi singoli. */
 export function normalizza(s) {
@@ -44,4 +45,29 @@ export function cosaHoInFrigo(catalogo, disponibili, { maxMancanti = 0, ricette 
   return out
     .sort((x, y) => x.mancanti.length - y.mancanti.length || x.nome.localeCompare(y.nome, 'it'))
     .map(({ ricettaId, mancanti }) => ({ ricettaId, mancanti }));
+}
+
+/**
+ * Elenco ricette con tutti i filtri combinati (testo, categoria, pasto, tag, cucina, preferite, recenti, frigo).
+ * `filtri` = { testo, categoria, pasto, tag, cucina, preferite, recenti }; `frigo` = { disponibili: Set|array, maxMancanti } | null.
+ * Con "Recenti" l'ordine è dal più recente; con il frigo, per ingredienti mancanti.
+ * @returns {{r: object, mancanti: string[]|null}[]}
+ */
+export function elencoFiltrato(catalogo, filtri, { preferiti = [], diario = {}, frigo = null } = {}) {
+  const tutte = [...catalogo.ricette.values()];
+  const criteri = { testo: filtri.testo ?? '', categoria: filtri.categoria ?? null, pasto: filtri.pasto ?? null, tag: filtri.tag ? [filtri.tag] : [], cucina: filtri.cucina ?? null };
+  let base = tutte;
+  if (filtri.preferite) { const p = new Set(preferiti); base = base.filter((r) => p.has(r.id)); }
+  const recenti = filtri.recenti ? ultimeRicette(diario, { max: 10, esiste: (id) => catalogo.ricette.has(id) }) : null;
+  if (recenti) { const s = new Set(recenti); base = base.filter((r) => s.has(r.id)); }
+  const trovate = cercaRicette(base, criteri, catalogo);
+  if (frigo) {
+    const ids = cosaHoInFrigo(catalogo, [...frigo.disponibili], { maxMancanti: frigo.maxMancanti });
+    const mappa = new Map(ids.map((x) => [x.ricettaId, x.mancanti]));
+    const ammesse = new Map(trovate.map((r) => [r.id, r]));
+    return ids.filter((x) => ammesse.has(x.ricettaId)).map((x) => ({ r: ammesse.get(x.ricettaId), mancanti: mappa.get(x.ricettaId) }));
+  }
+  const out = trovate.map((r) => ({ r, mancanti: null }));
+  if (recenti) out.sort((x, y) => recenti.indexOf(x.r.id) - recenti.indexOf(y.r.id));
+  return out;
 }

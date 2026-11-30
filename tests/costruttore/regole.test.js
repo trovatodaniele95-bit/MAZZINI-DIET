@@ -30,3 +30,11 @@ test('input non mutato e alimenti fuori tabella rifiutati', () => {
   assert.deepStrictEqual(input, copia);
   assert.throws(() => componiPiatto(cat, { a: 'zucchine' }), /tabella A/);
 });
+
+test('U17: nome predefinito di "Salva come ricetta"', async () => {
+  const { nomePredefinito } = await import('../../app/costruttore/regole.js');
+  assert.equal(nomePredefinito('Manzo magro', "Pasta all'uovo"), "Manzo magro con pasta all'uovo");
+  assert.equal(nomePredefinito('Uova', ''), 'Uova');
+  assert.equal(nomePredefinito('', 'Riso'), 'Riso');
+  assert.equal(nomePredefinito(null, null), '');
+});

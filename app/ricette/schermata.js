@@ -1,5 +1,6 @@
 // Schermata Ricette: elenco, "cosa ho in frigo", dettaglio, editor (SPEC §6.3).
-import { cercaRicette, cosaHoInFrigo, normalizza } from './filtri.js';
+import { elencoFiltrato, normalizza } from './filtri.js';
+import { PREFERITI_PREDEFINITO, normalizzaPreferiti, èRicettaPreferita, alternaRicetta } from './preferiti.js';
 import { disegnaEditor, prendiBozza, RICETTE_UTENTE_PREDEFINITO, TAG_VOCABOLARIO, CUCINE, nuovoId } from './editor.js';
 import { vociPasto } from '../nutrizione/pasti.js';
 import { calcolaVoci, sommaNutrienti, arrotondaNutrienti } from '../nutrizione/calcolo.js';
@@ -14,7 +15,7 @@ const CATEGORIE = [
 ];
 
 // I filtri restano quando si torna all'elenco dal dettaglio.
-const filtri = { testo: '', categoria: null, pasto: null, tag: null, cucina: null };
+const filtri = { testo: '', categoria: null, pasto: null, tag: null, cucina: null, preferite: false, recenti: false };
 
 export async function monta(contenitore, ctx, rotta) {
   ctx.caricaStile(new URL('./ricette.css', import.meta.url));
@@ -41,12 +42,17 @@ function totaliOFF(catalogo, r) {
 }
 
 /* ---------- Elenco ---------- */
+const PAGINA = 30; // ricette mostrate alla volta (U16)
+let posizioneSalvata = null; // { y, mostrati }: scroll e lunghezza dell'elenco prima di aprire un dettaglio
+
 async function montaElenco(contenitore, ctx) {
-  const { h, icona, apriFoglio, vuoto, spunta } = ctx.ui;
+  const { h, icona, apriFoglio, spunta } = ctx.ui;
   let frigo = null; // {disponibili: Set, maxMancanti}
+  let mostrati = PAGINA;
   const radice = h('div', { class: 'ric md-pila' });
   contenitore.append(radice);
 
+  const leggiPref = () => normalizzaPreferiti(ctx.store.leggi('preferiti', PREFERITI_PREDEFINITO));
   const campoCerca = h('input', { class: 'md-campo', type: 'search', placeholder: 'Cerca ricette o ingredienti', 'aria-label': 'Cerca ricette o ingredienti', value: filtri.testo, autocomplete: 'off', autocapitalize: 'none' });
   const zonaChip = h('div', { class: 'md-chip-gruppo ric-chip' });
   const zonaFiltri2 = h('div', { class: 'ric-filtri2' });
@@ -57,10 +63,13 @@ async function montaElenco(contenitore, ctx) {
   function chip(etichetta, attivo, onClick) {
     return h('button', { class: 'md-chip' + (attivo ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(attivo), onClick }, etichetta);
   }
+  const alterna = (chiave) => () => { filtri[chiave] = !filtri[chiave]; disegnaChip(); disegnaRisultati(); };
   function disegnaChip() {
     zonaChip.replaceChildren(...CATEGORIE.map((c) => chip(c.etichetta, filtri.categoria === c.valore, () => { filtri.categoria = c.valore; disegnaChip(); disegnaRisultati(); })),
       chip('Pranzo', filtri.pasto === 'pranzo', () => { filtri.pasto = filtri.pasto === 'pranzo' ? null : 'pranzo'; disegnaChip(); disegnaRisultati(); }),
-      chip('Cena', filtri.pasto === 'cena', () => { filtri.pasto = filtri.pasto === 'cena' ? null : 'cena'; disegnaChip(); disegnaRisultati(); }));
+      chip('Cena', filtri.pasto === 'cena', () => { filtri.pasto = filtri.pasto === 'cena' ? null : 'cena'; disegnaChip(); disegnaRisultati(); }),
+      chip('★ Preferite', filtri.preferite, alterna('preferite')),
+      chip('Recenti', filtri.recenti, alterna('recenti')));
   }
   function disegnaFiltri2() {
     const tutte = [...ctx.catalogo.ricette.values()];
@@ -73,40 +82,76 @@ async function montaElenco(contenitore, ctx) {
     zonaFiltri2.replaceChildren(selTag, selCucina);
   }
 
-  function riga(r, mancanti) {
+  function riga(r, mancanti, preferita) {
     const t = totaliOFF(ctx.catalogo, r);
     const nomi = (mancanti ?? []).map((id) => ctx.catalogo.alimenti.get(id)?.nome ?? id);
     return h('li', {}, h('a', { class: 'md-voce ric-voce', href: `#/ricette/${encodeURIComponent(r.id)}` },
       h('span', { class: 'md-voce__corpo' },
-        h('span', { class: 'md-voce__titolo' }, r.nome),
+        h('span', { class: 'md-voce__titolo' }, preferita ? '★ ' : '', r.nome),
         h('span', { class: 'md-voce__dettaglio' }, `P ${formattaMacro(t.proteine)}${r.tempoMin ? ` · ${r.tempoMin} min` : ''}${(r.tag ?? []).length ? ` · ${r.tag.slice(0, 2).join(' · ')}` : ''}`),
         mancanti && mancanti.length > 0 && h('span', { class: 'ric-manca' }, `manca: ${nomi.join(', ')}`)),
       h('span', { class: 'md-voce__fine' }, `${formattaNumero(t.kcal)} kcal`)));
   }
 
-  function disegnaRisultati() {
-    const tutte = [...ctx.catalogo.ricette.values()];
-    const criteri = { testo: filtri.testo, categoria: filtri.categoria, pasto: filtri.pasto, tag: filtri.tag ? [filtri.tag] : [], cucina: filtri.cucina };
-    let elenco;
+  /** Elenco filtrato (testo, categoria, pasto, tag, cucina, preferite, recenti e, se attivo, frigo). */
+  function calcolaElenco(fr = frigo) {
+    return elencoFiltrato(ctx.catalogo, filtri, {
+      preferiti: leggiPref().ricette, diario: ctx.store.leggi('diario', {}), frigo: fr,
+    });
+  }
+
+  function descrizioneFiltri() {
+    const d = [];
+    if (filtri.testo.trim()) d.push(`"${filtri.testo.trim()}"`);
+    if (filtri.categoria) d.push(CATEGORIE.find((c) => c.valore === filtri.categoria)?.etichetta ?? filtri.categoria);
+    if (filtri.pasto) d.push(filtri.pasto === 'pranzo' ? 'Pranzo' : 'Cena');
+    if (filtri.tag) d.push(filtri.tag);
+    if (filtri.cucina) d.push(filtri.cucina);
+    if (filtri.preferite) d.push('Preferite');
+    if (filtri.recenti) d.push('Recenti');
+    return d;
+  }
+
+  function togliFiltri() {
+    Object.assign(filtri, { testo: '', categoria: null, pasto: null, tag: null, cucina: null, preferite: false, recenti: false });
+    campoCerca.value = '';
+    disegnaChip(); disegnaFiltri2(); disegnaRisultati();
+  }
+
+  function disegnaRisultati(azzera = true) {
+    if (azzera) mostrati = PAGINA;
+    const elenco = calcolaElenco();
+    const pref = new Set(leggiPref().ricette);
+    const attivi = descrizioneFiltri();
     const intestazione = [];
     if (frigo) {
-      const ids = cosaHoInFrigo(ctx.catalogo, [...frigo.disponibili], { maxMancanti: frigo.maxMancanti });
-      const mappa = new Map(ids.map((x) => [x.ricettaId, x.mancanti]));
-      const ammesse = new Set(cercaRicette(tutte.filter((r) => mappa.has(r.id)), criteri, ctx.catalogo).map((r) => r.id));
-      elenco = ids.filter((x) => ammesse.has(x.ricettaId)).map((x) => ({ r: ctx.catalogo.ricette.get(x.ricettaId), mancanti: x.mancanti }));
       intestazione.push(h('div', { class: 'md-avviso md-avviso--info ric-frigo-barra' }, icona('frigo'),
-        h('div', { class: 'ric-frigo-barra__testo' }, `Cosa ho in frigo: ${frigo.disponibili.size} alimenti${frigo.maxMancanti ? ', anche con 1 mancante' : ''}`),
+        h('div', { class: 'ric-frigo-barra__testo' }, `Cosa ho in frigo: ${frigo.disponibili.size} alimenti${frigo.maxMancanti ? ', anche con 1 mancante' : ''}`,
+          attivi.length > 0 && h('span', { class: 'ric-frigo-barra__filtri' }, `Filtri attivi: ${attivi.join(' · ')}`)),
+        attivi.length > 0 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: togliFiltri }, 'Togli filtri'),
         h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => foglioFrigo() }, 'Cambia'),
         h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => { frigo = null; disegnaRisultati(); } }, 'Esci')));
+    }
+    let corpo;
+    if (elenco.length) {
+      const visibili = elenco.slice(0, mostrati);
+      corpo = [h('ul', { class: 'md-lista' }, visibili.map(({ r, mancanti }) => riga(r, mancanti, pref.has(r.id))))];
+      if (elenco.length > visibili.length) {
+        corpo.push(h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => { mostrati += PAGINA; disegnaRisultati(false); } },
+          `Mostra altre (${elenco.length - visibili.length})`));
+      }
     } else {
-      elenco = cercaRicette(tutte, criteri, ctx.catalogo).map((r) => ({ r, mancanti: null }));
+      const azioni = [];
+      if (frigo && !frigo.maxMancanti) azioni.push(h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => { frigo = { ...frigo, maxMancanti: 1 }; disegnaRisultati(); } }, 'Ammetti 1 ingrediente mancante'));
+      if (attivi.length) azioni.push(h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: togliFiltri }, 'Togli filtri'));
+      corpo = [h('div', { class: 'md-vuoto' }, icona('ricette'),
+        h('p', {}, frigo ? 'Nessuna ricetta con questi ingredienti.' : 'Nessuna ricetta trovata.'),
+        attivi.length > 0 && h('p', { class: 'md-secondario' }, `Filtri attivi: ${attivi.join(' · ')}`),
+        ...azioni)];
     }
     const nascoste = leggiRU(ctx).nascoste;
-    zonaRisultati.replaceChildren(...intestazione,
-      elenco.length
-        ? h('ul', { class: 'md-lista' }, elenco.map(({ r, mancanti }) => riga(r, mancanti)))
-        : vuoto({ icona: 'ricette', testo: frigo ? 'Nessuna ricetta con questi ingredienti.' : 'Nessuna ricetta trovata.' }),
-      !frigo && nascoste.length > 0 && h('button', { class: 'md-btn md-btn--fantasma md-btn--blocco', type: 'button', onClick: foglioNascoste }, `Ricette nascoste (${nascoste.length})`));
+    zonaRisultati.replaceChildren(...[...intestazione, ...corpo,
+      !frigo && nascoste.length > 0 && h('button', { class: 'md-btn md-btn--fantasma md-btn--blocco', type: 'button', onClick: foglioNascoste }, `Ricette nascoste (${nascoste.length})`)].filter(Boolean));
   }
 
   function foglioFrigo() {
@@ -117,31 +162,47 @@ async function montaElenco(contenitore, ctx) {
     const campo = h('input', { class: 'md-campo', type: 'search', placeholder: 'Cerca un alimento…', 'aria-label': 'Cerca un alimento', autocomplete: 'off' });
     const lista = h('ul', { class: 'md-lista ric-frigo-lista' });
     const conta = h('p', { class: 'md-secondario' });
+    const mostra = h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button' });
+    const aggiornaConta = () => {
+      conta.textContent = `${selezione.size} alimenti disponibili`;
+      const n = calcolaElenco({ disponibili: selezione, maxMancanti }).length;
+      mostra.textContent = n === 1 ? 'Mostra 1 ricetta' : `Mostra ${n} ricette`;
+    };
     const disegna = () => {
       const q = normalizza(campo.value);
       const visibili = q
         ? alimenti.filter((a) => normalizza(a.nome).includes(q))
         : [...alimenti.filter((a) => selezione.has(a.id)), ...alimenti.filter((a) => !selezione.has(a.id))];
       lista.replaceChildren(...visibili.map((a) => h('li', {}, h('div', { class: 'md-voce' },
-        spunta({ spuntato: selezione.has(a.id), etichetta: a.nome, onCambio: (v) => { if (v) selezione.add(a.id); else selezione.delete(a.id); conta.textContent = `${selezione.size} alimenti disponibili`; } }),
+        spunta({ spuntato: selezione.has(a.id), etichetta: a.nome, onCambio: (v) => {
+          if (v) selezione.add(a.id); else selezione.delete(a.id);
+          campo.value = ''; // dopo ogni scelta si riparte dalla lista completa
+          aggiornaConta();
+          disegna();
+        } }),
         h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, a.nome))))));
-      conta.textContent = `${selezione.size} alimenti disponibili`;
+      aggiornaConta();
     };
     campo.addEventListener('input', disegna);
     disegna();
     const interruttore = h('button', { class: 'ric-interruttore', type: 'button', role: 'switch', 'aria-checked': String(maxMancanti === 1), onClick: () => {
       maxMancanti = maxMancanti ? 0 : 1;
       interruttore.setAttribute('aria-checked', String(maxMancanti === 1));
+      aggiornaConta();
     } }, h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Anche con 1 ingrediente mancante');
     let foglio;
+    mostra.addEventListener('click', () => {
+      frigo = { disponibili: new Set(selezione), maxMancanti };
+      foglio.chiudi(); disegnaRisultati();
+    });
+    const attivi = descrizioneFiltri();
     foglio = apriFoglio({
       titolo: 'Cosa ho in frigo',
       contenuto: h('div', { class: 'md-pila' },
-        interruttore, campo, conta, lista,
-        h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => {
-          frigo = { disponibili: new Set(selezione), maxMancanti };
-          foglio.chiudi(); disegnaRisultati();
-        } }, 'Mostra ricette')),
+        attivi.length > 0 && h('div', { class: 'md-avviso md-avviso--attenzione ric-frigo-filtri' },
+          h('div', {}, `Restano attivi i filtri: ${attivi.join(' · ')}`),
+          h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => { togliFiltri(); aggiornaConta(); } }, 'Togli filtri')),
+        interruttore, campo, conta, lista, mostra),
     });
   }
 
@@ -159,16 +220,29 @@ async function montaElenco(contenitore, ctx) {
     foglio = apriFoglio({ titolo: 'Ricette nascoste', contenuto: lista });
   }
 
+  // Si ricorda scroll e lunghezza dell'elenco quando si apre un dettaglio, per ritrovarli al ritorno.
+  zonaRisultati.addEventListener('click', (e) => {
+    if (e.target.closest?.('a.ric-voce')) posizioneSalvata = { y: window.scrollY, mostrati };
+  });
+
   radice.append(
-    h('div', { class: 'ric-cerca' }, campoCerca),
-    zonaChip, zonaFiltri2,
+    h('div', { class: 'ric-fisso' },
+      h('div', { class: 'ric-cerca' }, campoCerca),
+      zonaChip),
+    zonaFiltri2,
     h('div', { class: 'md-riga ric-azioni' },
       h('button', { class: 'md-btn md-btn--secondario ric-azioni__frigo', type: 'button', onClick: foglioFrigo }, icona('frigo'), 'Cosa ho in frigo'),
       h('a', { class: 'md-btn md-btn--primario', href: '#/ricette/nuova' }, icona('aggiungi'), 'Nuova')),
     zonaRisultati);
   disegnaChip();
   disegnaFiltri2();
-  disegnaRisultati();
+  if (posizioneSalvata) {
+    const { y, mostrati: m } = posizioneSalvata;
+    posizioneSalvata = null;
+    mostrati = Math.max(PAGINA, m);
+    disegnaRisultati(false);
+    window.scrollTo(0, y);
+  } else disegnaRisultati();
 }
 
 /* ---------- Dettaglio ---------- */
@@ -260,10 +334,27 @@ async function montaDettaglio(contenitore, ctx, id) {
     toast('Ricetta originale ripristinata', { tipo: 'ok' });
   };
 
+  // F8: stella dei preferiti (si aggiorna sul posto)
+  const stellaPreferita = h('button', { class: 'md-btn md-btn--fantasma md-btn--icona ric-stella', type: 'button' });
+  const disegnaStella = () => {
+    const sì = èRicettaPreferita(ctx.store.leggi('preferiti', PREFERITI_PREDEFINITO), id);
+    stellaPreferita.textContent = sì ? '★' : '☆';
+    stellaPreferita.setAttribute('aria-pressed', String(sì));
+    stellaPreferita.setAttribute('aria-label', sì ? 'Togli dai preferiti' : 'Aggiungi ai preferiti');
+  };
+  stellaPreferita.addEventListener('click', () => {
+    const nuovo = alternaRicetta(normalizzaPreferiti(ctx.store.leggi('preferiti', PREFERITI_PREDEFINITO)), id);
+    ctx.store.scrivi('preferiti', nuovo);
+    toast(nuovo.ricette.includes(id) ? 'Aggiunta ai preferiti' : 'Tolta dai preferiti', { tipo: 'ok', durata: 1500 });
+    disegnaStella();
+  });
+  disegnaStella();
+
   contenitore.append(h('div', { class: 'ric-dettaglio md-pila' },
     h('div', { class: 'md-riga' },
       h('a', { class: 'md-btn md-btn--fantasma md-btn--icona', href: '#/ricette', 'aria-label': 'Torna alle ricette' }, icona('indietro')),
-      h('h1', { class: 'ric-dettaglio__titolo' }, r.nome)),
+      h('h1', { class: 'ric-dettaglio__titolo' }, r.nome),
+      stellaPreferita),
     h('div', { class: 'md-chip-gruppo' },
       h('span', { class: 'md-badge' }, r.categoria),
       (r.pasti ?? []).map((p) => h('span', { class: 'md-badge' }, p)),
