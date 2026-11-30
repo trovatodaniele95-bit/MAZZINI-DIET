@@ -164,7 +164,7 @@ export async function monta(contenitore, ctx) {
   /* ---------- Parti della schermata ---------- */
   function schedaGrafico(titoloG, nodo, nota) {
     return h('section', { class: 'md-card pr-scheda' },
-      h('h3', { class: 'pr-scheda__titolo' }, titoloG),
+      h('h2', { class: 'pr-scheda__titolo' }, titoloG),
       nodo ?? h('p', { class: 'md-secondario' }, 'Servono almeno 2 misure'),
       nota && h('p', { class: 'pr-nota' }, nota));
   }
@@ -265,7 +265,7 @@ export async function monta(contenitore, ctx) {
     const ob = obiettiviOggi(imp);
     const giorni = (n) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
     return h('section', { class: 'md-card pr-scheda pr-alim' },
-      h('h3', { class: 'pr-scheda__titolo' }, 'Alimentazione e aderenza'),
+      h('h2', { class: 'pr-scheda__titolo' }, 'Alimentazione e aderenza'),
       conDati.length === 0
         ? h('p', { class: 'md-secondario' }, 'Segna i pasti in Oggi: qui compaiono le kcal medie per settimana e quanto segui il piano.')
         : h('div', { class: 'pr-alim__testa' },
@@ -291,7 +291,7 @@ export async function monta(contenitore, ctx) {
       toast(`Mantenimento di ${etichetta} avviato`, { tipo: 'ok' });
     } }, etichetta);
     return h('section', { class: `md-card pr-scheda pr-mant${promemoria.dovuto ? ' pr-mant--promemoria' : ''}`, 'aria-label': 'Mantenimento' },
-      h('h3', { class: 'pr-scheda__titolo' }, 'Mantenimento'),
+      h('h2', { class: 'pr-scheda__titolo' }, 'Mantenimento'),
       attivo
         ? h('p', {}, `In mantenimento fino a ${formattaData(mant.fino, 'breve')} (${resta} ${resta === 1 ? 'giorno' : 'giorni'}, oggi compreso): +${mant.kcal} kcal sull'obiettivo e sulle porzioni.`)
         : h('p', { class: 'md-secondario' }, promemoria.dovuto
@@ -374,7 +374,7 @@ export async function monta(contenitore, ctx) {
     const oggiControllato = controllo.includes(oggi);
     return h('section', { class: `md-card pr-suggerimento pr-suggerimento--${sug.codice}`, 'aria-live': 'polite' },
       h('p', { class: 'md-etichetta' }, 'Suggerimento'),
-      h('h3', { class: 'pr-suggerimento__titolo' }, t.titolo),
+      h('h2', { class: 'pr-suggerimento__titolo' }, t.titolo),
       numeri.length > 0 && h('p', { class: 'md-num pr-suggerimento__numeri' }, numeri.join(' · ')),
       h('p', { class: 'md-secondario' }, t.dettaglio),
       sug.aderenzaBassa && h('p', { class: 'pr-nota' }, `Aderenza al piano: ${sug.aderenza}%. Il suggerimento sarebbe stato: ${TESTI_AGGIUSTAMENTO[base.codice].titolo.toLowerCase()}.`),

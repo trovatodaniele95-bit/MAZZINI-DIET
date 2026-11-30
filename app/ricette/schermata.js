@@ -137,7 +137,7 @@ async function montaElenco(contenitore, ctx) {
     let corpo;
     if (elenco.length) {
       const visibili = elenco.slice(0, mostrati);
-      corpo = [h('ul', { class: 'md-lista' }, visibili.map(({ r, mancanti }) => riga(r, mancanti, pref.has(r.id))))];
+      corpo = [h('h2', { class: 'md-etichetta ric-conta' }, `${elenco.length} ${elenco.length === 1 ? 'ricetta' : 'ricette'}`), h('ul', { class: 'md-lista' }, visibili.map(({ r, mancanti }) => riga(r, mancanti, pref.has(r.id))))];
       if (elenco.length > visibili.length) {
         corpo.push(h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => { mostrati += PAGINA; disegnaRisultati(false); } },
           `Mostra altre (${elenco.length - visibili.length})`));

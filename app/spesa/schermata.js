@@ -266,7 +266,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     };
 
     const vediManuali = () => manuali.length
-      ? h('section', { class: 'sp__reparto' }, h('h3', { class: 'sp__reparto-titolo' }, 'Da aggiungere'),
+      ? h('section', { class: 'sp__reparto' }, h('h2', { class: 'sp__reparto-titolo' }, 'Da aggiungere'),
         h('ul', { class: 'md-lista' }, manuali.map((m) => riga(m.id, m.testo, '', {
           elimina: () => { aggiornaSpesa((s) => ({ ...s, vociManuali: s.vociManuali.filter((x) => x.id !== m.id), spuntati: s.spuntati.filter((x) => x !== m.id) })); disegnaCorpo(); },
         }))))
@@ -301,7 +301,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
           ...rep.voci.filter((v) => !v.inDispensa && spuntati.has(v.alimentoId)),
           ...rep.voci.filter((v) => v.inDispensa)];
         return h('section', { class: 'sp__reparto' },
-          h('h3', { class: 'sp__reparto-titolo' }, rep.nome),
+          h('h2', { class: 'sp__reparto-titolo' }, rep.nome),
           h('ul', { class: 'md-lista' }, ordinate.map((v) => v.inDispensa
             ? riga(v.alimentoId, v.nome, 'già in dispensa', { dispensa: true })
             : riga(v.alimentoId, v.nome, dettaglioVoce(v)))));
@@ -562,7 +562,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       titolo: 'Importa la settimana',
       contenuto: h('div', { class: 'sp__foglio' },
         h('ul', { class: 'sp__differenze' }, differenze(locale, pacchetto).map((r) => h('li', {}, r))),
-        pasti.length > 0 && h('section', { class: 'sp__reparto' }, h('h3', { class: 'sp__reparto-titolo' }, 'Cosa si mangia'),
+        pasti.length > 0 && h('section', { class: 'sp__reparto' }, h('h2', { class: 'sp__reparto-titolo' }, 'Cosa si mangia'),
           h('ul', { class: 'md-lista' }, pasti.map((r) => h('li', { class: 'md-voce sp__voce' },
             h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, `${etichetta(r.etichetta)} · ${r.tipo}`),
               h('div', { class: 'md-voce__dettaglio' }, [r.pranzo && `Pranzo: ${r.pranzo}`, r.cena && `Cena: ${r.cena}`].filter(Boolean).join(' · ') || 'Nessun pasto scelto')))))),
@@ -600,7 +600,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
   function sezioneCondivisione() {
     return h('section', { class: 'md-card sp__opzioni' },
-      h('h3', { class: 'sp__reparto-titolo' }, 'Condividi con il papà'),
+      h('h2', { class: 'sp__reparto-titolo' }, 'Condividi con il papà'),
       h('p', { class: 'sp__nota' }, 'Manda la settimana (pasti scelti, persone, voci a mano) con un link: non contiene peso, misure né diario. Lui la apre nella sua app e vede l\'anteprima prima di importare.'),
       h('div', { class: 'sp__azioni' },
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => inviaPacchetto(false) }, icona('condividi'), ' Invia la settimana'),
@@ -615,7 +615,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   function sezioneStorico() {
     const storico = store.leggi('storicoSpese', []);
     if (!Array.isArray(storico) || !storico.length) {
-      return h('section', { class: 'md-card sp__opzioni' }, h('h3', { class: 'sp__reparto-titolo' }, 'Storico spese'),
+      return h('section', { class: 'md-card sp__opzioni' }, h('h2', { class: 'sp__reparto-titolo' }, 'Storico spese'),
         h('p', { class: 'sp__nota' }, 'Quando finisci la spesa, "Chiudi spesa" nella Lista la archivia qui: vedrai cosa hai comprato e quanto hai speso.'));
     }
     const nomeVoce = (v) => v.testo ?? cat().alimenti.get(v.alimentoId)?.nome ?? v.alimentoId;
@@ -628,7 +628,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       vaiA('lista');
     };
     return h('section', { class: 'md-card sp__opzioni' },
-      h('h3', { class: 'sp__reparto-titolo' }, 'Storico spese'),
+      h('h2', { class: 'sp__reparto-titolo' }, 'Storico spese'),
       mesi.length > 0 && h('ul', { class: 'md-lista' }, mesi.map((m) => h('li', { class: 'md-voce sp__voce' },
         h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, `${MESI[Number(m.mese.slice(5)) - 1]} ${m.mese.slice(0, 4)}`),
           h('div', { class: 'md-voce__dettaglio' }, `${m.spese} ${m.spese === 1 ? 'spesa' : 'spese'}`)),
@@ -661,7 +661,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       });
     };
     return h('section', { class: 'md-card sp__opzioni' },
-      h('h3', { class: 'sp__reparto-titolo' }, 'Sempre nella lista'),
+      h('h2', { class: 'sp__reparto-titolo' }, 'Sempre nella lista'),
       h('p', { class: 'sp__nota' }, 'Queste voci entrano da sole in "Da aggiungere" a ogni nuova lista.'),
       ric.length ? h('ul', { class: 'md-lista' }, ric.map((x) => h('li', { class: 'md-voce sp__voce' },
         h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, x.testo)),

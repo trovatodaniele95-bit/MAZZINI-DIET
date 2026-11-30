@@ -66,7 +66,7 @@ export async function monta(contenitore, ctx) {
   };
 
   const riga = (lettera, etichetta, ...figli) => h('div', { class: 'cos-riga' },
-    h('div', { class: 'cos-riga__testa' }, h('span', { class: 'cos-riga__lettera' }, lettera), h('span', { class: 'md-etichetta' }, etichetta)),
+    h('div', { class: 'cos-riga__testa' }, h('span', { class: 'cos-riga__lettera' }, lettera), h('h2', { class: 'md-etichetta' }, etichetta)),
     ...figli);
 
   // F8: preferiti (stella) e ultimi usati (dal diario, nessuna scrittura) come scorciatoie a un tocco.

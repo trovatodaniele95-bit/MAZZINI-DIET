@@ -45,3 +45,4 @@
 .ric-macro { display: flex; flex-direction: column; gap: 2px; }
 .ric-macro__kcal { font-size: 28px; font-weight: 700; }
 .ric-macro__kcal small { font-size: 14px; font-weight: 500; color: var(--md-testo-2); }
+.ric-conta { margin: 0; }

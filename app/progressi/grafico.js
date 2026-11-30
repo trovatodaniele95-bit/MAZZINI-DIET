@@ -60,7 +60,10 @@ function impianto({ punti, decimali, etichetta, extra = [], da = null, a = null 
   const x = (data) => MS + ((giornoNum(data) - g0) / span) * (L - MS - MD);
   const y = (v) => MA + (1 - (v - asse.min) / (asse.max - asse.min)) * (A - MA - MB);
 
-  const svg = el('svg', { viewBox: `0 0 ${L} ${A}`, class: 'pr-grafico', role: 'img', 'aria-label': etichetta, preserveAspectRatio: 'xMidYMid meet' });
+  // Descrizione per VoiceOver (W9): primo e ultimo valore e il periodo coperto.
+  const primo = punti[0]; const ultimo = punti[punti.length - 1];
+  const descrizione = `${etichetta}: da ${formattaNumero(primo.valore, decimali)} a ${formattaNumero(ultimo.valore, decimali)}, dal ${formattaData(primo.data, 'giorno-mese')} al ${formattaData(ultimo.data, 'giorno-mese')}`;
+  const svg = el('svg', { viewBox: `0 0 ${L} ${A}`, class: 'pr-grafico', role: 'img', 'aria-label': descrizione, preserveAspectRatio: 'xMidYMid meet' });
   for (const t of asse.tacche) {
     svg.append(el('line', { x1: MS, x2: L - MD, y1: y(t), y2: y(t), class: 'pr-grafico__griglia' }));
     svg.append(el('text', { x: MS - 6, y: y(t) + 4, class: 'pr-grafico__tacca', 'text-anchor': 'end' }, formattaNumero(t, decimali)));
