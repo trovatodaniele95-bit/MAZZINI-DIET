@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-30 08:46 UTC
+Ultimo aggiornamento: 2026-11-30 11:57 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -18,4 +18,9 @@ Ultimo aggiornamento: 2026-11-30 08:46 UTC
 
 Fase "problemi aperti": completata. Valori alimenti verificati (121 CREA, 10 Open Food Facts, 22 senza fonte), Comando rapido confrontato con la guida Apple, import tollerante, backup provato in browser con iPhone emulato, 0 errori/404 in locale e sul sito pubblicato, V14 corretto. 272 test verdi.
 
-Prossima azione: nessuna. Da provare sull'iPhone: azione "Trova campioni di Salute" e parametri, foglio di condivisione del backup nell'app installata.
+Fase "migliorie" (richiesta di Daniele: correggere U1–U29 e realizzare F1–F26), piano in docs/analisi/piano-lavori.md.
+- Ondata 1: pacchetto A (fondamenta) e D (ricette/costruttore) in corso.
+- Ondata 2: C (Oggi/piano/nutrizione) ed E (Progressi/Salute/Claude).
+- Ondata 3: B (Spesa). Ondata 4: verifica.
+
+Prossima azione: unire A e D quando finiscono (npm test + genera-precache, push su main), poi lanciare C ed E.
