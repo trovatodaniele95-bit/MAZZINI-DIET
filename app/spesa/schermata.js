@@ -7,7 +7,7 @@ import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
 import { GIORNI, NOMI_GIORNI, formattaData, giornoSettimana } from '../nucleo/date.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { kcalMantenimento } from '../salute/mantenimento.js';
-import { iconaCasa } from './icone.js';
+import { iconaCasa, iconaAltro } from './icone.js';
 import { SCORCIATOIE, dateScorciatoia, tipoPrevisto, selezioneDaDate, pastiDaSettimana } from './selezione.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
 
@@ -52,7 +52,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     return segmentato({
       opzioni: [
         { valore: 'seleziona', etichetta: 'Pasti' }, { valore: 'lista', etichetta: 'Lista' },
-        { valore: 'dispensa', etichetta: 'Dispensa' }, { valore: 'persone', etichetta: 'Persone' }, { valore: 'altro', etichetta: 'Altro' },
+        { valore: 'dispensa', etichetta: 'Dispensa' },
       ],
       valore: scheda, blocco: true, etichetta: 'Sezione della spesa',
       onCambio: (v) => { scheda = v; disegnaCorpo(true); },
@@ -60,11 +60,31 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   }
   /** Ridisegna la scheda corrente conservando scorrimento e focus; `daCapo` = cambio di scheda (si riparte dall'alto). */
   function disegnaCorpo(daCapo = false) {
-    const f = { seleziona: schedaSeleziona, lista: schedaLista, dispensa: schedaDispensa, persone: schedaPersone, altro: schedaAltro }[scheda];
+    const f = { seleziona: schedaSeleziona, lista: schedaLista, dispensa: schedaDispensa }[scheda];
     if (daCapo) { corpo.replaceChildren(f()); globalThis.scrollTo?.(0, 0); } else ui.rinfresca(corpo, () => corpo.replaceChildren(f()));
+    sottoAperta?.ridisegna(); // il foglio "Persone" / "Altro" aperto riflette subito le modifiche
   }
+  /* "Persone" e "Altro" non sono sezioni di navigazione (A14): si aprono in un foglio dal pulsante "Altro" dell'intestazione. */
+  let sottoAperta = null;
+  function apriSotto(titolo, costruisci) {
+    const contenuto = h('div', { class: 'sp__sotto' });
+    const ridisegna = () => ui.rinfresca(contenuto, () => contenuto.replaceChildren(costruisci()));
+    contenuto.replaceChildren(costruisci());
+    const foglio = apriFoglio({ titolo, contenuto, fine: true, alChiudere: () => { if (sottoAperta?.foglio === foglio) sottoAperta = null; } });
+    sottoAperta = { foglio, ridisegna };
+  }
+  function apriMenuAltro() {
+    const voce = (titolo, dettaglio, onClick) => h('button', { class: 'md-btn md-btn--secondario md-btn--blocco sp__menu-voce', type: 'button', onClick }, h('span', { class: 'sp__menu-titolo' }, titolo), h('span', { class: 'sp__menu-dettaglio' }, dettaglio));
+    const menu = h('div', { class: 'sp__foglio' },
+      voce('Persone', 'Chi mangia e quanto', () => { f.chiudi(); apriSotto('Persone', schedaPersone); }),
+      voce('Condivisione e storico', 'Invia la settimana, spese passate, voci ricorrenti', () => { f.chiudi(); apriSotto('Condivisione e storico', schedaAltro); }));
+    const f = apriFoglio({ titolo: 'Spesa', contenuto: menu, fine: 'Chiudi' });
+  }
+  const pulsanteAltro = h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', id: 'sp-altro', 'aria-label': 'Altro: persone, condivisione e storico', onClick: apriMenuAltro }, iconaAltro());
+  document.getElementById('md-header-azioni')?.prepend(pulsanteAltro);
   /** Passa a un'altra scheda aggiornando anche il controllo segmentato. */
   function vaiA(nuova) {
+    sottoAperta?.foglio.chiudi();
     scheda = nuova;
     radice.replaceChildren(disegnaSchede(), corpo);
     disegnaCorpo(true);
@@ -682,5 +702,5 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     try { history.replaceState(null, '', '#/spesa'); } catch { /* ignora */ }
     leggiTestoPacchetto(codice).then(anteprimaPacchetto).catch((e) => toast(e.message, { tipo: 'errore' }));
   }
-  return () => {};
+  return () => { pulsanteAltro.remove(); sottoAperta?.foglio.chiudi(); };
 }

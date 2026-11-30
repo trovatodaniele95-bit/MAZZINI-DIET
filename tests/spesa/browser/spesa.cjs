@@ -36,6 +36,12 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
     problemi.push(osservaPagina(page, schema));
     let tocchi = 0;
     const tocca = async (loc, nome) => { await loc.waitFor({ state: 'visible', timeout: 4000 }); await loc.tap(); tocchi += 1; await page.waitForTimeout(120); void nome; };
+    /** A14: "Persone" e "Altro" non sono più nel segmentato: foglio dal pulsante "…" dell'intestazione. */
+    const apriSotto = async (voce) => {
+      await tocca(page.locator('#sp-altro'));
+      await tocca(page.locator('.md-foglio').getByRole('button', { name: new RegExp('^' + voce) }));
+    };
+    const chiudiFoglio = async () => { await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Fine' })); };
     const flusso = async (nome, fn) => { tocchi = 0; await fn(); tocchiPerFlusso[`${schema}: ${nome}`] = tocchi; };
     const prova = async (nome, fn) => {
       try { await fn(); esiti.push({ nome: `[${schema}] ${nome}`, ok: true }); } catch (e) { esiti.push({ nome: `[${schema}] ${nome}`, ok: false, dettaglio: String(e.message).split('\n').slice(0, 6).join(' | ') }); }
@@ -166,7 +172,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       const quantita = async () => page.evaluate(() => JSON.stringify(document.body.innerText.match(/\d+ g/g)?.slice(0, 5)));
       await tocca(page.getByRole('radio', { name: 'Lista' }));
       const prima = await quantita();
-      await tocca(page.getByRole('radio', { name: 'Persone' }));
+      await apriSotto('Persone');
       const piu = page.getByRole('button', { name: 'Porzione di Papà: più' });
       const b = await piu.boundingBox();
       assert.ok(b.width >= 44 && b.height >= 44);
@@ -175,16 +181,18 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       assert.match(await page.locator('.sp__fattore-valore').nth(1).innerText(), /×1,2/);
       await foto(page, `${schema}-7-persone`);
       assert.equal((await leggi(page, 'persone'))[1].fattore, 1.2);
+      await chiudiFoglio();
       await tocca(page.getByRole('radio', { name: 'Lista' }));
       assert.notEqual(prima, await quantita());
     });
 
     await prova('F13d + F14: voce ricorrente, chiudi spesa e storico', async () => {
-      await tocca(page.getByRole('radio', { name: 'Altro' }));
+      await apriSotto('Condivisione');
       await tocca(page.getByRole('button', { name: /Aggiungi voce ricorrente/ }));
       await page.locator('.md-foglio input').fill('Latte');
-      await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Aggiungi' }));
+      await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Aggiungi', exact: true }));
       await foto(page, `${schema}-8-altro`);
+      await chiudiFoglio();
       // rigenera: la voce ricorrente entra nella lista
       await tocca(page.getByRole('radio', { name: 'Pasti' }));
       await tocca(page.locator('.sp__barra-fissa button'));
@@ -196,8 +204,8 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       assert.equal(storico.length, 1);
       assert.equal(storico[0].totale, 37.4);
       assert.ok(storico[0].voci.every((v) => !('nome' in v)));
-      await tocca(page.getByRole('radio', { name: 'Altro' }));
-      assert.match(await page.locator('.sp').innerText(), /37,40 €/);
+      await apriSotto('Condivisione');
+      assert.match(await page.locator('.md-foglio').innerText(), /37,40 €/);
       await foto(page, `${schema}-9-storico`);
       await tocca(page.getByRole('button', { name: /^Ricompra/ }));
       assert.ok((await leggi(page, 'spesa')).selezione.pasti.length > 0);
@@ -205,7 +213,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
 
     await flusso('invio e import della settimana', async () => {
       await prova('F19: link del pacchetto, anteprima e import (nessun dato personale)', async () => {
-        await tocca(page.getByRole('radio', { name: 'Altro' }));
+        await apriSotto('Condivisione');
         await tocca(page.getByRole('button', { name: /Invia la settimana/ }));
         const testo = await page.evaluate(() => window.__condivisi.at(-1).text);
         const link = testo.match(/https?:\/\/\S+/)[0];
@@ -230,14 +238,16 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
 
     await prova('bersagli tattili ≥ 44 px nelle schede di Spesa', async () => {
       const piccoli = [];
-      for (const scheda of ['Pasti', 'Lista', 'Dispensa', 'Persone', 'Altro']) {
+      for (const scheda of ['Pasti', 'Lista', 'Dispensa', 'Persone', 'Condivisione']) {
         await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(100);
-        await page.getByRole('radio', { name: scheda }).tap();
+        const sotto = scheda === 'Persone' || scheda === 'Condivisione';
+        if (sotto) await apriSotto(scheda); else await page.getByRole('radio', { name: scheda }).tap();
         await page.waitForTimeout(150);
-        piccoli.push(...await page.evaluate((s) => [...document.querySelectorAll('.sp button, .sp [role=radio], .sp .md-chip, .md-seg__opt')]
+        piccoli.push(...await page.evaluate((s) => [...document.querySelectorAll('.sp button, .sp [role=radio], .sp .md-chip, .md-seg__opt, .md-foglio .sp__sotto button')]
           .filter((e) => e.offsetParent && !e.closest('.sp__file') && !e.classList.contains('md-spunta'))
           .map((e) => { return { s, t: (e.innerText || e.getAttribute('aria-label') || '').slice(0, 24), w: e.offsetWidth, h: e.offsetHeight }; })
           .filter((x) => x.h < 43.5 || x.w < 43.5), scheda));
+        if (sotto) await chiudiFoglio();
       }
       assert.deepEqual(piccoli, [], JSON.stringify(piccoli));
     });
