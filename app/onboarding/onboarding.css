@@ -1,10 +1,14 @@
 /* Benvenuto (U21) */
 .benv { display: flex; flex-direction: column; gap: var(--md-s4); }
 .benv__passi { display: flex; gap: var(--md-s2); }
-.benv__punto { width: 28px; height: 6px; border-radius: 999px; background: var(--md-bordo-forte); opacity: .5; }
-.benv__punto--attivo { background: var(--md-accento); opacity: 1; }
+.benv__punto { width: 28px; height: 6px; border-radius: 999px; background: var(--md-traccia); }
+.benv__punto--attivo { background: linear-gradient(90deg, var(--md-accento-pieno), var(--md-accento-pieno-2)); box-shadow: 0 0 0 1px var(--md-filo-pulsante) inset, 0 0 10px var(--md-alone-pulsante); }
 .benv__azioni { display: flex; flex-direction: column; gap: var(--md-s2); margin-top: var(--md-s2); }
-.benv__elenco { margin: 0; padding-left: var(--md-s5); display: flex; flex-direction: column; gap: var(--md-s3); }
+.benv__elenco { list-style: disc; margin: 0; padding-left: calc(var(--md-s4) + var(--md-s5)); display: flex; flex-direction: column; gap: var(--md-s3); }
+.benv__tipo { align-items: flex-start; padding-block: var(--md-s3); }
+.benv__tipo .md-voce__corpo { display: flex; flex-direction: column; align-items: flex-start; gap: var(--md-s1); }
+.benv__tipo .md-voce__fine { font-weight: var(--md-w-semibold); color: var(--md-testo); white-space: nowrap; }
+.benv h2 { font-size: var(--md-t-titolo-2); }
 #benv-titolo:focus { outline: none; }
 
 /* A17: cornice ridotta durante il benvenuto (classe messa su body da schermata.js e tolta allo smontaggio) */

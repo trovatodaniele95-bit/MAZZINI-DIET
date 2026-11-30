@@ -99,21 +99,21 @@ export async function monta(contenitore, ctx, rotta) {
       h('td', {}, cella(m.sonnoMin, 1, (x) => x / 60))));
     const righeAllenamenti = allenamenti.map(([d, a]) => h('li', { class: 'sa__allenamento' },
       h('strong', {}, formattaData(d, 'giorno-mese')), ` ${formattaNumero(a.minuti)} min · ${a.tipi.join(', ')}`));
-    zonaEsito.append(...[
-      h('h3', {}, `Anteprima: ${giorni.length} ${giorni.length === 1 ? 'giorno' : 'giorni'}`),
+    zonaEsito.append(h('section', { class: 'md-card md-pila' }, ...[
+      h('h3', { class: 'sa__titolo' }, `Anteprima: ${giorni.length} ${giorni.length === 1 ? 'giorno' : 'giorni'}`),
       giorni.length > 0 && h('div', { class: 'sa__tabella-scroll' }, h('table', { class: 'sa__tabella' },
         h('thead', {}, h('tr', {}, ...['Giorno', 'Peso', 'Grasso', 'Passi', 'Kcal', 'Sonno'].map((t) => h('th', { scope: 'col' }, t)))),
         h('tbody', {}, righe))),
       allenamenti.length > 0 && h('div', { class: 'sa__allenamenti' },
-        h('h3', {}, `Allenamenti: ${allenamenti.length} ${allenamenti.length === 1 ? 'giorno' : 'giorni'}`),
+        h('h3', { class: 'sa__titolo' }, `Allenamenti: ${allenamenti.length} ${allenamenti.length === 1 ? 'giorno' : 'giorni'}`),
         h('ul', { class: 'sa__elenco' }, righeAllenamenti),
         h('p', { class: 'sa__nota' }, 'In Oggi i giorni con allenamento potranno proporti il giorno ON.')),
       ...noteAnteprima(anteprima),
-      origine === 'appunti' && h('label', { class: 'sa__svuota' },
-        h('input', { type: 'checkbox', checked: svuotaAppunti, onChange: (e) => { svuotaAppunti = e.target.checked; } }),
-        h('span', {}, 'Svuota gli appunti dopo l\'import (i dati di Salute non restano copiati)')),
+      origine === 'appunti' && h('div', { class: 'sa__svuota' },
+        h('span', { class: 'sa__svuota-testo' }, 'Svuota gli appunti dopo l\'import (i dati di Salute non restano copiati)'),
+        ctx.ui.interruttore({ acceso: svuotaAppunti, etichetta: 'Svuota gli appunti dopo l\'import', onCambio: (v) => { svuotaAppunti = v; } })),
       h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Importa'),
-    ].filter(Boolean));
+    ].filter(Boolean)));
   }
 
   function conferma() {
@@ -161,7 +161,7 @@ export async function monta(contenitore, ctx, rotta) {
   const inSafari = navigator.standalone !== true;
   radice.append(...[
     (daFrammento && inSafari) && avviso('attenzione', AVVISO_SAFARI),
-    h('div', { class: 'sa__passi' },
+    h('div', { class: 'md-card sa__passi' },
       h('p', { class: 'md-secondario' }, 'Esegui il Comando rapido "Mazzini Salute" sull\'iPhone: copia i dati negli appunti. Poi tocca "Incolla dagli appunti". Rifare l\'import non crea doppioni.'),
       h('div', { class: 'sa__azioni' },
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: incolla }, 'Incolla dagli appunti'),

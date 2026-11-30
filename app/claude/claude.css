@@ -6,8 +6,10 @@
 }
 
 .claude-etichetta {
+  font-size: var(--md-t-nota);
   font-weight: var(--md-w-semibold);
-  color: var(--md-testo);
+  color: var(--md-testo-2);
+  margin: 0 var(--md-s1);
 }
 
 .claude-domanda {
@@ -19,6 +21,7 @@
 .claude-contatore {
   margin: 0;
   font-size: var(--md-t-nota);
+  font-family: var(--md-font-num);
   font-variant-numeric: tabular-nums;
 }
 
@@ -29,7 +32,7 @@
 .claude-inclusioni { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: var(--md-testo-2); font-size: var(--md-t-nota); }
 .claude-anteprima {
   max-height: 14rem; overflow: auto; margin: 0; padding: var(--md-s2); white-space: pre-wrap; word-break: break-word;
-  background: var(--md-superficie-2); border: 1px solid var(--md-bordo); border-radius: var(--md-raggio-s); font-size: var(--md-t-nota); color: var(--md-testo);
+  background: var(--md-riempimento); box-shadow: 0 0 0 1px color-mix(in srgb, var(--md-testo) 14%, transparent) inset; border: 0; border-radius: 16px; font-size: var(--md-t-nota); color: var(--md-testo);
 }
 .claude-elenco { margin: 0; padding-left: 1.2rem; font-size: var(--md-t-sottotitolo); }
 .claude-elenco--avvisi { color: var(--md-testo-2); }

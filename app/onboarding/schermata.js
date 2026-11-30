@@ -39,12 +39,13 @@ export function monta(contenitore, ctx) {
       return [
         h('h2', { id: 'benv-titolo', tabindex: '-1' }, 'Giorni OFF e giorni ON'),
         h('p', {}, 'Il piano ha due tipi di giornata. In Oggi scegli quale vale per te con un tocco.'),
-        h('div', { class: 'md-card md-pila' },
-          h('div', { class: 'md-riga md-riga--spazio' }, h('span', { class: 'md-badge md-badge--off' }, 'OFF'), h('span', { class: 'md-num' }, intervalloKcal('OFF'))),
-          h('p', { class: 'md-secondario' }, 'Giorno normale, senza allenamento intenso.'),
-          h('div', { class: 'md-riga md-riga--spazio' }, h('span', { class: 'md-badge md-badge--on' }, 'ON'), h('span', { class: 'md-num' }, intervalloKcal('ON'))),
-          h('p', { class: 'md-secondario' }, 'Giorno di allenamento: più carboidrati e più kcal.'),
-        ),
+        h('ul', { class: 'md-lista' },
+          h('li', { class: 'md-voce benv__tipo' },
+            h('div', { class: 'md-voce__corpo' }, h('span', { class: 'md-badge md-badge--off' }, 'OFF'), h('p', { class: 'md-voce__dettaglio' }, 'Giorno normale, senza allenamento intenso.')),
+            h('span', { class: 'md-voce__fine' }, intervalloKcal('OFF'))),
+          h('li', { class: 'md-voce benv__tipo' },
+            h('div', { class: 'md-voce__corpo' }, h('span', { class: 'md-badge md-badge--on' }, 'ON'), h('p', { class: 'md-voce__dettaglio' }, 'Giorno di allenamento: più carboidrati e più kcal.')),
+            h('span', { class: 'md-voce__fine' }, intervalloKcal('ON')))),
         h('p', { class: 'md-secondario' }, `Oggi è ${formattaData(oggi, 'lungo')}: si parte con OFF e lo cambi quando vuoi.`),
       ];
     }
@@ -52,16 +53,16 @@ export function monta(contenitore, ctx) {
       return [
         h('h2', { id: 'benv-titolo', tabindex: '-1' }, 'Quando inizia il piano?'),
         h('p', {}, 'Serve per contare le settimane nei Progressi. Puoi cambiarla in Impostazioni.'),
-        h('div', { class: 'md-campo-gruppo' },
+        h('div', { class: 'md-card' }, h('div', { class: 'md-campo-gruppo' },
           h('label', { for: 'benv-data' }, 'Data di inizio'),
           h('input', { id: 'benv-data', class: 'md-campo', type: 'date', value: inizio, max: oggi, onChange: (e) => { inizio = e.target.value || oggi; } }),
-        ),
+        )),
       ];
     }
     return [
       h('h2', { id: 'benv-titolo', tabindex: '-1' }, 'I tuoi dati restano qui'),
       h('p', {}, 'Diario, misure e ricette stanno solo su questo iPhone, senza server. Se cancelli i dati di Safari o disinstalli l\'app, si perdono.'),
-      h('ul', { class: 'benv-elenco' },
+      h('ul', { class: 'md-card benv__elenco' },
         h('li', {}, h('strong', {}, 'Backup: '), 'ogni tanto tocca Impostazioni → Backup → Esporta e salva il file in iCloud Drive. L\'app te lo ricorda dopo 14 giorni.'),
         h('li', {}, h('strong', {}, 'Schermata Home: '), 'in Safari tocca Condividi → Aggiungi alla schermata Home, così si apre a schermo intero e funziona anche offline.'),
       ),
