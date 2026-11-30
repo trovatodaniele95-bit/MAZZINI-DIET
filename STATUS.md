@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-30 08:20 UTC
+Ultimo aggiornamento: 2026-11-30 08:23 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -13,7 +13,7 @@ Ultimo aggiornamento: 2026-11-30 08:20 UTC
 | 5 Spesa | completata | casi C4, C5, C5b verdi |
 | 6 Progressi e Salute | completata | C7, C7b, C8 verdi; tabelle larghe scorrono in orizzontale a 390 px |
 | 7 Chiedi a Claude | completata | copia locale di suggerisciAggiustamento da unificare in T8; UI non provata in browser |
-| 8 Verifica indipendente | verifica fatta, correzioni in corso | docs/verifica.md: 1 bloccante, 6 importanti, 7 minori (V1–V14); correzioni Sonnet su branch tappa-8-correzioni |
-| 9 Rilascio | da fare | |
+| 8 Verifica indipendente | completata | V1–V14 corretti, 178 test verdi, 0 todo; scarto medio con il documento −90 kcal/giorno |
+| 9 Rilascio | in corso | Haiku, branch tappa-9-rilascio |
 
-Prossima azione: unire tappa-8-correzioni quando finisce (npm test senza todo, genera-precache, push su main), poi T9 (Haiku).
+Prossima azione: unire T9 (README, docs/iphone.md), push su main, consegna finale a Daniele.
