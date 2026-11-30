@@ -2,7 +2,7 @@
 // La sezione delimitata sotto è generata da tools/genera-precache.mjs.
 
 // <elenco-precache> generato da tools/genera-precache.mjs: non modificare a mano
-const VERSIONE = 'v-706b104dd6';
+const VERSIONE = 'v-0e0d0f0852';
 const ELENCO = [
   './',
   './claude/claude.css',
@@ -48,15 +48,29 @@ const ELENCO = [
   './nucleo/store.js',
   './nucleo/tema-iniziale.js',
   './nucleo/ui.js',
+  './nutrizione/aggiustamento-porzioni.js',
   './nutrizione/calcolo.js',
+  './nutrizione/cena-on.js',
+  './nutrizione/fuoricasa.js',
   './nutrizione/giornata.js',
   './nutrizione/obiettivi.js',
   './nutrizione/pasti.js',
+  './nutrizione/qualita.js',
+  './nutrizione/settimana.js',
+  './nutrizione/suggerimenti.js',
+  './oggi/acqua.js',
+  './oggi/campo-porzione.js',
   './oggi/diario.js',
+  './oggi/fogli.js',
   './oggi/oggi.css',
+  './oggi/opzioni.js',
+  './oggi/promemoria.js',
   './oggi/schermata.js',
   './onboarding/onboarding.css',
   './onboarding/schermata.js',
+  './piano/piano.css',
+  './piano/schermata.js',
+  './piano/settimana.js',
   './progressi/grafico.js',
   './progressi/progressi.css',
   './progressi/schermata.js',
