@@ -4,10 +4,38 @@
 import { alimentoUtenteValido } from './alimenti-utente.js';
 
 /** Versione corrente dello schema dei dati salvati. Il backup la riporta nel campo `schema`. */
-export const SCHEMA_CORRENTE = 3;
+export const SCHEMA_CORRENTE = 4;
 
 const èOggetto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Limite di ospiti per pasto nella Spesa. */
+export const MAX_OSPITI = 12;
+/** Numero intero di ospiti 0–12 (qualsiasi altro valore diventa 0). */
+export const limitaOspiti = (n) => { const x = Math.trunc(Number(n)); return Number.isFinite(x) && x > 0 ? Math.min(MAX_OSPITI, x) : 0; };
+
+/**
+ * Dalle persone scelte alla Spesa agli ospiti per pasto (schema 4): ogni persona selezionata oltre alla principale
+ * diventa un ospite su ognuno dei pasti scelti. `persone` = elenco salvato (principale = quella con `principale`, altrimenti la prima).
+ * Mancando l'elenco delle persone scelte vale il vecchio predefinito (daniele, papa). Idempotente: dopo la conversione
+ * `selezione.persone` contiene solo la principale. Non muta l'input.
+ */
+export function selezioneConOspiti(selezione, persone = [{ id: 'daniele', principale: true }, { id: 'papa' }]) {
+  const sel = èOggetto(selezione) ? selezione : {};
+  const elenco = Array.isArray(persone) ? persone.filter((p) => èOggetto(p) && typeof p.id === 'string') : [];
+  const principale = elenco.find((p) => p.principale) ?? elenco[0] ?? null;
+  const scelte = Array.isArray(sel.persone) ? sel.persone : ['daniele', 'papa'];
+  const noti = new Set(elenco.map((p) => p.id));
+  const extra = new Set(scelte.filter((id) => noti.has(id) && id !== principale?.id)).size;
+  const pasti = (Array.isArray(sel.pasti) ? sel.pasti : []).map((p) => {
+    if (!èOggetto(p)) return p;
+    const n = limitaOspiti((Number(p.ospiti) || 0) + extra);
+    const { ospiti, ...resto } = p;
+    void ospiti;
+    return n > 0 ? { ...resto, ospiti: n } : resto;
+  });
+  return { ...sel, pasti, persone: principale ? [principale.id] : [] };
+}
 
 /** Elenco ordinato delle migrazioni: { da, a, nome, applica(dati) → dati }. Vanno solo aggiunte in coda. */
 export const MIGRAZIONI = [
@@ -34,6 +62,22 @@ export const MIGRAZIONI = [
       const out = { ...dati };
       if (èOggetto(out.impostazioni) && out.impostazioni.tema !== undefined && out.impostazioni.tema !== 'auto') {
         out.impostazioni = { ...out.impostazioni, tema: 'auto' };
+      }
+      return out;
+    },
+  },
+  {
+    // Spesa: niente più scelta delle persone, ma ospiti per pasto. Una persona selezionata (oltre alla principale) = un ospite
+    // su ogni pasto scelto. Le persone salvate (nome, porzione) restano com'erano: non si perde nulla.
+    da: 3, a: 4, nome: 'Ospiti per pasto nella Spesa',
+    applica(dati) {
+      const out = { ...dati };
+      const persone = Array.isArray(out.persone) && out.persone.length ? out.persone : undefined;
+      if (èOggetto(out.spesa) && èOggetto(out.spesa.selezione)) {
+        out.spesa = { ...out.spesa, selezione: selezioneConOspiti(out.spesa.selezione, persone) };
+      }
+      if (Array.isArray(out.storicoSpese)) {
+        out.storicoSpese = out.storicoSpese.map((s) => (èOggetto(s) && èOggetto(s.selezione) ? { ...s, selezione: selezioneConOspiti(s.selezione, persone) } : s));
       }
       return out;
     },

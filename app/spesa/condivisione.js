@@ -3,6 +3,7 @@
 // e piano della settimana. Mai `misure`, `diario`, `profilo` né altre chiavi personali: la costruzione è a elenco chiuso
 // (si copiano campi uno per uno) e anche l'import ignora tutto il resto.
 import { GIORNI } from '../nucleo/date.js';
+import { limitaOspiti, selezioneConOspiti } from './ospiti.js';
 
 export const VERSIONE_PACCHETTO = 1;
 export const TIPO_PACCHETTO = 'mazzini-settimana';
@@ -28,7 +29,7 @@ function pulisciSelezione(sel) {
   const s = èOggetto(sel) ? sel : {};
   const pasti = (Array.isArray(s.pasti) ? s.pasti : []).slice(0, 28)
     .filter((p) => GIORNI.includes(p?.giorno) && ['pranzo', 'cena'].includes(p?.pasto) && typeof p?.ricettaId === 'string' && p.ricettaId.length <= 80)
-    .map((p) => ({ giorno: p.giorno, pasto: p.pasto, ricettaId: p.ricettaId }));
+    .map((p) => ({ giorno: p.giorno, pasto: p.pasto, ricettaId: p.ricettaId, ...(limitaOspiti(p.ospiti) > 0 ? { ospiti: limitaOspiti(p.ospiti) } : {}) }));
   const tipi = {};
   for (const g of GIORNI) if (s.tipi?.[g] === 'ON' || s.tipi?.[g] === 'OFF') tipi[g] = s.tipi[g];
   return {
@@ -36,6 +37,8 @@ function pulisciSelezione(sel) {
     persone: (Array.isArray(s.persone) ? s.persone : []).filter((x) => ID.test(x)).slice(0, 8),
     includiFissi: s.includiFissi !== false, includiDolce: s.includiDolce === true,
     dolceId: typeof s.dolceId === 'string' ? s.dolceId.slice(0, 60) : null,
+    // I pacchetti nuovi portano gli ospiti dentro ai pasti; quelli vecchi (senza il segno) hanno le persone scelte.
+    ...(s.ospitiPerPasto === true ? { ospitiPerPasto: true } : {}),
   };
 }
 
@@ -51,14 +54,14 @@ function puliscePiano(piano) {
 }
 
 /** Elenco chiuso: copia solo i campi ammessi. `dati` = { persone, spesa, pianoSettimana }. */
-export function creaPacchetto(dati, { oggi } = {}) {
+export function creaPacchetto(dati, { oggi, daLocale = true } = {}) {
   const spesa = èOggetto(dati?.spesa) ? dati.spesa : {};
   const piano = èOggetto(dati?.pianoSettimana) ? dati.pianoSettimana : {};
   const futuro = oggi ? Object.fromEntries(Object.entries(piano).filter(([d]) => d >= oggi)) : piano;
   return {
     tipo: TIPO_PACCHETTO, v: VERSIONE_PACCHETTO, creato: oggi ?? null,
     persone: puliscePersone(dati?.persone),
-    selezione: pulisciSelezione(spesa.selezione),
+    selezione: pulisciSelezione(spesa.selezione && daLocale ? { ...selezioneConOspiti(spesa.selezione, dati?.persone), ospitiPerPasto: true } : spesa.selezione),
     vociManuali: (Array.isArray(spesa.vociManuali) ? spesa.vociManuali : []).slice(0, 100)
       .map((m) => ({ id: ID.test(m?.id) ? m.id : null, testo: testo(m?.testo, 80) })).filter((m) => m.id && m.testo),
     ricorrenti: (Array.isArray(spesa.ricorrenti) ? spesa.ricorrenti : []).slice(0, 30)
@@ -74,7 +77,7 @@ export function validaPacchetto(grezzo) {
   const p = creaPacchetto({
     persone: grezzo.persone, pianoSettimana: grezzo.pianoSettimana,
     spesa: { selezione: grezzo.selezione, vociManuali: grezzo.vociManuali, ricorrenti: grezzo.ricorrenti },
-  }, { oggi: null });
+  }, { oggi: null, daLocale: false });
   p.creato = typeof grezzo.creato === 'string' && ISO.test(grezzo.creato) ? grezzo.creato : null;
   if (!p.selezione.pasti.length && !Object.keys(p.pianoSettimana).length && !p.vociManuali.length) {
     return { ok: false, errore: 'Il pacchetto è vuoto: non contiene pasti né voci.' };
@@ -132,6 +135,14 @@ export async function leggiTestoPacchetto(incollato) {
 export const linkPacchetto = (origine, payload) => `${origine}#/spesa/importa/${payload}`;
 
 /* ---------- Anteprima e applicazione ---------- */
+/** Ospiti totali di un pacchetto (anche vecchio: le persone scelte oltre alla principale valgono un ospite per pasto). */
+function totaleOspitiPacchetto(pacchetto, personeLocali) {
+  const elenco = [...(Array.isArray(personeLocali) ? personeLocali : [])];
+  for (const p of pacchetto.persone) if (!elenco.some((x) => x.id === p.id)) elenco.push({ id: p.id, principale: false });
+  const sel = pacchetto.selezione.ospitiPerPasto ? pacchetto.selezione : selezioneConOspiti(pacchetto.selezione, elenco);
+  return sel.pasti.reduce((t, p) => t + limitaOspiti(p.ospiti), 0);
+}
+
 /**
  * Differenze tra i dati locali e il pacchetto, in frasi da mostrare prima di importare.
  * `locale` = { persone, spesa, pianoSettimana } come letti dallo store.
@@ -144,6 +155,8 @@ export function differenze(locale, pacchetto) {
   if (pacchetto.selezione.pasti.length) {
     righe.push(`La selezione dei pasti viene sostituita: ${nuovi} ${nuovi === 1 ? 'giorno' : 'giorni'} (ora ${giorni(sel.pasti)}).`);
   }
+  const ospiti = totaleOspitiPacchetto(pacchetto, locale?.persone);
+  if (ospiti > 0) righe.push(`Ospiti sui pasti: ${ospiti} ${ospiti === 1 ? 'porzione in più' : 'porzioni in più'} in totale.`);
   const locali = new Map((Array.isArray(locale?.persone) ? locale.persone : []).map((p) => [p.id, p]));
   const nuove = pacchetto.persone.filter((p) => !locali.has(p.id));
   const diverse = pacchetto.persone.filter((p) => locali.has(p.id) && (locali.get(p.id).nome !== p.nome || (locali.get(p.id).fattore ?? 1) !== p.fattore));
@@ -176,10 +189,10 @@ export function applicaPacchetto(locale, pacchetto) {
     const visti = new Set(a.map((m) => m.testo.toLowerCase()));
     return [...a, ...b.filter((m) => !visti.has(m.testo.toLowerCase()))];
   };
-  const sel = pacchetto.selezione;
-  const selezione = sel.pasti.length
-    ? { ...(spesa0.selezione ?? {}), ...sel, persone: sel.persone.filter((id) => persone.some((p) => p.id === id)) }
-    : spesa0.selezione;
+  const { ospitiPerPasto, ...sel } = pacchetto.selezione;
+  // Pacchetto nuovo: gli ospiti sono già nei pasti. Pacchetto vecchio: le persone scelte oltre alla principale diventano ospiti.
+  const scelte = ospitiPerPasto ? [persone.find((p) => p.principale)?.id].filter(Boolean) : sel.persone;
+  const selezione = sel.pasti.length ? selezioneConOspiti({ ...(spesa0.selezione ?? {}), ...sel, persone: scelte }, persone) : spesa0.selezione;
   const spesa = {
     ...spesa0, selezione,
     spuntati: sel.pasti.length ? [] : (spesa0.spuntati ?? []),

@@ -53,7 +53,7 @@ const PRODOTTO = {
       const imp = await leggiChiave(page, 'impostazioni');
       assert.equal(imp.onboardingFatto, true);
       assert.match(imp.dataInizioPiano, /^\d{4}-\d{2}-\d{2}$/);
-      assert.equal(await leggiChiave(page, '_schema'), 3);
+      assert.equal(await leggiChiave(page, '_schema'), 4);
       await page.reload();
       await page.waitForSelector('[data-schermata="oggi"]');
       assert.match(page.url(), /#\/oggi$/);
@@ -90,7 +90,7 @@ const PRODOTTO = {
       const ultimo = await leggiChiave(page, 'ultimoBackup');
       assert.ok(!Number.isNaN(Date.parse(ultimo)));
       const copia = JSON.parse(fs.readFileSync(await download.path(), 'utf8'));
-      assert.equal(copia.schema, 3);
+      assert.equal(copia.schema, 4);
       assert.ok(!('ultimoBackup' in copia.dati));
     });
 

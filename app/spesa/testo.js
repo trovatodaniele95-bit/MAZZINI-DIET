@@ -21,7 +21,7 @@ export function testoWhatsApp(lista, { titolo = '', vociManuali = [], alimenti =
   for (const r of lista.reparti) {
     const voci = r.voci.filter((v) => !v.inDispensa);
     if (!voci.length) continue;
-    blocchi.push([`*${r.nome}*`, ...voci.map((v) => `- ${v.nome} ${descrizioneVoce(v, eMl(v))}`)].join('\n'));
+    blocchi.push([`*${r.nome}*`, ...voci.map((v) => `- ${v.nome} ${descrizioneVoce(v, eMl(v))}${v.grammiOspiti > 0 ? ` (di cui per ospiti ${formattaQuantita(v.grammiOspiti, { ml: eMl(v) })})` : ''}`)].join('\n'));
   }
   if (vociManuali.length) {
     blocchi.push(['*Da aggiungere*', ...vociManuali.map((m) => `- ${m.testo}`)].join('\n'));

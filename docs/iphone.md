@@ -140,13 +140,15 @@ Le funzioni sono descritte nel [README](../README.md#funzioni-principali). Qui s
 
 Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì alle 7:40, backup il primo del mese alle 20:00. Ogni evento ha un avviso. I nomi dei pulsanti dipendono dalla versione di iOS: se non corrispondono, cerca la voce più simile.
 
+**Ospiti a pranzo o a cena.** In **Spesa** → **Pasti**, sotto ogni pasto scelto tocca **Aggiungi persona**: compare il contatore **− 1 ospite +**; con **+** e **−** cambi il numero (da 0 a 12, a 0 torna **Aggiungi persona**). Ogni ospite mangia una porzione uguale alla tua e la **Lista** indica "di cui per ospiti" per ogni ingrediente. Per una serie di pasti tocca **…** → **Ospiti su più pasti**, spunta i pasti, scegli il numero e tocca **Applica**.
+
 **Spesa da condividere con il papà.**
 1. Apri **Spesa** e scorri fino a **Condividi con il papà**.
 2. **Invia la settimana**: si apre il foglio di condivisione (per esempio WhatsApp o Messaggi) con un link. Se il foglio non è disponibile, il link viene copiato negli appunti.
 3. **Invia come file**: si condivide un file `settimana-mazzini.json`, oppure viene scaricato nell'app **File**.
 4. Chi riceve apre **Spesa** → **Condividi con il papà** → **Importa**, incolla il link o il codice (oppure tocca **Oppure scegli un file**), tocca **Mostra anteprima** e poi **Importa**. Prima di importare vede cosa cambia.
 
-**Cucina per N.** Se hai più persone attive, nella scheda di una ricetta e in **Oggi** compare il pulsante **Cucina per N**. Toccalo per avere i grammi da pesare in pentola.
+**Cucina per N.** Se almeno un pasto della Spesa ha ospiti, nella scheda di una ricetta e in **Oggi** compare il pulsante **Cucina per N**. Toccalo per avere i grammi da pesare in pentola.
 
 **Alimenti miei.** **Impostazioni** → scorri fino a **I miei alimenti** → aggiungi, modifica o elimina. Dopo un'eliminazione puoi annullare dal messaggio che compare.
 

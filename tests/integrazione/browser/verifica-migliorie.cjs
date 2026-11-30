@@ -159,13 +159,13 @@ const sicuro = async (nome, fn) => { try { await fn(); } catch (e) { risultati.p
       });
     }
     // Schede della Spesa
-    for (const sch of ['Pasti', 'Lista', 'Dispensa', 'Persone', 'Altro']) {
+    for (const sch of ['Pasti', 'Lista', 'Dispensa', 'Altro']) {
       await sicuro(`${tema}/spesa-${sch}`, async () => {
         await vai('#/spesa');
-        // A14: "Persone" e "Altro" sono fogli aperti dal pulsante "…" dell'intestazione, non voci del segmentato.
-        if (sch === 'Persone' || sch === 'Altro') {
+        // A14: "Altro" è un foglio aperto dal pulsante "…" dell'intestazione, non voci del segmentato.
+        if (sch === 'Altro') {
           await page.locator('#sp-altro').tap(); await page.waitForTimeout(200);
-          await page.locator('.md-foglio button', { hasText: sch === 'Persone' ? /^Persone/ : /^Condivisione/ }).tap();
+          await page.locator('.md-foglio button', { hasText: /^Condivisione/ }).tap();
         } else await page.locator('.md-seg__opt', { hasText: sch }).first().tap();
         await page.waitForTimeout(300);
         await foto(page, `${tema}-spesa-${sch}`, true);

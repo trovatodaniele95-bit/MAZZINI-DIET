@@ -1,8 +1,9 @@
 // Prova del pacchetto Spesa in Chromium che emula un iPhone (390×844), tema chiaro e scuro.
 // NON fa parte di `npm test`. Uso (dalla radice del repository):
 //   MD_PORTA=8032 node tests/spesa/browser/spesa.cjs [cartella-screenshot]
+// Contro il sito pubblicato: MD_BASE=https://…/app/ node tests/spesa/browser/spesa.cjs (i moduli si importano relativi alla pagina).
 // Controlla: scorciatoie e barra fissa (U18), riga toccabile e contrasto della casella (U8), Condividi in testata e icona casa (U19),
-// dispensa su due righe (U20), fattore porzione (F12), ordine corsie / scarico dispensa / ricorrenti (F13), storico (F14),
+// dispensa su due righe (U20), ospiti per pasto con contatore e "Ospiti su più pasti", ordine corsie / scarico dispensa / ricorrenti (F13), storico (F14),
 // pacchetto settimana con link e anteprima (F19), bersagli ≥ 44 px, nessun errore di console. Conta i tocchi dei flussi.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -26,7 +27,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
 
 (async () => {
   const server = process.env.MD_BASE ? { base: process.env.MD_BASE, ferma() {} } : await avviaServer();
-  const base = server.base;
+  const base = server.base.replace(/\/?$/, '/');
   const browser = await chromium.launch();
   const problemi = [];
 
@@ -36,7 +37,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
     problemi.push(osservaPagina(page, schema));
     let tocchi = 0;
     const tocca = async (loc, nome) => { await loc.waitFor({ state: 'visible', timeout: 4000 }); await loc.tap(); tocchi += 1; await page.waitForTimeout(120); void nome; };
-    /** A14: "Persone" e "Altro" non sono più nel segmentato: foglio dal pulsante "…" dell'intestazione. */
+    /** A14: "Altro" non è nel segmentato: foglio dal pulsante "…" dell'intestazione. */
     const apriSotto = async (voce) => {
       await tocca(page.locator('#sp-altro'));
       await tocca(page.locator('.md-foglio').getByRole('button', { name: new RegExp('^' + voce) }));
@@ -51,9 +52,11 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
     await page.waitForSelector('#md-vista');
     // Dati di prova: ieri ho mangiato un pranzo con alimenti presenti in dispensa; oggi è un giorno ON.
     const seme = await page.evaluate(async () => {
-      const { caricaCatalogo } = await import('/app/nucleo/dati.js');
-      const { vistaGiorno } = await import('/app/oggi/diario.js');
-      const { oggiISO, aggiungiGiorni } = await import('/app/nucleo/date.js');
+      // Percorsi relativi alla pagina (non a "/"): vale anche per il sito pubblicato in una sottocartella.
+      const modulo = (rel) => import(new URL(rel, location.href).href);
+      const { caricaCatalogo } = await modulo('nucleo/dati.js');
+      const { vistaGiorno } = await modulo('oggi/diario.js');
+      const { oggiISO, aggiungiGiorni } = await modulo('nucleo/date.js');
       const cat = await caricaCatalogo();
       const oggi = oggiISO(); const ieri = aggiungiGiorni(oggi, -1);
       const v = vistaGiorno(cat, { [ieri]: { pasti: { pranzo: { stato: 'mangiato' } } } }, ieri);
@@ -61,7 +64,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       localStorage.clear();
       const s = (k, val) => localStorage.setItem('md1:' + k, JSON.stringify(val));
       s('diario', { [oggi]: { tipo: 'ON' }, [ieri]: { pasti: { pranzo: { stato: 'mangiato' } } } });
-      s('persone', [{ id: 'daniele', nome: 'Daniele', principale: true }, { id: 'papa', nome: 'Papà', principale: false }]);
+      s('persone', [{ id: 'daniele', nome: 'Daniele', principale: true }, { id: 'papa', nome: 'Papà', principale: false, fattore: 1.2 }]);
       s('dispensa', [...new Set(voci.map((x) => x.alimentoId))].slice(0, 2).map((id) => ({ alimentoId: id, grammi: 1000 })));
       s('profilo', { nome: '', altezzaCm: null, annoNascita: null, note: '' });
       s('impostazioni', { tema: 'auto', aggiustamentoKcal: 0, storicoAggiustamenti: [], onboardingFatto: true });
@@ -80,7 +83,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
         await foto(page, `${schema}-1-pasti`);
         await tocca(page.getByRole('button', { name: 'Prossimi 3 giorni' }));
         const barra = page.locator('.sp__barra-fissa button');
-        assert.match(await barra.innerText(), /Genera lista \(3 giorni, 2 persone\)/);
+        assert.match(await barra.innerText(), /^Genera lista \(3 giorni\)$/);
         const b = await barra.boundingBox();
         assert.ok(b.y + b.height <= 844 - 58 && b.y > 600, `barra a y=${b.y}`); // fissa, sopra la tab bar, senza scorrere
         const tipi = await page.evaluate(() => JSON.parse(localStorage.getItem('md1:spesa')).selezione.tipi);
@@ -168,22 +171,58 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       assert.deepEqual((await leggi(page, 'dispensa')).map((d) => d.grammi), prima);
     });
 
-    await prova('F12: fattore porzione del papà (×1,2) cambia le quantità e i controlli sono ≥ 44 px', async () => {
+    await prova('Ospiti: "Aggiungi persona" → contatore → torna a 0; bersagli ≥ 44 px; le quantità della lista crescono', async () => {
       const quantita = async () => page.evaluate(() => JSON.stringify(document.body.innerText.match(/\d+ g/g)?.slice(0, 5)));
       await tocca(page.getByRole('radio', { name: 'Lista' }));
       const prima = await quantita();
-      await apriSotto('Persone');
-      const piu = page.getByRole('button', { name: 'Porzione di Papà: più' });
-      const b = await piu.boundingBox();
-      assert.ok(b.width >= 44 && b.height >= 44);
-      await piu.tap(); tocchi += 1; await page.waitForTimeout(100);
-      await piu.tap(); tocchi += 1; await page.waitForTimeout(100);
-      assert.match(await page.locator('.sp__fattore-valore').nth(1).innerText(), /×1,2/);
-      await foto(page, `${schema}-7-persone`);
-      assert.equal((await leggi(page, 'persone'))[1].fattore, 1.2);
-      await chiudiFoglio();
+      assert.equal(await page.getByText('di cui per ospiti').count(), 0);
+      await tocca(page.getByRole('radio', { name: 'Pasti' }));
+      const primo = page.getByRole('button', { name: /^Aggiungi persona/ }).first();
+      const b0 = await primo.boundingBox();
+      assert.ok(b0.height >= 44, `Aggiungi persona alto ${b0.height}`);
+      await tocca(primo);
+      const gruppo = page.getByRole('group', { name: /^Ospiti, / }).first();
+      assert.match(await gruppo.innerText(), /1 ospite/);
+      const piu = gruppo.getByRole('button', { name: 'Aggiungi un ospite' });
+      const meno = gruppo.getByRole('button', { name: 'Togli un ospite' });
+      for (const x of [piu, meno]) { const bb = await x.boundingBox(); assert.ok(bb.width >= 44 && bb.height >= 44, `${bb.width}×${bb.height}`); }
+      await tocca(piu);
+      assert.match(await page.getByRole('group', { name: /^Ospiti, / }).first().innerText(), /2 ospiti/);
+      await foto(page, `${schema}-7-ospiti`);
+      assert.equal((await leggi(page, 'spesa')).selezione.pasti.filter((p) => p.ospiti === 2).length, 1);
+      // −, −: torna "Aggiungi persona" e il campo sparisce dai dati
+      await tocca(page.getByRole('group', { name: /^Ospiti, / }).first().getByRole('button', { name: 'Togli un ospite' }));
+      await tocca(page.getByRole('group', { name: /^Ospiti, / }).first().getByRole('button', { name: 'Togli un ospite' }));
+      assert.equal(await page.getByRole('group', { name: /^Ospiti, / }).count(), 0);
+      assert.ok((await leggi(page, 'spesa')).selezione.pasti.every((p) => !('ospiti' in p)));
+      // 1 ospite sul primo pasto: la lista mostra "di cui per ospiti" e le quantità aumentano
+      await tocca(page.getByRole('button', { name: /^Aggiungi persona/ }).first());
       await tocca(page.getByRole('radio', { name: 'Lista' }));
+      assert.ok(await page.getByText(/di cui per ospiti: \d+ g/).count() > 0);
       assert.notEqual(prima, await quantita());
+      assert.match(await page.locator('.sp__riepilogo').innerText(), /1 porzione per ospiti/);
+      await foto(page, `${schema}-7b-lista-ospiti`);
+    });
+
+    await prova('Ospiti su più pasti: foglio dal menu "…", caselle, contatore e Applica', async () => {
+      await tocca(page.locator('#sp-altro'));
+      await tocca(page.locator('.md-foglio').getByRole('button', { name: /^Ospiti su più pasti/ }));
+      const foglio = page.locator('.md-foglio');
+      assert.ok(await foglio.getByRole('checkbox').count() >= 7, 'una casella per pasto scelto, più "Tutti"');
+      await foto(page, `${schema}-7c-ospiti-multi`);
+      await tocca(foglio.getByRole('button', { name: 'Applica' }));
+      assert.match(await page.locator('.md-toast').last().innerText(), /Spunta almeno un pasto/);
+      await page.getByRole('checkbox', { name: 'Tutti i pasti' }).check();
+      await tocca(foglio.getByRole('button', { name: 'Aggiungi un ospite' })); // da 1 a 2
+      assert.match(await foglio.innerText(), /2 ospiti/);
+      for (const x of [foglio.getByRole('button', { name: 'Aggiungi un ospite' }), foglio.getByRole('button', { name: 'Togli un ospite' })]) {
+        const bb = await x.boundingBox(); assert.ok(bb.width >= 44 && bb.height >= 44, `${bb.width}×${bb.height}`);
+      }
+      await tocca(foglio.getByRole('button', { name: 'Applica' }));
+      await page.waitForTimeout(200);
+      const pasti = (await leggi(page, 'spesa')).selezione.pasti;
+      assert.ok(pasti.length >= 6 && pasti.every((p) => p.ospiti === 2), JSON.stringify(pasti.map((p) => p.ospiti)));
+      assert.ok(await page.getByText(/di cui per ospiti: \d+ g/).count() > 0);
     });
 
     await prova('F13d + F14: voce ricorrente, chiudi spesa e storico', async () => {
@@ -233,7 +272,8 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
         await page.waitForSelector('.sp__avanzamento');
         const spesa = await leggi(page, 'spesa');
         assert.ok(spesa.selezione.pasti.length >= 6);
-        assert.equal((await leggi(page, 'persone')).find((p) => p.id === 'papa').fattore, 1.2);
+        assert.equal((await leggi(page, 'persone')).find((p) => p.id === 'papa').fattore, 1.2); // le persone viaggiano ancora nel pacchetto
+        assert.ok(spesa.selezione.pasti.every((p) => p.ospiti === 2), 'gli ospiti per pasto arrivano nel pacchetto');
         await tocca(page.locator('.md-toast button', { hasText: 'Annulla' }));
         assert.equal((await leggi(page, 'spesa'))?.selezione?.pasti?.length ?? 0, 0);
       });
@@ -241,9 +281,9 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
 
     await prova('bersagli tattili ≥ 44 px nelle schede di Spesa', async () => {
       const piccoli = [];
-      for (const scheda of ['Pasti', 'Lista', 'Dispensa', 'Persone', 'Condivisione']) {
+      for (const scheda of ['Pasti', 'Lista', 'Dispensa', 'Condivisione']) {
         await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(100);
-        const sotto = scheda === 'Persone' || scheda === 'Condivisione';
+        const sotto = scheda === 'Condivisione';
         if (sotto) await apriSotto(scheda); else await page.getByRole('radio', { name: scheda }).tap();
         await page.waitForTimeout(150);
         piccoli.push(...await page.evaluate((s) => [...document.querySelectorAll('.sp button, .sp [role=radio], .sp .md-chip, .md-seg__opt, .md-foglio .sp__sotto button')]

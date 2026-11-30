@@ -28,11 +28,11 @@ test('A12: il tema segue solo il sistema, niente ramo data-tema né script di te
 });
 
 test('A12: la migrazione 2→3 riporta il tema ad automatico e non tocca altro', () => {
-  assert.equal(SCHEMA_CORRENTE, 3);
-  const { dati } = migra({ impostazioni: { tema: 'scuro', aggiustamentoKcal: 150 }, diario: {} }, 2);
+  assert.equal(SCHEMA_CORRENTE, 4);
+  const { dati } = migra({ impostazioni: { tema: 'scuro', aggiustamentoKcal: 150 }, diario: {} }, 2, 3);
   assert.deepEqual(dati.impostazioni, { tema: 'auto', aggiustamentoKcal: 150 });
   assert.deepEqual(dati.diario, {});
-  assert.deepEqual(migra({ profilo: { nome: 'x' } }, 2).dati, { profilo: { nome: 'x' } });
+  assert.deepEqual(migra({ profilo: { nome: 'x' } }, 2, 3).dati, { profilo: { nome: 'x' } });
 });
 
 test('A17: il benvenuto nasconde schede e azioni e le ripristina allo smontaggio', () => {
