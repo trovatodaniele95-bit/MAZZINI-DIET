@@ -133,7 +133,7 @@ test('W1 (guardia): dal giorno di "Applica" in poi le porzioni aggiustate valgon
 
 /* ---------- W4: scarico della dispensa con grammi diversi da Oggi ---------- */
 
-test('W4: "Scarica quanto ho mangiato" usa gli stessi grammi di Oggi (ON abituale, piano della settimana, aggiustamento)', { todo: 'W4' }, () => {
+test('W4: "Scarica quanto ho mangiato" usa gli stessi grammi di Oggi (ON abituale, piano della settimana, aggiustamento)', () => {
   const valori = {
     giorniOnAbituali: [true, true, true, true, true, true, true],
     pianoSettimana: { [LUN]: { pranzo: 'menu-lun-pranzo-b', cena: 'menu-lun-cena-b', tipo: 'ON', pizza: false } },

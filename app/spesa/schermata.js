@@ -5,6 +5,7 @@ import { vociDaArchiviare, leggiImporto, archiviaSpesa, totaliPerMese, vociFrequ
 import { intervalloScarico, consumiDaDiario, scaricaDispensa } from './dispensa.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
 import { GIORNI, NOMI_GIORNI, formattaData, giornoSettimana } from '../nucleo/date.js';
+import { opzioniVista } from '../oggi/opzioni.js';
 import { kcalMantenimento } from '../salute/mantenimento.js';
 import { iconaCasa } from './icone.js';
 import { SCORCIATOIE, dateScorciatoia, tipoPrevisto, selezioneDaDate, pastiDaSettimana } from './selezione.js';
@@ -428,7 +429,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const spesa = leggiSpesa(store);
     const intervallo = intervalloScarico(ctx.oggiISO(), spesa.ultimoScarico);
     if (!intervallo) { toast("Non c'è nulla da scaricare: l'ultimo scarico arriva già a ieri.", { tipo: 'info' }); return; }
-    const consumi = consumiDaDiario(cat(), store.leggi('diario', {}), intervallo.dal, intervallo.al);
+    const consumi = consumiDaDiario(cat(), store.leggi('diario', {}), intervallo.dal, intervallo.al, (d) => opzioniVista(store, d));
     const { dispensa: nuova, scalati } = scaricaDispensa(leggiDispensa(store), consumi);
     const periodo = `${formattaData(intervallo.dal, 'giorno-mese')} – ${formattaData(intervallo.al, 'giorno-mese')}`;
     const nome = (id) => cat().alimenti.get(id)?.nome ?? id;

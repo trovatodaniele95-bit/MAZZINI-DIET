@@ -20,15 +20,17 @@ export function intervalloScarico(oggi, ultimoScarico = null, massimo = GIORNI_M
 
 /**
  * Grammi realmente mangiati dal diario tra `dal` e `al` (estremi inclusi): pasti con stato "mangiato" (con le voci
- * modificate dall'utente, se presenti) più gli extra. Le voci "q.b." non hanno grammi e sono ignorate.
+ * modificate dall'utente, se presenti) più gli extra. `opzioni` (oggetto o funzione(data), da opzioniVista) rende la vista
+ * di ogni giorno identica a quella di Oggi: tipo, scelte del piano e porzioni (W4). Le voci "q.b." non hanno grammi e sono ignorate.
  * → [{ alimentoId, grammi }] ordinato per alimentoId.
  */
-export function consumiDaDiario(catalogo, diario, dal, al) {
+export function consumiDaDiario(catalogo, diario, dal, al, opzioni = null) {
   const somma = new Map();
   for (let d = dal; d <= al; d = aggiungiGiorni(d, 1)) {
     if (!diario?.[d]) continue;
     let v;
-    try { v = vistaGiorno(catalogo, diario, d); } catch { continue; }
+    const op = typeof opzioni === 'function' ? opzioni(d) : (opzioni ?? {});
+    try { v = vistaGiorno(catalogo, diario, d, op); } catch { continue; }
     const voci = [...v.pasti.filter((p) => p.stato === 'mangiato').flatMap((p) => p.voci), ...v.extra.flatMap((e) => e.voci)];
     for (const x of voci) {
       if (x.qb || !Number.isFinite(x.grammi) || x.grammi <= 0) continue;
