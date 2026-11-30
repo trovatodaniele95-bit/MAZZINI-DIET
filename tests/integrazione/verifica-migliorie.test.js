@@ -111,7 +111,7 @@ test('W2: la Spesa di un giorno di mantenimento compra i grammi che Oggi mostra 
 
 /* ---------- W1: l'aggiustamento riscrive il passato ---------- */
 
-test('W1: "Applica +150 kcal" oggi non cambia i grammi né le kcal dei giorni passati già segnati come mangiati', { todo: 'W1' }, () => {
+test('W1: "Applica +150 kcal" oggi non cambia i grammi né le kcal dei giorni passati già segnati come mangiati', () => {
   const passato = aggiungiGiorni(LUN, -7);
   const slot = vistaGiorno(cat, {}, passato).pasti.map((p) => p.slot);
   const diario = conStatoTutti({}, passato, slot, 'mangiato');
