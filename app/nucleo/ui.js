@@ -46,14 +46,27 @@ export function normalizzaTesto(s) {
   return String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 }
 
+/* ---------- Stato → colore ---------- */
+/** Unica mappa stato → colore per barre, anelli e liste (A4): sotto → grigio, ok → verde, sopra → arancione. L'errore vero usa --md-errore. */
+export const COLORE_STATO = Object.freeze({
+  sotto: 'var(--md-testo-2)',
+  ok: 'var(--md-ok)',
+  sopra: 'var(--md-attenzione)',
+});
+
 /* ---------- Toast ---------- */
 let contenitoreToast = null;
 const TOAST_MASSIMI = 3;
+const TOAST_MINIMO = 5000; // ms: tempo minimo per leggere (A10)
+const TOAST_MINIMO_AZIONE = 10000; // ms: con "Annulla" serve più tempo per decidere
+const ICONA_TOAST = { ok: 'spunta', info: 'info', attenzione: 'info', errore: 'errore' }; // 'errore' ripiega su 'info' finché icone.js non ha l'icona
 
 /**
  * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}, chiudibile?: boolean}) → {chiudi()}.
+ * Ogni tipo ha la sua icona prima del testo (non solo il colore). Superficie: scura nel tema scuro (token --md-toast-*).
  * chiudibile: true aggiunge il pulsante "Chiudi" (44×44 px), utile per i toast con durata 0.
- * Durata predefinita: 3 s, oppure 6 s se c'è un'azione (il tempo per leggere e toccare). durata 0 = resta finché non si chiude.
+ * Durata predefinita: 5 s, oppure 10 s se c'è un'azione. Una durata esplicita viene portata almeno a quei minimi; durata 0 = resta finché non si chiude.
+ * Il conto alla rovescia si ferma mentre un dito o il puntatore è sul toast o ha il focus, poi riparte (almeno 3 s).
  * Sopra un foglio aperto il contenitore passa in alto (CSS) per non coprire i pulsanti del foglio.
  * Al massimo 3 toast insieme: i più vecchi spariscono. Per le azioni annullabili vedi `toastAnnulla` e `ctx.annullabile`.
  */
@@ -62,22 +75,38 @@ export function toast(messaggio, { tipo = 'info', durata, azione, chiudibile = f
     contenitoreToast = h('div', { class: 'md-toast-contenitore', 'aria-live': 'polite' });
     document.body.append(contenitoreToast);
   }
-  const tempo = durata === undefined ? (azione ? 6000 : 3000) : durata;
+  const minimo = azione ? TOAST_MINIMO_AZIONE : TOAST_MINIMO;
+  const tempo = durata === 0 ? 0 : Math.max(durata ?? minimo, minimo);
   let timer = null;
+  let scadenza = 0;
+  const avvia = (ms) => { clearTimeout(timer); scadenza = Date.now() + ms; timer = setTimeout(chiudi, ms); };
+  const ferma = () => { clearTimeout(timer); timer = null; };
   const chiudi = () => { clearTimeout(timer); el.remove(); };
+  const simbolo = icona(ICONA_TOAST[tipo] ?? 'info');
+  simbolo.classList.add('md-toast__icona');
   const el = h('div', { class: `md-toast md-toast--${tipo}`, role: 'status' },
+    simbolo,
     h('span', { class: 'md-toast__testo' }, messaggio),
     azione && h('button', { class: 'md-toast__azione', type: 'button', onClick: () => { chiudi(); azione.onClick(); } }, azione.etichetta),
     chiudibile && h('button', { class: 'md-toast__chiudi', type: 'button', 'aria-label': 'Chiudi', onClick: chiudi }, icona('chiudi')),
   );
+  if (tempo > 0) {
+    const riprendi = () => { if (el.isConnected && timer === null) avvia(Math.max(3000, scadenza - Date.now())); };
+    el.addEventListener('pointerenter', ferma);
+    el.addEventListener('pointerdown', ferma);
+    el.addEventListener('focusin', ferma);
+    el.addEventListener('pointerleave', riprendi);
+    el.addEventListener('pointercancel', riprendi);
+    el.addEventListener('focusout', riprendi);
+  }
   contenitoreToast.append(el);
   while (contenitoreToast.children.length > TOAST_MASSIMI) contenitoreToast.firstElementChild.remove();
-  if (tempo > 0) timer = setTimeout(chiudi, tempo);
+  if (tempo > 0) avvia(tempo);
   return { chiudi };
 }
 
-/** toastAnnulla(messaggio, onAnnulla, {tipo = 'ok', durata = 6000, etichetta = 'Annulla'}): toast con il pulsante "Annulla". */
-export function toastAnnulla(messaggio, onAnnulla, { tipo = 'ok', durata = 6000, etichetta = 'Annulla' } = {}) {
+/** toastAnnulla(messaggio, onAnnulla, {tipo = 'ok', durata = 10000, etichetta = 'Annulla'}): toast con il pulsante "Annulla" (10 s). */
+export function toastAnnulla(messaggio, onAnnulla, { tipo = 'ok', durata = TOAST_MINIMO_AZIONE, etichetta = 'Annulla' } = {}) {
   return toast(messaggio, { tipo, durata, azione: { etichetta, onClick: onAnnulla } });
 }
 
@@ -114,13 +143,22 @@ export function rinfresca(contenitore, disegna) {
 
 /* ---------- Foglio dal basso ---------- */
 /**
- * apriFoglio({titolo, contenuto, fine = true}) → {chiudi()}. Chiusura: ✕, tocco fuori, Esc, trascinamento verso il basso
- * e, nei fogli dal basso, il pulsante "Fine" in fondo (nella zona del pollice; `fine: false` o un testo diverso per cambiarlo).
+ * apriFoglio({titolo, contenuto, centro = false, alChiudere, fine = false, azione, daSalvare}) → {chiudi()}.
+ * Un solo modo esplicito di chiudere (A8):
+ *  - foglio informativo (predefinito): ✕ in testata (aria-label "Chiudi");
+ *  - `fine: true` o un testo ("Fine", "Chiudi"): pulsante in fondo, nella zona del pollice, e niente ✕;
+ *  - `azione: {etichetta, onClick({chiudi})}`: foglio con modifiche; testata con "Annulla" a sinistra e l'azione ("Salva", "Aggiungi") a destra, niente ✕.
+ *    L'azione decide lei se chiudere (chiamando chiudi). Il piede con il pulsante principale resta possibile nel contenuto.
+ *  - `centro: true` (finestra di conferma): nessuna ✕, nessuna maniglia; il focus iniziale va sulla finestra, non su un pulsante.
+ * Tocco sullo sfondo, trascinamento verso il basso ed Esc chiudono come "Annulla". `daSalvare: () => boolean`: se vero,
+ * quei gesti (e ✕/Annulla) chiedono prima "Eliminare le modifiche?" (pulsanti "Elimina modifiche" e "Continua a modificare").
+ * Il `chiudi()` restituito chiude sempre senza chiedere (dopo un salvataggio).
  */
-export function apriFoglio({ titolo, contenuto, centro = false, alChiudere, fine = true } = {}) {
+export function apriFoglio({ titolo, contenuto, centro = false, alChiudere, fine = false, azione, daSalvare } = {}) {
   const precedente = document.activeElement;
   let chiuso = false;
-  const foglio = h('div', { class: 'md-foglio', role: 'dialog', 'aria-modal': 'true', 'aria-label': titolo ?? 'Finestra' });
+  let chiedendo = false;
+  const foglio = h('div', { class: 'md-foglio', role: centro ? 'alertdialog' : 'dialog', 'aria-modal': 'true', 'aria-label': titolo ?? 'Finestra' });
   const sipario = h('div', { class: 'md-sipario' + (centro ? ' md-sipario--centro' : '') }, foglio);
 
   function chiudi() {
@@ -131,21 +169,44 @@ export function apriFoglio({ titolo, contenuto, centro = false, alChiudere, fine
     if (precedente && precedente.focus) precedente.focus();
     alChiudere?.();
   }
-  function suTasto(e) { if (e.key === 'Escape') chiudi(); }
+  /** Chiusura richiesta dall'utente: con modifiche non salvate chiede conferma. */
+  async function richiediChiusura() {
+    if (chiuso || chiedendo) return;
+    if (daSalvare?.()) {
+      chiedendo = true;
+      const elimina = await conferma('Le modifiche fatte andranno perse.', { titolo: 'Eliminare le modifiche?', ok: 'Elimina modifiche', annulla: 'Continua a modificare', pericolo: true });
+      chiedendo = false;
+      if (!elimina) return;
+    }
+    chiudi();
+  }
+  function suTasto(e) {
+    if (e.key !== 'Escape' || chiedendo) return;
+    const aperti = document.querySelectorAll('.md-sipario');
+    if (aperti[aperti.length - 1] !== sipario) return; // Esc chiude solo il foglio in cima
+    richiediChiusura();
+  }
 
-  const maniglia = h('div', { class: 'md-foglio__maniglia' });
-  const testa = h('div', { class: 'md-foglio__testa' },
-    centro ? null : maniglia,
-    h('div', { class: 'md-foglio__riga' },
+  const conPiede = !centro && !azione && fine !== false && fine !== null && fine !== undefined;
+  let riga = null;
+  if (!centro && azione) {
+    riga = h('div', { class: 'md-foglio__riga md-foglio__riga--azioni' },
+      h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: richiediChiusura }, 'Annulla'),
       h('h2', { class: 'md-foglio__titolo' }, titolo ?? ''),
-      h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Chiudi', onClick: chiudi }, icona('chiudi')),
-    ),
-  );
+      h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => azione.onClick?.({ chiudi }) }, azione.etichetta),
+    );
+  } else if (!centro) {
+    riga = h('div', { class: 'md-foglio__riga' },
+      h('h2', { class: 'md-foglio__titolo' }, titolo ?? ''),
+      !conPiede && h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Chiudi', onClick: richiediChiusura }, icona('chiudi')),
+    );
+  }
+  const testa = h('div', { class: 'md-foglio__testa' }, centro ? null : h('div', { class: 'md-foglio__maniglia' }), riga);
   foglio.append(testa, contenuto ?? '');
-  if (!centro && fine !== false) {
+  if (conPiede) {
     foglio.classList.add('md-foglio--con-piede');
     foglio.append(h('div', { class: 'md-foglio__piede' },
-      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: chiudi }, typeof fine === 'string' ? fine : 'Fine')));
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: richiediChiusura }, typeof fine === 'string' ? fine : 'Fine')));
   }
 
   // Trascinamento verso il basso dalla testata
@@ -162,30 +223,38 @@ export function apriFoglio({ titolo, contenuto, centro = false, alChiudere, fine
     const dy = e.clientY - y0;
     y0 = null;
     foglio.style.transition = '';
-    if (dy > 90) chiudi(); else foglio.style.transform = '';
+    if (dy > 90) { if (daSalvare?.()) foglio.style.transform = ''; richiediChiusura(); } else foglio.style.transform = '';
   };
   testa.addEventListener('pointerup', finePuntatore);
   testa.addEventListener('pointercancel', finePuntatore);
 
-  sipario.addEventListener('pointerdown', (e) => { if (e.target === sipario) chiudi(); });
+  sipario.addEventListener('pointerdown', (e) => { if (e.target === sipario) richiediChiusura(); });
   document.addEventListener('keydown', suTasto);
   document.body.append(sipario);
-  (foglio.querySelector('[autofocus]') ?? testa.querySelector('button')).focus({ preventScroll: true });
+  if (centro || azione) { foglio.tabIndex = -1; (foglio.querySelector('[autofocus]') ?? foglio).focus({ preventScroll: true }); }
+  else (foglio.querySelector('[autofocus]') ?? testa.querySelector('button') ?? foglio).focus({ preventScroll: true });
   return { chiudi };
 }
 
-/** conferma(messaggio, {ok, annulla, pericolo}) → Promise<boolean>. */
-export function conferma(messaggio, { ok = 'Conferma', annulla = 'Annulla', pericolo = false } = {}) {
+/**
+ * conferma(messaggio, {titolo, ok, annulla, pericolo}) → Promise<boolean>.
+ * `titolo` è la domanda ("Eliminare la ricetta?"), `messaggio` la conseguenza ("Non si può annullare."). Senza `titolo`
+ * il messaggio diventa il titolo (niente più "Conferma" generico). Nessuna ✕ e nessun pulsante con il focus iniziale (il focus va
+ * sulla finestra): "Annulla" è il modo di rinunciare, anche con Esc o toccando fuori.
+ */
+export function conferma(messaggio, { titolo, ok = 'Conferma', annulla = 'Annulla', pericolo = false } = {}) {
   return new Promise((risolvi) => {
     let esito = false;
+    const domanda = titolo ?? messaggio;
     const contenuto = h('div', {},
-      h('p', {}, messaggio),
+      h('h2', { class: 'md-conferma__titolo' }, domanda),
+      titolo && messaggio && h('p', { class: 'md-conferma__messaggio' }, messaggio),
       h('div', { class: 'md-foglio__azioni' },
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => f.chiudi() }, annulla),
-        h('button', { class: 'md-btn ' + (pericolo ? 'md-btn--pericolo' : 'md-btn--primario'), type: 'button', autofocus: true, onClick: () => { esito = true; f.chiudi(); } }, ok),
+        h('button', { class: 'md-btn ' + (pericolo ? 'md-btn--pericolo' : 'md-btn--primario'), type: 'button', onClick: () => { esito = true; f.chiudi(); } }, ok),
       ),
     );
-    const f = apriFoglio({ titolo: 'Conferma', contenuto, centro: true, alChiudere: () => risolvi(esito) });
+    const f = apriFoglio({ titolo: domanda, contenuto, centro: true, alChiudere: () => risolvi(esito) });
   });
 }
 
@@ -242,8 +311,12 @@ export function campoGrammi({ valore = 0, passo = 5, min = 0, max = Infinity, ml
 }
 
 /* ---------- Barra macro ---------- */
-/** barraMacro({etichetta, valore, min, max, colore, unita = 'g'}). max null = solo minimo (es. fibre). */
-export function barraMacro({ etichetta, valore, min = null, max = null, colore = 'var(--md-accento)', unita = 'g' }) {
+/**
+ * barraMacro({etichetta, valore, min, max, colore, unita = 'g', stato = true}). max null = solo minimo (es. fibre).
+ * Lo stato è scritto anche in parole dopo il valore e nell'aria-label: "sotto" (sotto il minimo), "nel piano", "oltre" (sopra il massimo).
+ * `stato: false` lo toglie; `stato: 'testo'` lo sostituisce con un testo proprio. Colori degli stati: vedi COLORE_STATO.
+ */
+export function barraMacro({ etichetta, valore, min = null, max = null, colore = 'var(--md-accento)', unita = 'g', stato = true }) {
   const alto = Math.max(max ?? 0, min ?? 0, 1);
   const scala = Math.max(alto * 1.25, valore * 1.05, 1);
   const pct = (x) => `${Math.min(100, Math.max(0, (x / scala) * 100))}%`;
@@ -262,9 +335,16 @@ export function barraMacro({ etichetta, valore, min = null, max = null, colore =
   if (min !== null && max !== null && min !== max) obiettivo = ` / ${formattaMacro(min)}–${formattaMacro(max)}`;
   else if (max !== null) obiettivo = ` / ${formattaMacro(max)}`;
   else if (min !== null) obiettivo = ` / min ${formattaMacro(min)}`;
-  const radice = h('div', { class: 'md-barra', role: 'img', 'aria-label': `${etichetta}: ${formattaMacro(valore)} ${unita}${obiettivo}` },
+  let parole = '';
+  if (stato) {
+    if (typeof stato === 'string') parole = stato;
+    else if (min !== null && valore < min) parole = 'sotto';
+    else if (max !== null && valore > max) parole = 'oltre';
+    else if (min !== null || max !== null) parole = 'nel piano';
+  }
+  const radice = h('div', { class: 'md-barra', role: 'img', 'aria-label': `${etichetta}: ${formattaMacro(valore)} ${unita}${obiettivo}${parole ? `, ${parole}` : ''}` },
     h('span', { class: 'md-barra__etichetta' }, etichetta),
-    h('span', { class: 'md-barra__valore' }, `${formattaMacro(valore)}${obiettivo} ${unita}`),
+    h('span', { class: 'md-barra__valore' }, `${formattaMacro(valore)}${obiettivo} ${unita}`, parole && h('span', { class: 'md-barra__stato' }, ` · ${parole}`)),
     traccia,
   );
   radice.style.setProperty('--md-barra-colore', colore);
