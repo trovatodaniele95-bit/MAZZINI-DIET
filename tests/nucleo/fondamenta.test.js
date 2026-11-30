@@ -37,7 +37,7 @@ test('eseguiMigrazioni: installazione nuova scrive solo _schema; dati vecchi ven
   let copia = null;
   const esito = await eseguiMigrazioni(s, { copiaSicurezza: async (snap) => { copia = snap; } });
   assert.equal(esito.stato, 'aggiornato');
-  assert.equal(copia.formato, 'mazzini-diet-backup');
+  assert.equal(copia.formato, 'diet-backup');
   assert.deepEqual(s.leggi('ricette-utente'), { aggiunte: [], modificate: {}, nascoste: [] });
   assert.equal(s.leggi('_schema'), SCHEMA_CORRENTE);
   assert.equal((await eseguiMigrazioni(s)).stato, 'corrente');
@@ -145,7 +145,7 @@ test('byteUsati stima lo spazio in byte UTF-16', () => {
 
 /* ---------- Backup (F21, U24) ---------- */
 test('nome del file e stato del backup: mai, recente, vecchio; senza dati non serve', () => {
-  assert.equal(nomeFileBackup('2026-11-30'), 'mazzini-diet-2026-11-30.json');
+  assert.equal(nomeFileBackup('2026-11-30'), 'diet-2026-11-30.json');
   const s = creaStore({ backend: backendMemoria() });
   assert.deepEqual(statoBackup(s, '2026-11-30'), { ultimo: null, giorni: null, haDati: false, serve: false });
   s.scrivi('diario', { '2026-11-29': { tipo: 'OFF' } });

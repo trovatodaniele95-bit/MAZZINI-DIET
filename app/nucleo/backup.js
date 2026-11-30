@@ -5,9 +5,9 @@ import { aggiungiGiorni, formattaData } from './date.js';
 /** Dopo quanti giorni senza backup l'app lo ricorda. */
 export const GIORNI_PROMEMORIA = 14;
 
-/** `mazzini-diet-AAAA-MM-GG.json` */
+/** `diet-AAAA-MM-GG.json` */
 export function nomeFileBackup(dataISO) {
-  return `mazzini-diet-${dataISO}.json`;
+  return `diet-${dataISO}.json`;
 }
 
 /** Parte data (AAAA-MM-GG) di una stringa ISO con ora, nella data locale di quel momento. */

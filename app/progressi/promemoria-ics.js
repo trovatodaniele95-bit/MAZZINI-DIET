@@ -2,17 +2,17 @@
 // Modulo puro: pesata ogni mattina, vita il lunedì, backup il primo del mese; ogni evento ricorrente ha un avviso (VALARM).
 import { aggiungiGiorni, giornoSettimana } from '../nucleo/date.js';
 
-export const NOME_FILE_ICS = 'promemoria-mazzini-diet.ics';
+export const NOME_FILE_ICS = 'promemoria-diet.ics';
 
 /** Eventi ricorrenti: `quando(oggi)` → prima data utile. Orari "fluttuanti" (ora locale del telefono). */
 const EVENTI = [
-  { id: 'pesata', titolo: 'Pesati a digiuno', nota: 'Mazzini Diet: inserisci il peso in Progressi.', ora: '073000', regola: 'FREQ=DAILY', primo: (oggi) => oggi },
+  { id: 'pesata', titolo: 'Pesati a digiuno', nota: 'Diet: inserisci il peso in Progressi.', ora: '073000', regola: 'FREQ=DAILY', primo: (oggi) => oggi },
   {
-    id: 'vita', titolo: 'Misura la vita', nota: "Mazzini Diet: vita all'ombelico, ogni lunedì.", ora: '074000', regola: 'FREQ=WEEKLY;BYDAY=MO',
+    id: 'vita', titolo: 'Misura la vita', nota: "Diet: vita all'ombelico, ogni lunedì.", ora: '074000', regola: 'FREQ=WEEKLY;BYDAY=MO',
     primo: (oggi) => { let d = oggi; while (giornoSettimana(d) !== 'lun') d = aggiungiGiorni(d, 1); return d; },
   },
   {
-    id: 'backup', titolo: 'Esporta il backup', nota: 'Mazzini Diet: Impostazioni, Esporta backup (i dati sono solo su questo telefono).', ora: '200000', regola: 'FREQ=MONTHLY;BYMONTHDAY=1',
+    id: 'backup', titolo: 'Esporta il backup', nota: 'Diet: Impostazioni, Esporta backup (i dati sono solo su questo telefono).', ora: '200000', regola: 'FREQ=MONTHLY;BYMONTHDAY=1',
     primo: (oggi) => { let d = oggi; while (d.slice(8) !== '01') d = aggiungiGiorni(d, 1); return d; },
   },
 ];
@@ -38,7 +38,7 @@ function piega(riga) {
  */
 export function generaIcs({ oggi, adesso = new Date() } = {}) {
   const stamp = adesso.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
-  const righe = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mazzini Diet//Promemoria//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
+  const righe = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Diet//Promemoria//IT', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH'];
   for (const e of EVENTI) {
     righe.push(
       'BEGIN:VEVENT',
@@ -60,7 +60,7 @@ export function generaIcs({ oggi, adesso = new Date() } = {}) {
 export async function consegnaIcs(testo, { navigatore = globalThis.navigator, documento = globalThis.document } = {}) {
   const file = new File([testo], NOME_FILE_ICS, { type: 'text/calendar' });
   if (navigatore?.canShare?.({ files: [file] })) {
-    try { await navigatore.share({ files: [file], title: 'Promemoria Mazzini Diet' }); return 'condiviso'; } catch (e) { if (e?.name === 'AbortError') return 'annullato'; }
+    try { await navigatore.share({ files: [file], title: 'Promemoria Diet' }); return 'condiviso'; } catch (e) { if (e?.name === 'AbortError') return 'annullato'; }
   }
   const url = URL.createObjectURL(file);
   const a = documento.createElement('a');

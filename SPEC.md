@@ -1,5 +1,7 @@
 # SPEC — Mazzini Diet
 
+> Dal 30/11/2026 l'app si chiama Diet.
+
 Versione 1 · Tappa 0 (progetto) · 2026-11-29
 
 Questo documento è l'unica fonte di verità per costruire l'app. Chi esegue una tappa NON ha altro contesto: legge questo file, i file del repository indicati e nient'altro. Dove qui c'è scritto "DEVE", è un requisito verificabile.

@@ -13,7 +13,7 @@ test('C10: il testo contiene le sezioni e i valori attesi', () => {
   for (const atteso of [
     '== GIORNATA ==', 'giorno ON', 'Totale mangiato: 2.475 kcal', 'Peso: 28/11 70,4 kg',
     '== ULTIMI DATI ==', '== DOMANDA ==', C10.domanda,
-    'Ciao Claude! Sono Daniele e uso l\'app Mazzini Diet',
+    'Ciao Claude! Sono Daniele e uso l\'app Diet',
     '[mangiato] Colazione: 366 kcal · P 18,3 · C 40,5 · G 12,6 · Fibre 11,9',
     'Rispetto agli obiettivi (previsto): kcal sotto · proteine sopra · carboidrati ok · grassi ok · fibre ok',
     'Suggerimento dell\'app: Perfetto: non cambiare nulla',

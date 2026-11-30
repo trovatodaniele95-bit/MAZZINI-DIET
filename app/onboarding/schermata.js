@@ -75,7 +75,7 @@ export function monta(contenitore, ctx) {
       h('div', { class: 'benv' },
         h('div', { class: 'benv__passi', role: 'img', 'aria-label': `Passo ${passo + 1} di ${TOTALE}` },
           Array.from({ length: TOTALE }, (_, i) => h('span', { class: 'benv__punto' + (i === passo ? ' benv__punto--attivo' : '') }))),
-        h('h1', { class: 'md-vista__titolo' }, 'Benvenuto in Mazzini Diet'),
+        h('h1', { class: 'md-vista__titolo' }, 'Benvenuto in Diet'),
         h('div', { class: 'md-pila' }, contenutoPasso()),
         h('div', { class: 'benv__azioni' },
           passo === 0 && h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => { passo = 1; disegna(); } }, 'Avanti'),

@@ -139,12 +139,12 @@ function provaJson(s) {
   try { return { ok: true, dati: JSON.parse(s) }; } catch { return { ok: false }; }
 }
 
-const ERR_FORMATO = 'Il testo non è un JSON valido: copia di nuovo i dati dal Comando rapido "Mazzini Salute".';
+const ERR_FORMATO = 'Il testo non è un JSON valido: copia di nuovo i dati dal Comando rapido "Diet Salute".';
 
 /** Legge il testo del Comando rapido (involucro, array di campioni, anche con testo attorno o virgole in eccesso). Lancia Error leggibile. */
 function leggiCampioni(testo) {
   let s = String(testo ?? '').replace(/^\uFEFF/, '').trim();
-  if (!s) throw new Error('Il testo è vuoto, non è un JSON valido: incolla i dati copiati dal Comando rapido "Mazzini Salute".');
+  if (!s) throw new Error('Il testo è vuoto, non è un JSON valido: incolla i dati copiati dal Comando rapido "Diet Salute".');
   if (!/[{[]/.test(s) && /%7B|%5B/i.test(s)) { try { s = decodeURIComponent(s); } catch { /* resta com'è */ } }
   let dati;
   const diretto = provaJson(s);
@@ -168,7 +168,7 @@ function leggiCampioni(testo) {
     if (!trovato) {
       const apre = (r.match(/[{[]/g) ?? []).length;
       const chiude = (r.match(/[}\]]/g) ?? []).length;
-      if (apre > chiude) throw new Error('Il testo sembra interrotto a metà (non è un JSON valido): ricopia i dati dal Comando rapido "Mazzini Salute" senza tagliarli.');
+      if (apre > chiude) throw new Error('Il testo sembra interrotto a metà (non è un JSON valido): ricopia i dati dal Comando rapido "Diet Salute" senza tagliarli.');
       throw new Error(ERR_FORMATO);
     }
     dati = trovato.dati;

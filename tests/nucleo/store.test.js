@@ -59,7 +59,7 @@ test('esporta/importa: andata e ritorno', () => {
   a.scrivi('diario', { '2026-11-30': { tipo: 'ON' } });
   a.scrivi('persone', [{ id: 'daniele', nome: 'Daniele', principale: true }]);
   const backup = a.esporta(new Date('2026-11-29T21:00:00Z'));
-  assert.equal(backup.formato, 'mazzini-diet-backup');
+  assert.equal(backup.formato, 'diet-backup');
   assert.equal(backup.versione, 1);
   assert.equal(backup.esportatoIl, '2026-11-29T21:00:00.000Z');
   assert.deepEqual(Object.keys(backup.dati).sort(), ['diario', 'persone', 'profilo']);
@@ -84,4 +84,15 @@ test('importa: formato/versione errati e chiavi sconosciute', () => {
   assert.deepEqual(e.chiavi, ['dispensa']);
   assert.deepEqual(s.chiavi(), ['dispensa']);
   assert.ok(CHIAVI.includes('salute-log'));
+});
+
+test('importa: un backup fatto prima del cambio di nome (formato "mazzini-diet-backup") si importa ancora', () => {
+  const vecchio = { formato: 'mazzini-diet-backup', versione: 1, esportatoIl: '2026-11-22T08:00:00.000Z', dati: { dispensa: [] } };
+  const s1 = creaStore({ backend: backendMemoria() });
+  assert.deepEqual(s1.importa(vecchio).chiavi, ['dispensa']);
+  // il formato nuovo si importa, ed è l'unico che l'app scrive
+  const nuovo = s1.esporta(new Date('2026-11-30T09:00:00Z'));
+  assert.equal(nuovo.formato, 'diet-backup');
+  const s2 = creaStore({ backend: backendMemoria() });
+  assert.deepEqual(s2.importa(nuovo).chiavi, ['dispensa']);
 });

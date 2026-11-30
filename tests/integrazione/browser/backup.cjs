@@ -136,9 +136,9 @@ async function importaFile(page, percorso) {
         file = { nome: download.suggestedFilename(), testo: fs.readFileSync(p, 'utf8') };
         assert.equal((await page.evaluate(() => window.__condivisi)).length, 0);
       }
-      assert.equal(file.nome, `mazzini-diet-${oggi}.json`);
+      assert.equal(file.nome, `diet-${oggi}.json`);
       const backup = JSON.parse(file.testo);
-      assert.equal(backup.formato, 'mazzini-diet-backup');
+      assert.equal(backup.formato, 'diet-backup');
       assert.equal(backup.versione, 1);
       assert.ok(!Number.isNaN(Date.parse(backup.esportatoIl)));
       assert.deepEqual(backup.dati, prima, 'il file contiene esattamente i dati presenti');
@@ -198,7 +198,7 @@ async function importaFile(page, percorso) {
     const prima = await istantanea(page);
     const casi = [
       ['non-json.json', 'non è un json', /JSON valido/],
-      ['altro-formato.json', JSON.stringify({ formato: 'altro', versione: 1, dati: {} }), /non è un backup di Mazzini Diet/],
+      ['altro-formato.json', JSON.stringify({ formato: 'altro', versione: 1, dati: {} }), /non è un backup di Diet/],
       ['versione.json', JSON.stringify({ formato: 'mazzini-diet-backup', versione: 2, dati: {} }), /non è un backup|Versione/],
       ['null.json', JSON.stringify({ formato: 'mazzini-diet-backup', versione: 1, dati: { diario: null, misure: 5 } }), /non validi|non valido/],
       ['vuoto.json', JSON.stringify({ formato: 'mazzini-diet-backup', versione: 1, dati: {} }), /nessuna sezione|non contiene/i],

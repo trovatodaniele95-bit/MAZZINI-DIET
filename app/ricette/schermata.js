@@ -259,7 +259,7 @@ async function montaDettaglio(contenitore, ctx, id) {
   }
   // Un solo titolo (A2): l'intestazione dice "Ricetta", il nome è l'h1 nel contenuto; "‹ Ricette" è l'unico Indietro.
   ctx.impostaTitolo?.('Ricetta');
-  document.title = `${r.nome} · Mazzini Diet`;
+  document.title = `${r.nome} · Diet`;
   ctx.impostaIndietro?.('#/ricette', 'Ricette');
   const ru = leggiRU(ctx);
   const èUtente = ru.aggiunte.some((x) => x.id === id);
@@ -414,7 +414,7 @@ async function montaEditor(contenitore, ctx, id) {
     ricetta = prendiBozza() ?? { nome: '', categoria: 'primi', pasti: ['pranzo'], ingredienti: [], procedimento: '', tag: [], cucina: 'italiana', tempoMin: 20 };
   }
   ctx.impostaTitolo?.('Ricetta');
-  document.title = `${id ? 'Modifica ricetta' : 'Nuova ricetta'} · Mazzini Diet`;
+  document.title = `${id ? 'Modifica ricetta' : 'Nuova ricetta'} · Diet`;
   ctx.impostaIndietro?.(id ? `#/ricette/${encodeURIComponent(id)}` : '#/ricette', id ? 'Ricetta' : 'Ricette');
   contenitore.append(h('div', { class: 'md-riga ric-editor__testa' },
     h('h1', {}, esistente ? 'Modifica ricetta' : 'Nuova ricetta')));

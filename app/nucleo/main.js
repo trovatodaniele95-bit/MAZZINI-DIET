@@ -175,7 +175,7 @@ async function avvia() {
     /** Titolo della pagina e dell'header per le sotto-schermate (es. il nome di una ricetta). */
     impostaTitolo(testo) {
       titolo.textContent = testo;
-      document.title = `${testo} · Mazzini Diet`;
+      document.title = `${testo} · Diet`;
     },
     /** Mostra "‹ etichetta" nell'header accanto al titolo (null per toglierlo). Si azzera a ogni cambio di schermata. */
     impostaIndietro(href, etichetta = 'Indietro', { storia = false } = {}) {
@@ -269,7 +269,7 @@ async function avvia() {
     smonta = null;
     ctx.impostaIndietro(null);
     titolo.textContent = sch.titolo;
-    document.title = `${sch.titolo} · Mazzini Diet`;
+    document.title = `${sch.titolo} · Diet`;
     // Sezione della barra a cui appartiene la schermata: la propria scheda o quella del genitore (A2).
     const sezione = sch.tab ? sch.id : (sch.genitore ?? null);
     if (sch.genitore !== undefined) {
@@ -377,7 +377,7 @@ function schermataErroreAvvio(e) {
     try {
       const testo = JSON.stringify(creaStore().esporta(), null, 2);
       const url = URL.createObjectURL(new Blob([testo], { type: 'application/json' }));
-      const a = h('a', { href: url, download: `mazzini-diet-${oggiISO()}.json` });
+      const a = h('a', { href: url, download: `diet-${oggiISO()}.json` });
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
     } catch (err) { alert(`Esportazione non riuscita: ${err.message}`); }
