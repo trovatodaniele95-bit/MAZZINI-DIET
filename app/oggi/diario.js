@@ -11,8 +11,16 @@ export function vistaGiorno(catalogo, diario, dataISO, { aggiustamentoKcal = 0 }
   const giorno = giornoSettimana(dataISO);
   const rec = diario?.[dataISO] ?? {};
   const tipo = rec.tipo ?? 'OFF';
-  const pizza = !!rec.pizza;
   const scelte = { ...sceltePredefinite(catalogo, giorno), ...rec.scelte };
+  // Ricette o dolci che non esistono più (ricetta dell'utente eliminata, ricetta nascosta) non bloccano il giorno.
+  const opzioniMenu = catalogo.menu.giorni.find((x) => x.giorno === giorno) ?? {};
+  for (const slot of ['pranzo', 'cena']) {
+    if (scelte[slot] && !catalogo.ricette.has(scelte[slot])) {
+      scelte[slot] = (opzioniMenu[slot] ?? []).find((id) => catalogo.ricette.has(id)) ?? null;
+    }
+  }
+  if (scelte.dolce && !catalogo.piano.dolci.some((d) => d.id === scelte.dolce)) scelte.dolce = null;
+  const pizza = !!rec.pizza && catalogo.ricette.has(catalogo.menu.pizza.pranzo) && catalogo.ricette.has(catalogo.menu.pizza.cena);
   const comp = componiGiorno(catalogo, { giorno, tipo, pranzoId: scelte.pranzo, cenaId: scelte.cena, dolceId: scelte.dolce, pizza });
 
   const pasti = comp.pasti.map((p) => {

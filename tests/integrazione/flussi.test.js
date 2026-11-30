@@ -52,7 +52,7 @@ test('il Costruttore scrive nel diario voci che vistaGiorno legge (pranzo ON, ce
   }
 });
 
-test('V1: la ricetta scelta per il giorno non esiste più (eliminata) → Oggi e il prompt usano la scelta predefinita invece di lanciare un errore', { todo: 'V1' }, () => {
+test('V1: la ricetta scelta per il giorno non esiste più (eliminata) → Oggi e il prompt usano la scelta predefinita invece di lanciare un errore', () => {
   const cat = catalogoReale();
   const diario = conScelta({}, LUNEDI, { cena: 'utente-ricetta-eliminata-0001', dolce: 'dolce-inesistente' });
   const v = vistaGiorno(cat, diario, LUNEDI);
@@ -62,7 +62,7 @@ test('V1: la ricetta scelta per il giorno non esiste più (eliminata) → Oggi e
   assert.ok(dati.pasti.length > 0);
 });
 
-test('V1: con la ricetta A del menù nascosta il giorno usa l\'opzione B; con le ricette della pizza nascoste la pizza è ignorata', { todo: 'V1' }, () => {
+test('V1: con la ricetta A del menù nascosta il giorno usa l\'opzione B; con le ricette della pizza nascoste la pizza è ignorata', () => {
   const cat = catalogoReale({ aggiunte: [], modificate: {}, nascoste: ['menu-lun-pranzo-a', 'menu-pizza-pranzo', 'menu-pizza-cena'] });
   const v = vistaGiorno(cat, {}, LUNEDI);
   assert.equal(v.pasti.find((p) => p.slot === 'pranzo').ricettaId, 'menu-lun-pranzo-b');
