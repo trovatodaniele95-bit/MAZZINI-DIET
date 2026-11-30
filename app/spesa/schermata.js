@@ -4,7 +4,9 @@ import { creaPacchetto, validaPacchetto, codifica, leggiTestoPacchetto, linkPacc
 import { vociDaArchiviare, leggiImporto, archiviaSpesa, totaliPerMese, vociFrequenti, selezioneDaSpesa } from './storico.js';
 import { intervalloScarico, consumiDaDiario, scaricaDispensa } from './dispensa.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
-import { GIORNI, NOMI_GIORNI, formattaData } from '../nucleo/date.js';
+import { GIORNI, NOMI_GIORNI, formattaData, giornoSettimana } from '../nucleo/date.js';
+import { opzioniVista } from '../oggi/opzioni.js';
+import { kcalMantenimento } from '../salute/mantenimento.js';
 import { iconaCasa } from './icone.js';
 import { SCORCIATOIE, dateScorciatoia, tipoPrevisto, selezioneDaDate, pastiDaSettimana } from './selezione.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
@@ -181,6 +183,14 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
         h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: genera }, etichettaGenera)));
   }
 
+  /** Mantenimento per giorno della settimana (lun…dom) nei prossimi 7 giorni: entra nelle porzioni come in Oggi (W2). */
+  function kcalExtraSettimana() {
+    const mant = store.leggi('mantenimento', null);
+    const out = {};
+    for (const d of dateScorciatoia(ctx.oggiISO(), 'settimana')) out[giornoSettimana(d)] = kcalMantenimento(mant, d);
+    return out;
+  }
+
   function richiestaCorrente() {
     const sel = leggiSpesa(store).selezione;
     const persone = leggiPersone(store).filter((p) => sel.persone.includes(p.id));
@@ -189,6 +199,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       includiFissi: sel.includiFissi, includiDolce: sel.includiDolce, dolceId: sel.dolceId,
       dispensa: leggiDispensa(store), ordineReparti: store.leggi('impostazioni', {})?.ordineReparti ?? null,
       aggiustamentoKcal: Number(store.leggi('impostazioni', {})?.aggiustamentoKcal) || 0,
+      kcalExtra: kcalExtraSettimana(),
       cenaON: store.leggi('impostazioni', {})?.cenaON === 'scalata' ? 'scalata' : 'piano',
     };
   }
@@ -418,7 +429,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const spesa = leggiSpesa(store);
     const intervallo = intervalloScarico(ctx.oggiISO(), spesa.ultimoScarico);
     if (!intervallo) { toast("Non c'è nulla da scaricare: l'ultimo scarico arriva già a ieri.", { tipo: 'info' }); return; }
-    const consumi = consumiDaDiario(cat(), store.leggi('diario', {}), intervallo.dal, intervallo.al);
+    const consumi = consumiDaDiario(cat(), store.leggi('diario', {}), intervallo.dal, intervallo.al, (d) => opzioniVista(store, d));
     const { dispensa: nuova, scalati } = scaricaDispensa(leggiDispensa(store), consumi);
     const periodo = `${formattaData(intervallo.dal, 'giorno-mese')} – ${formattaData(intervallo.al, 'giorno-mese')}`;
     const nome = (id) => cat().alimenti.get(id)?.nome ?? id;

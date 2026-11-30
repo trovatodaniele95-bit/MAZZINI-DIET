@@ -3,7 +3,7 @@ import { graficoLinea, graficoBarre } from './grafico.js';
 import { medieSettimanali, serie } from '../salute/medie.js';
 import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana, conAderenza, TESTO_ADERENZA, effettoAggiustamento } from '../salute/aggiustamento.js';
 import { statisticheSettimanali, aderenzaRecente, stimaFabbisogno, sintesiMisure } from './statistiche.js';
-import { opzioniVista } from '../oggi/opzioni.js';
+import { opzioniVista, effettoSullePorzioni } from '../oggi/opzioni.js';
 import {
   leggiMantenimento, mantenimentoAttivo, kcalMantenimento, giorniRimasti, avviaMantenimento, terminaMantenimento,
   promemoriaMantenimento, rimandaPromemoria, giorniControllo, alternaGiornoControllo, azzeraControllo, GIORNI_CONTROLLO,
@@ -137,8 +137,16 @@ export async function monta(contenitore, ctx) {
     const gia = storico.some((s) => s.data === oggi);
     const piano = ctx.catalogo.piano;
     const e = piano?.obiettivi ? effettoAggiustamento(piano, imp.aggiustamentoKcal, sug.deltaKcal, kcalMantenimento(leggiMant(), oggi)) : null;
+    let porzioni = '';
+    try {
+      const ef = effettoSullePorzioni(ctx.catalogo, store.leggi('diario', {}), oggi, opzioniVista(store, oggi), sug.deltaKcal);
+      if (ef.modifiche.length) {
+        const g = (x) => `${x.nome.toLowerCase()} ${SEGNO(x.a - x.da, 0)} g`;
+        porzioni = ` Oggi, pranzo e cena: ${ef.modifiche.map(g).join(', ')}; giornata da ${formattaNumero(ef.kcalDa)} a ${formattaNumero(ef.kcalA)} kcal.`;
+      }
+    } catch (err) { console.error(err); }
     const testo = (e
-      ? `Obiettivo giorno OFF da ${intervalloKcal(e.OFF.da)} a ${intervalloKcal(e.OFF.a)} kcal; giorno ON da ${intervalloKcal(e.ON.da)} a ${intervalloKcal(e.ON.a)} kcal. Applicare?`
+      ? `Obiettivo giorno OFF da ${intervalloKcal(e.OFF.da)} a ${intervalloKcal(e.OFF.a)} kcal; giorno ON da ${intervalloKcal(e.ON.da)} a ${intervalloKcal(e.ON.a)} kcal.${porzioni} Applicare?`
       : `${sug.deltaKcal > 0 ? 'Aggiungere' : 'Togliere'} ${Math.abs(sug.deltaKcal)} kcal agli obiettivi giornalieri?`)
       + (gia ? ' Oggi hai già applicato un aggiustamento.' : '');
     if (!(await conferma(testo, { ok: `Applica ${SEGNO(sug.deltaKcal, 0)} kcal` }))) return;
@@ -239,8 +247,8 @@ export async function monta(contenitore, ctx) {
   function rigaSintesi(sx) {
     const parti = [];
     if (sx.pesoMedio !== null) parti.push(`Peso medio ${formattaNumero(sx.pesoMedio, 1)} kg`);
-    if (sx.variazioneSettimanale !== null) parti.push(`${SEGNO(sx.variazioneSettimanale, 2)} kg/sett.`);
-    if (sx.deltaVita !== null) parti.push(`vita ${SEGNO(sx.deltaVita, 1)} cm`);
+    if (sx.variazioneSettimanale !== null) parti.push(`${SEGNO(sx.variazioneSettimanale, 2)} kg nell'ultima settimana`);
+    if (sx.deltaVita !== null) parti.push(`vita ${SEGNO(sx.deltaVita, 1)} cm nel periodo`);
     if (!parti.length) return null;
     return h('p', { class: 'md-card pr-sintesi' }, parti.join(' · '));
   }
@@ -285,7 +293,7 @@ export async function monta(contenitore, ctx) {
     return h('section', { class: `md-card pr-scheda pr-mant${promemoria.dovuto ? ' pr-mant--promemoria' : ''}`, 'aria-label': 'Mantenimento' },
       h('h3', { class: 'pr-scheda__titolo' }, 'Mantenimento'),
       attivo
-        ? h('p', {}, `In mantenimento fino a ${formattaData(mant.fino, 'breve')} (${resta} ${resta === 1 ? 'giorno' : 'giorni'}, oggi compreso): +${mant.kcal} kcal sull'obiettivo.`)
+        ? h('p', {}, `In mantenimento fino a ${formattaData(mant.fino, 'breve')} (${resta} ${resta === 1 ? 'giorno' : 'giorni'}, oggi compreso): +${mant.kcal} kcal sull'obiettivo e sulle porzioni.`)
         : h('p', { class: 'md-secondario' }, promemoria.dovuto
           ? `Sono passate ${promemoria.settimane} settimane dall'${mant.storico.length ? 'ultimo mantenimento' : 'inizio del piano'}: valuta 1–2 settimane a +${mant.kcal} kcal.`
           : `Ogni 8–12 settimane il piano prevede 1–2 settimane a +${mant.kcal} kcal, senza toccare lo storico degli aggiustamenti.`),
@@ -356,8 +364,8 @@ export async function monta(contenitore, ctx) {
     const ob = obiettiviOggi(imp);
     const conAggiustamento = (Number(imp.aggiustamentoKcal) || 0) !== 0;
     const numeri = [];
-    if (sug.pesoSettimanale !== null) numeri.push(`${SEGNO(sug.pesoSettimanale, 2)} kg/sett`);
-    if (sug.deltaVita !== null) numeri.push(`vita ${SEGNO(sug.deltaVita, 1)} cm`);
+    if (sug.pesoSettimanale !== null) numeri.push(`media 3 settimane ${SEGNO(sug.pesoSettimanale, 2)} kg/sett`);
+    if (sug.deltaVita !== null) numeri.push(`vita ${SEGNO(sug.deltaVita, 1)} cm in 3 settimane`);
     const seg = segmentato({
       opzioni: [{ valore: 'su', etichetta: 'Su' }, { valore: 'stabile', etichetta: 'Stabile' }, { valore: 'giu', etichetta: 'Giù' }],
       valore: forzaSett, etichetta: 'Forza in palestra questa settimana',

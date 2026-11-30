@@ -55,7 +55,7 @@ function dati() {
     const suggY = await page.locator('.pr-suggerimento').evaluate((e) => e.getBoundingClientRect().top);
     const graficoY = await page.locator('.pr-grafico').first().evaluate((e) => e.getBoundingClientRect().top);
     segna(`${tema} U3 sintesi e suggerimento sopra la piega e prima dei grafici`, sintesiY !== null && sintesiY < 200 && suggY < 844 && suggY < graficoY, `sintesi y=${Math.round(sintesiY)} sugg y=${Math.round(suggY)} grafico y=${Math.round(graficoY)}`);
-    segna(`${tema} U3 testo sintesi`, /Peso medio [\d,]+ kg · [−+][\d,]+ kg\/sett\./.test(t), t.match(/Peso medio[^\n]*/)?.[0]);
+    segna(`${tema} U3 testo sintesi`, /Peso medio [\d,]+ kg · [−+][\d,]+ kg nell'ultima settimana/.test(t), t.match(/Peso medio[^\n]*/)?.[0]);
     segna(`${tema} U3 tabelle in <details> chiuso`, (await page.locator('details.pr-dettagli').count()) === 1 && !(await page.locator('details.pr-dettagli').evaluate((e) => e.open)));
     segna(`${tema} F16 aderenza visibile`, /aderenza al piano/.test(t) && /\d+%/.test(t));
     segna(`${tema} F20 promemoria mantenimento (piano iniziato da 90 giorni)`, (await page.locator('.pr-mant--promemoria').count()) === 1);
@@ -87,6 +87,7 @@ function dati() {
       await page.waitForTimeout(300);
       const msg = await page.locator('.md-foglio, .md-dialogo, [role="dialog"]').last().innerText().catch(() => '');
       segna(`${tema} U25 la conferma mostra obiettivo da/a`, /da 2\.250–2\.350 a 2\.400–2\.500/.test(msg), msg.replace(/\n/g, ' ').slice(0, 160));
+      segna(`${tema} W13 la conferma mostra le porzioni (g) e le kcal della giornata da/a`, /[+−]\d+ g/.test(msg) && /giornata da [\d.]+ a [\d.]+ kcal/.test(msg), msg.replace(/\n/g, ' ').slice(0, 400));
       await foto('progressi-conferma');
       await page.getByRole('button', { name: /^Applica \+150 kcal$/ }).last().click();
       await page.waitForTimeout(400);

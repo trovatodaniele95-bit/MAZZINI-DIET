@@ -5,6 +5,7 @@ import { lunediDi } from '../nucleo/date.js';
 import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana } from '../salute/aggiustamento.js';
 import { statisticheSettimanali, aderenzaRecente, stimaFabbisogno, sintesiMisure } from '../progressi/statistiche.js';
 import { opzioniVistaDaStore } from './opzioni.js';
+import { acquaDelGiorno, obiettivoAcqua } from '../oggi/acqua.js';
 
 export const MODALITA = ['giornata', 'settimana', 'stasera', 'ricetta'];
 
@@ -43,7 +44,7 @@ function mediaPesoSettimana(giorni, oggi) {
  * misure = il campo `giorni` della chiave `misure` (SPEC §4.8). Il profilo tiene solo i campi compilati.
  */
 export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {}, profilo = {}, impostazioni = {}, valori = {}, domanda = '', modalita = 'giornata', dispensa = [], richiesta = {} }) {
-  // valori = { mantenimento, pianoSettimana, giorniOnAbituali } (chiavi dello store): stesse opzioni di Oggi.
+  // valori = { mantenimento, pianoSettimana, giorniOnAbituali, acqua } (chiavi dello store): stesse opzioni di Oggi.
   const opzioni = (data) => opzioniVistaDaStore({ ...valori, impostazioni }, data);
   const vista = vistaGiorno(catalogo, diario, oggi, opzioni(oggi));
   const giorni = misure ?? {};
@@ -91,6 +92,7 @@ export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {},
       totali: arrotondaNutrienti(p.totali),
       voci: p.voci.map((v) => (v.qb ? { nome: v.nome, grammi: 0, qb: true } : { nome: v.nome, grammi: v.grammi })),
     })),
+    acqua: { ml: acquaDelGiorno(valori.acqua, oggi), obiettivo: obiettivoAcqua(vista.tipo) },
     totaliMangiato: arrotondaNutrienti(vista.totali.mangiato),
     totaliPrevisto: arrotondaNutrienti(vista.totali.proiezione),
     obiettivi: vista.obiettivi,

@@ -68,3 +68,9 @@ test('modalità predefinita invariata e domande rapide coerenti', () => {
   assert.equal(DOMANDE_RAPIDE.length, 4);
   for (const d of DOMANDE_RAPIDE) assert.ok(['giornata', 'settimana', 'stasera', 'ricetta'].includes(d.modalita) && d.domanda);
 });
+
+test('W14: il prompt riporta l\'acqua del giorno e sparisce al livello 0', () => {
+  const dati = costruisciDatiPrompt({ catalogo: cat, oggi: '2026-11-30', diario: {}, valori: { acqua: { '2026-11-30': 1500 } } });
+  assert.match(costruisciPrompt(dati, { livello: 3 }), /Acqua: 1,5 L su 2,5 L/);
+  assert.doesNotMatch(costruisciPrompt(dati, { livello: 0 }), /Acqua:/);
+});

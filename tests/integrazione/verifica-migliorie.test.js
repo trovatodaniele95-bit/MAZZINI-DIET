@@ -79,7 +79,7 @@ test('coerenza: giorno ON dal piano con +150 kcal e cena scalata → Oggi, Spesa
 /* ---------- W3: giorno pizza, Spesa ≠ Oggi ---------- */
 
 for (const [nome, imp] of [['senza aggiustamento', {}], ['+150 kcal', { aggiustamentoKcal: 150 }], ['−150 kcal', { aggiustamentoKcal: -150 }]]) {
-  test(`W3: giorno ON con pizza dal piano (${nome}) → la Spesa compra gli stessi grammi che mostra Oggi`, { todo: 'W3' }, () => {
+  test(`W3: giorno ON con pizza dal piano (${nome}) → la Spesa compra gli stessi grammi che mostra Oggi`, () => {
     const store = storeCon({ pianoSettimana: pianoLun({ pizza: true }), impostazioni: imp });
     const oggi = vistaGiorno(cat, {}, LUN, opzioniVista(store, LUN));
     assert.equal(oggi.pizza, true);
@@ -89,7 +89,7 @@ for (const [nome, imp] of [['senza aggiustamento', {}], ['+150 kcal', { aggiusta
 
 /* ---------- W2: mantenimento solo sull'obiettivo ---------- */
 
-test('W2: in mantenimento (+300) le porzioni di pranzo e cena crescono come con un aggiustamento di +300 (F20 coerente con F24)', { todo: 'W2' }, () => {
+test('W2: in mantenimento (+300) le porzioni di pranzo e cena crescono come con un aggiustamento di +300 (F20 coerente con F24)', () => {
   const mant = storeCon({ pianoSettimana: pianoLun(), mantenimento: { inizio: LUN, fino: aggiungiGiorni(LUN, 6), kcal: 300 } });
   const agg = storeCon({ pianoSettimana: pianoLun(), impostazioni: { aggiustamentoKcal: 300 } });
   const vM = vistaGiorno(cat, {}, LUN, opzioniVista(mant, LUN));
@@ -99,7 +99,7 @@ test('W2: in mantenimento (+300) le porzioni di pranzo e cena crescono come con 
     `proiezione in mantenimento ${arrotonda(vM.totali.proiezione.kcal, 0)} kcal contro obiettivo ${vM.obiettivi.kcal.join('–')}`);
 });
 
-test('W2: la Spesa di un giorno di mantenimento compra i grammi che Oggi mostra (kcalExtra per giorno della settimana)', { todo: 'W2' }, () => {
+test('W2: la Spesa di un giorno di mantenimento compra i grammi che Oggi mostra (kcalExtra per giorno della settimana)', () => {
   const store = storeCon({ pianoSettimana: pianoLun(), mantenimento: { inizio: LUN, fino: aggiungiGiorni(LUN, 6), kcal: 300 } });
   const oggi = vistaGiorno(cat, {}, LUN, opzioniVista(store, LUN));
   const spesa = grammiSpesaDalPiano(store, LUN, { kcalExtra: { lun: 300 } });
@@ -111,7 +111,7 @@ test('W2: la Spesa di un giorno di mantenimento compra i grammi che Oggi mostra 
 
 /* ---------- W1: l'aggiustamento riscrive il passato ---------- */
 
-test('W1: "Applica +150 kcal" oggi non cambia i grammi né le kcal dei giorni passati già segnati come mangiati', { todo: 'W1' }, () => {
+test('W1: "Applica +150 kcal" oggi non cambia i grammi né le kcal dei giorni passati già segnati come mangiati', () => {
   const passato = aggiungiGiorni(LUN, -7);
   const slot = vistaGiorno(cat, {}, passato).pasti.map((p) => p.slot);
   const diario = conStatoTutti({}, passato, slot, 'mangiato');
@@ -133,7 +133,7 @@ test('W1 (guardia): dal giorno di "Applica" in poi le porzioni aggiustate valgon
 
 /* ---------- W4: scarico della dispensa con grammi diversi da Oggi ---------- */
 
-test('W4: "Scarica quanto ho mangiato" usa gli stessi grammi di Oggi (ON abituale, piano della settimana, aggiustamento)', { todo: 'W4' }, () => {
+test('W4: "Scarica quanto ho mangiato" usa gli stessi grammi di Oggi (ON abituale, piano della settimana, aggiustamento)', () => {
   const valori = {
     giorniOnAbituali: [true, true, true, true, true, true, true],
     pianoSettimana: { [LUN]: { pranzo: 'menu-lun-pranzo-b', cena: 'menu-lun-cena-b', tipo: 'ON', pizza: false } },
@@ -151,7 +151,7 @@ test('W4: "Scarica quanto ho mangiato" usa gli stessi grammi di Oggi (ON abitual
 
 /* ---------- W14: acqua nel riassunto per Claude ---------- */
 
-test('W14: il riassunto per Claude contiene l\'acqua del giorno e il suo obiettivo (F15)', { todo: 'W14' }, () => {
+test('W14: il riassunto per Claude contiene l\'acqua del giorno e il suo obiettivo (F15)', () => {
   const dati = costruisciDatiPrompt({ catalogo: cat, oggi: LUN, diario: {}, valori: { acqua: { [LUN]: 1500 } } });
   assert.deepEqual(dati.acqua, { ml: 1500, obiettivo: 2500 });
 });
