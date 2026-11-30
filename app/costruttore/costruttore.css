@@ -49,6 +49,12 @@
 .cos-barra__kcal small { font-size: var(--md-t-sottotitolo); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
 .cos-barra__stato { font-size: var(--md-t-nota); color: var(--md-testo-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cos-barra__usa { flex: 1 1 auto; max-width: 100%; } /* col testo grande va a capo sotto il totale, a tutta larghezza */
+/* Testo ingrandito (>= 24 px, classe messa da main.js): la barra non è più fissa, alta 180 px coprirebbe metà schermo.
+   Resta in coda al contenuto, subito dopo il riepilogo completo, con totale, stato e pulsante "Usa" senza perdere nulla. */
+html.md-testo-grande .cos { padding-bottom: var(--md-s4); }
+html.md-testo-grande .cos-barra { position: static; border-top: 0; background: none; }
+html.md-testo-grande .cos-barra__dentro { padding-left: 0; padding-right: 0; }
+html.md-testo-grande .cos-barra__stato { white-space: normal; }
 
 /* F8: preferiti e recenti */
 .cos-scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
