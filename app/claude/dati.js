@@ -4,6 +4,7 @@ import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { lunediDi } from '../nucleo/date.js';
 import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana } from '../salute/aggiustamento.js';
 import { statisticheSettimanali, aderenzaRecente, stimaFabbisogno, sintesiMisure } from '../progressi/statistiche.js';
+import { opzioniVistaDaStore } from './opzioni.js';
 
 export const MODALITA = ['giornata', 'settimana', 'stasera', 'ricetta'];
 
@@ -41,8 +42,10 @@ function mediaPesoSettimana(giorni, oggi) {
  * costruisciDatiPrompt({catalogo, oggi, diario, misure, profilo, impostazioni, domanda}) → DatiPrompt.
  * misure = il campo `giorni` della chiave `misure` (SPEC §4.8). Il profilo tiene solo i campi compilati.
  */
-export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {}, profilo = {}, impostazioni = {}, domanda = '', modalita = 'giornata', dispensa = [], richiesta = {} }) {
-  const vista = vistaGiorno(catalogo, diario, oggi, { aggiustamentoKcal: impostazioni.aggiustamentoKcal ?? 0 });
+export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {}, profilo = {}, impostazioni = {}, valori = {}, domanda = '', modalita = 'giornata', dispensa = [], richiesta = {} }) {
+  // valori = { mantenimento, pianoSettimana, giorniOnAbituali } (chiavi dello store): stesse opzioni di Oggi.
+  const opzioni = (data) => opzioniVistaDaStore({ ...valori, impostazioni }, data);
+  const vista = vistaGiorno(catalogo, diario, oggi, opzioni(oggi));
   const giorni = misure ?? {};
   const compilato = (x) => x !== null && x !== undefined && String(x).trim() !== '';
   const profiloPulito = { nome: String(profilo.nome ?? '').trim() };
@@ -55,7 +58,7 @@ export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {},
 
   const extra = {};
   if (modalita === 'settimana') {
-    const settimane = statisticheSettimanali(catalogo, diario, { oggi, settimane: 4, aggiustamentoKcal: impostazioni.aggiustamentoKcal ?? 0 });
+    const settimane = statisticheSettimanali(catalogo, diario, { oggi, settimane: 4, opzioni });
     extra.modalita = modalita;
     extra.settimana = {
       settimane, aderenza: aderenzaRecente(settimane), sintesi: sintesiMisure({ giorni }), stima: stimaFabbisogno(settimane, { giorni }),

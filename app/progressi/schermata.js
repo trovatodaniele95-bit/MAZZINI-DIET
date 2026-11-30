@@ -3,6 +3,7 @@ import { graficoLinea, graficoBarre } from './grafico.js';
 import { medieSettimanali, serie } from '../salute/medie.js';
 import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana, conAderenza, TESTO_ADERENZA, effettoAggiustamento } from '../salute/aggiustamento.js';
 import { statisticheSettimanali, aderenzaRecente, stimaFabbisogno, sintesiMisure } from './statistiche.js';
+import { opzioniVista } from '../oggi/opzioni.js';
 import {
   leggiMantenimento, mantenimentoAttivo, kcalMantenimento, giorniRimasti, avviaMantenimento, terminaMantenimento,
   promemoriaMantenimento, rimandaPromemoria, giorniControllo, alternaGiornoControllo, azzeraControllo, GIORNI_CONTROLLO,
@@ -227,7 +228,7 @@ export async function monta(contenitore, ctx) {
   function statisticheDi(periodoValore, imp) {
     try {
       return statisticheSettimanali(ctx.catalogo, store.leggi('diario', {}), {
-        oggi: ctx.oggiISO(), settimane: SETTIMANE_PERIODO[periodoValore] ?? 4, aggiustamentoKcal: Number(imp.aggiustamentoKcal) || 0,
+        oggi: ctx.oggiISO(), settimane: SETTIMANE_PERIODO[periodoValore] ?? 4, opzioni: (d) => opzioniVista(store, d),
       });
     } catch (e) {
       console.error(e);

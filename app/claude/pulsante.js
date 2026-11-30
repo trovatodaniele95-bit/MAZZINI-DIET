@@ -49,6 +49,11 @@ export async function apri(ctx) {
       misure: ctx.store.leggi('misure', { giorni: {} })?.giorni ?? {},
       profilo: { ...PROFILO_PREDEFINITO, ...ctx.store.leggi('profilo', {}) },
       impostazioni,
+      valori: {
+        mantenimento: ctx.store.leggi('mantenimento', null),
+        pianoSettimana: ctx.store.leggi('pianoSettimana', {}),
+        giorniOnAbituali: ctx.store.leggi('giorniOnAbituali', null),
+      },
       domanda: '',
       modalita,
       dispensa,

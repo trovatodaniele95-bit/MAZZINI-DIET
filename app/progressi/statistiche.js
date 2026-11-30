@@ -24,10 +24,15 @@ export function giornoRegistrato(rec) {
   return Object.values(rec.pasti ?? {}).some((p) => p?.stato === 'mangiato');
 }
 
+/** Opzioni di vistaGiorno per un giorno: oggetto uguale per tutti i giorni, oppure funzione(data) → oggetto (come Oggi). */
+function opzioniDel(opzioni, data) {
+  return typeof opzioni === 'function' ? opzioni(data) : opzioni;
+}
+
 /** Sintesi di un solo giorno registrato, oppure null. */
-function sintesiGiorno(catalogo, diario, data, aggiustamentoKcal) {
+function sintesiGiorno(catalogo, diario, data, opzioni) {
   if (!giornoRegistrato(diario?.[data])) return null;
-  const v = vistaGiorno(catalogo, diario, data, { aggiustamentoKcal });
+  const v = vistaGiorno(catalogo, diario, data, opzioniDel(opzioni, data));
   const conta = { mangiato: 0, previsto: 0, saltato: 0 };
   let modificati = 0;
   let aderenti = 0;
@@ -43,13 +48,16 @@ function sintesiGiorno(catalogo, diario, data, aggiustamentoKcal) {
 }
 
 /**
- * statisticheSettimanali(catalogo, diario, {oggi, settimane = 8, aggiustamentoKcal = 0}) → array in ordine cronologico
+ * statisticheSettimanali(catalogo, diario, {oggi, settimane = 8, aggiustamentoKcal = 0, opzioni = null}) → array in ordine cronologico
+ * `opzioni` (come vistaGiorno, da opzioniVistaDaStore) può essere una funzione(data) → opzioni, così ogni giorno
+ * usa le stesse opzioni con cui lo mostra Oggi; senza `opzioni` vale solo `aggiustamentoKcal`.
  * (dalla meno recente) di settimane lunedì–domenica, fino a quella di `oggi` compresa:
  * { chiave, inizio, giorniRegistrati, giorniCompleti, giorniON, giorniInIntervallo,
  *   medie: {kcal, proteine, carboidrati, grassi, fibre} | null (sui giorni completi),
  *   pasti: {totale, mangiato, previsto, saltato, modificati, aderenti}, aderenza: 0–100 | null }
  */
-export function statisticheSettimanali(catalogo, diario, { oggi, settimane = 8, aggiustamentoKcal = 0 } = {}) {
+export function statisticheSettimanali(catalogo, diario, { oggi, settimane = 8, aggiustamentoKcal = 0, opzioni = null } = {}) {
+  const per = opzioni ?? { aggiustamentoKcal };
   const ultimoLunedi = lunediDi(oggi);
   const out = [];
   for (let i = settimane - 1; i >= 0; i--) {
@@ -58,7 +66,7 @@ export function statisticheSettimanali(catalogo, diario, { oggi, settimane = 8, 
     for (let k = 0; k < 7; k++) {
       const d = aggiungiGiorni(inizio, k);
       if (d > oggi) break;
-      const s = sintesiGiorno(catalogo, diario, d, aggiustamentoKcal);
+      const s = sintesiGiorno(catalogo, diario, d, per);
       if (s) giorni.push(s);
     }
     const completi = giorni.filter((g) => g.completo);
