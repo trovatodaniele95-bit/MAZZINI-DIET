@@ -1,4 +1,5 @@
 // Caricamento del catalogo (SPEC §4.1, §5.12). Le funzioni sono pure salvo caricaCatalogo, che riceve `fetchFn`.
+import { unisciAlimentiUtente } from './alimenti-utente.js';
 
 export const FILE_RICETTE = ['ricette/menu.json', 'ricette/primi.json', 'ricette/legumi.json', 'ricette/secondi.json', 'ricette/veloci.json'];
 
@@ -11,10 +12,10 @@ export function unisciRicetteUtente(base, ru = { aggiunte: [], modificate: {}, n
   return risultato;
 }
 
-/** `ricette` è l'elenco di base (senza ricette utente). */
-export function creaCatalogo({ alimenti, reparti, piano, menu, ricette }, ricetteUtente) {
+/** `ricette` è l'elenco di base (senza ricette utente). `alimentiUtente` (facoltativo) si aggiunge agli alimenti. */
+export function creaCatalogo({ alimenti, reparti, piano, menu, ricette }, ricetteUtente, alimentiUtente) {
   return {
-    alimenti: new Map(alimenti.map((a) => [a.id, a])),
+    alimenti: new Map(unisciAlimentiUtente(alimenti, alimentiUtente).map((a) => [a.id, a])),
     reparti: [...reparti].sort((a, b) => a.ordine - b.ordine),
     piano,
     menu,
@@ -27,7 +28,7 @@ export function creaCatalogo({ alimenti, reparti, piano, menu, ricette }, ricett
  * Ogni file di FILE_RICETTE mancante (404) → elenco vuoto.
  * Il catalogo ha in più la proprietà non enumerabile `grezzo` (dati senza ricette utente) per ricostruirlo.
  */
-export async function caricaCatalogo({ fetchFn = globalThis.fetch?.bind(globalThis), base = new URL('../dati/', import.meta.url), ricetteUtente } = {}) {
+export async function caricaCatalogo({ fetchFn = globalThis.fetch?.bind(globalThis), base = new URL('../dati/', import.meta.url), ricetteUtente, alimentiUtente } = {}) {
   const url = (nome) => new URL(nome, base).href;
   async function leggiJSON(nome, obbligatorio) {
     let risposta;
@@ -49,7 +50,7 @@ export async function caricaCatalogo({ fetchFn = globalThis.fetch?.bind(globalTh
   );
   const elenchi = await Promise.all(FILE_RICETTE.map((n) => leggiJSON(n, false)));
   const grezzo = { alimenti, reparti, piano, menu, ricette: elenchi.flat() };
-  const catalogo = creaCatalogo(grezzo, ricetteUtente);
+  const catalogo = creaCatalogo(grezzo, ricetteUtente, alimentiUtente);
   Object.defineProperty(catalogo, 'grezzo', { value: grezzo, enumerable: false });
   return catalogo;
 }
