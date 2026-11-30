@@ -68,7 +68,15 @@
     {"id":"skyr-frutti-bosco","nome":"Skyr e frutti di bosco caldi","predefinito":false,"voci":[{"alimentoId":"skyr","grammi":150},{"alimentoId":"frutti-di-bosco","grammi":100},{"alimentoId":"cioccolato-fondente-85","grammi":10}]},
     {"id":"mela-cotta-ricotta","nome":"Mela cotta e ricotta","predefinito":false,"voci":[{"alimentoId":"mela","grammi":150},{"alimentoId":"ricotta-light","grammi":100},{"alimentoId":"miele","grammi":5},{"alimentoId":"cannella","grammi":0,"qb":true}]},
     {"id":"budino-proteico","nome":"Budino o mousse proteica pronta","predefinito":false,"voci":[{"alimentoId":"budino-proteico","grammi":200}]},
-    {"id":"fondente-frutta","nome":"Fondente e frutta","predefinito":false,"voci":[{"alimentoId":"cioccolato-fondente-85","grammi":20},{"alimentoId":"kiwi-verde","grammi":80}]}
+    {"id":"fondente-frutta","nome":"Fondente e frutta","predefinito":false,"voci":[{"alimentoId":"cioccolato-fondente-85","grammi":20},{"alimentoId":"kiwi-verde","grammi":80}]},
+    {"id":"yogurt-greco-frutti-granella","nome":"Yogurt greco, frutti di bosco e granella","predefinito":false,"voci":[{"alimentoId":"yogurt-greco-0","grammi":200},{"alimentoId":"frutti-di-bosco","grammi":100},{"alimentoId":"noci","grammi":8}]},
+    {"id":"mousse-proteica-cacao","nome":"Mousse proteica al cacao","predefinito":false,"voci":[{"alimentoId":"skyr","grammi":150},{"alimentoId":"cacao-amaro","grammi":8},{"alimentoId":"miele","grammi":8},{"alimentoId":"cioccolato-fondente-85","grammi":5}]},
+    {"id":"pancake-proteico","nome":"Pancake proteico","predefinito":false,"voci":[{"alimentoId":"fiocchi-avena","grammi":30},{"alimentoId":"uovo","grammi":55},{"alimentoId":"albume","grammi":30}]},
+    {"id":"budino-fiocchi-cacao","nome":"Budino di fiocchi di latte al cacao","predefinito":false,"voci":[{"alimentoId":"fiocchi-latte","grammi":140},{"alimentoId":"cacao-amaro","grammi":8},{"alimentoId":"miele","grammi":10}]},
+    {"id":"mela-cotta-noci","nome":"Mela cotta con cannella e noci","predefinito":false,"voci":[{"alimentoId":"mela","grammi":150},{"alimentoId":"skyr","grammi":100},{"alimentoId":"noci","grammi":10},{"alimentoId":"miele","grammi":5},{"alimentoId":"cannella","grammi":0,"qb":true}]},
+    {"id":"gelato-banana-proteico","nome":"Gelato proteico alla banana","predefinito":false,"voci":[{"alimentoId":"banana","grammi":100},{"alimentoId":"skyr","grammi":100},{"alimentoId":"cacao-amaro","grammi":5},{"alimentoId":"burro-arachidi","grammi":5}]},
+    {"id":"ricotta-miele-cacao","nome":"Ricotta light con miele e cacao","predefinito":false,"voci":[{"alimentoId":"ricotta-light","grammi":150},{"alimentoId":"miele","grammi":8},{"alimentoId":"cacao-amaro","grammi":5}]},
+    {"id":"pane-burro-arachidi-banana","nome":"Pane tostato con burro di arachidi e banana","predefinito":false,"voci":[{"alimentoId":"pane-integrale","grammi":30},{"alimentoId":"burro-arachidi","grammi":10},{"alimentoId":"banana","grammi":60}]}
   ],
   "tabelle": {
     "A": [
