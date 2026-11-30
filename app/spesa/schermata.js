@@ -2,6 +2,7 @@
 import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona, moltiplicatorePersone } from './genera.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
 import { GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
+import { iconaCasa } from './icone.js';
 import { SCORCIATOIE, dateScorciatoia, tipoPrevisto, selezioneDaDate, pastiDaSettimana } from './selezione.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
 
@@ -223,17 +224,22 @@ export async function monta(contenitore, ctx) {
       aggiornaSpesa((s) => ({ ...s, spuntati: s.spuntati.includes(id) ? s.spuntati.filter((x) => x !== id) : [...s.spuntati, id] }));
       disegnaCorpo();
     };
+    /** U8: tutta la riga è il pulsante (≥ 56 px); la casella è solo l'indicatore. U19: icona casa per la dispensa. */
     const riga = (id, nome, dettaglio, { dispensa = false, elimina = null } = {}) => {
       const fatta = spuntati.has(id);
-      return h('li', { class: 'md-voce sp__voce' + (fatta ? ' md-voce--fatta' : '') + (dispensa ? ' sp__voce--dispensa' : '') },
+      const corpoRiga = [
+        h('span', { class: 'sp__casella', 'aria-hidden': 'true' }, icona('spunta')),
+        h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, nome),
+          dettaglio ? h('span', { class: 'md-voce__dettaglio sp__quantita' }, dettaglio) : null),
+      ];
+      return h('li', { class: 'md-voce sp__voce sp__voce--tocco' + (fatta ? ' md-voce--fatta' : '') + (dispensa ? ' sp__voce--dispensa' : '') },
         dispensa
-          ? h('span', { class: 'sp__casa', 'aria-hidden': 'true' }, icona('info'))
+          ? h('div', { class: 'sp__tocco sp__tocco--fermo' }, h('span', { class: 'sp__casa', 'aria-hidden': 'true' }, iconaCasa()),
+            h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, nome), h('span', { class: 'md-voce__dettaglio' }, dettaglio)))
           : h('button', {
-            class: 'md-spunta', type: 'button', role: 'checkbox', 'aria-checked': String(fatta), 'aria-label': `${nome}: acquistato`,
+            class: 'sp__tocco', type: 'button', role: 'checkbox', 'aria-checked': String(fatta), 'aria-label': `${nome}: acquistato`,
             onClick: () => alternaSpunta(id),
-          }, icona('spunta')),
-        h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, nome),
-          dettaglio ? h('div', { class: 'md-voce__dettaglio sp__quantita' }, dettaglio) : null),
+          }, ...corpoRiga),
         elimina && h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Elimina ${nome}`, onClick: elimina }, icona('elimina')));
     };
 
@@ -245,8 +251,7 @@ export async function monta(contenitore, ctx) {
       : null;
 
     const azioni = h('div', { class: 'sp__azioni' },
-      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: aggiungiManuale }, icona('aggiungi'), ' Voce a mano'),
-      h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: condividi }, icona('condividi'), ' Condividi su WhatsApp'));
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: aggiungiManuale }, icona('aggiungi'), ' Voce a mano'));
 
     let lista = null;
     if (r.pasti.length && r.persone.length) {
@@ -259,10 +264,18 @@ export async function monta(contenitore, ctx) {
     }
     const daComprare = lista.reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa);
     const fatti = daComprare.filter((v) => spuntati.has(v.alimentoId)).length;
+    const testata = h('div', { class: 'sp__testata' },
+      h('div', { class: 'sp__testata-testo' },
+        h('strong', { class: 'sp__avanzamento', 'aria-live': 'polite' }, `${fatti}/${daComprare.length} acquistati`),
+        h('span', { class: 'sp__riepilogo' }, titoloLista(r))),
+      h('button', { class: 'md-btn md-btn--primario md-btn--icona', type: 'button', 'aria-label': 'Condividi su WhatsApp', onClick: condividi }, icona('condividi')));
     return h('div', { class: 'sp__sezione' },
-      h('p', { class: 'sp__riepilogo' }, `${titoloLista(r)} · ${fatti}/${daComprare.length} acquistati`),
+      testata,
       lista.reparti.map((rep) => {
-        const ordinate = [...rep.voci.filter((v) => !v.inDispensa), ...rep.voci.filter((v) => v.inDispensa)];
+        const ordinate = [
+          ...rep.voci.filter((v) => !v.inDispensa && !spuntati.has(v.alimentoId)),
+          ...rep.voci.filter((v) => !v.inDispensa && spuntati.has(v.alimentoId)),
+          ...rep.voci.filter((v) => v.inDispensa)];
         return h('section', { class: 'sp__reparto' },
           h('h3', { class: 'sp__reparto-titolo' }, rep.nome),
           h('ul', { class: 'md-lista' }, ordinate.map((v) => v.inDispensa
