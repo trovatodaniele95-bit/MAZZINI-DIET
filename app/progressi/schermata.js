@@ -1,7 +1,12 @@
 // Progressi (SPEC §6.5): grafici, tabella settimanale, suggerimento di aggiustamento, inserimento manuale.
 import { graficoLinea, graficoBarre } from './grafico.js';
 import { medieSettimanali, serie } from '../salute/medie.js';
-import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana } from '../salute/aggiustamento.js';
+import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana, conAderenza, TESTO_ADERENZA, effettoAggiustamento } from '../salute/aggiustamento.js';
+import { statisticheSettimanali, aderenzaRecente, stimaFabbisogno, sintesiMisure } from './statistiche.js';
+import {
+  leggiMantenimento, mantenimentoAttivo, kcalMantenimento, giorniRimasti, avviaMantenimento, terminaMantenimento,
+  promemoriaMantenimento, rimandaPromemoria, giorniControllo, alternaGiornoControllo, azzeraControllo, GIORNI_CONTROLLO,
+} from '../salute/mantenimento.js';
 import { aggiungiGiorni, formattaData } from '../nucleo/date.js';
 import { formattaNumero } from '../nucleo/numeri.js';
 
@@ -15,6 +20,8 @@ const PERIODI = [
 const MISURE_VUOTE = { giorni: {} };
 let periodoScelto = '4'; // ricordato finché l'app resta aperta
 
+const SETTIMANE_PERIODO = { 4: 4, 12: 12, tutto: 26 };
+const intervalloKcal = (r) => `${formattaNumero(r[0])}–${formattaNumero(r[1])}`;
 const SEGNO = (x, dec) => (x > 0 ? '+' : x < 0 ? '−' : '') + formattaNumero(Math.abs(x), dec);
 
 /** Istante locale con fuso, es. 2026-11-28T07:12:00+01:00. */
@@ -114,20 +121,35 @@ export async function monta(contenitore, ctx) {
   }
 
   /* ---------- Applica il suggerimento ---------- */
+  const leggiMant = () => leggiMantenimento(store.leggi('mantenimento', null));
+  const scriviMant = (m) => store.scrivi('mantenimento', m);
+  /** Intervalli kcal di OFF e ON oggi, con aggiustamento e mantenimento; null se il catalogo non è caricato. */
+  const obiettiviOggi = (imp) => {
+    const piano = ctx.catalogo.piano;
+    return piano?.obiettivi ? effettoAggiustamento(piano, imp.aggiustamentoKcal, 0, kcalMantenimento(leggiMant(), ctx.oggiISO())) : null;
+  };
+
   async function applica(sug) {
     const imp = leggiImp();
     const oggi = ctx.oggiISO();
     const storico = Array.isArray(imp.storicoAggiustamenti) ? imp.storicoAggiustamenti : [];
     const gia = storico.some((s) => s.data === oggi);
-    const testo = `${sug.deltaKcal > 0 ? 'Aggiungere' : 'Togliere'} ${Math.abs(sug.deltaKcal)} kcal agli obiettivi giornalieri?`
+    const piano = ctx.catalogo.piano;
+    const e = piano?.obiettivi ? effettoAggiustamento(piano, imp.aggiustamentoKcal, sug.deltaKcal, kcalMantenimento(leggiMant(), oggi)) : null;
+    const testo = (e
+      ? `Obiettivo giorno OFF da ${intervalloKcal(e.OFF.da)} a ${intervalloKcal(e.OFF.a)} kcal; giorno ON da ${intervalloKcal(e.ON.da)} a ${intervalloKcal(e.ON.a)} kcal. Applicare?`
+      : `${sug.deltaKcal > 0 ? 'Aggiungere' : 'Togliere'} ${Math.abs(sug.deltaKcal)} kcal agli obiettivi giornalieri?`)
       + (gia ? ' Oggi hai già applicato un aggiustamento.' : '');
-    if (!(await conferma(testo, { ok: 'Applica' }))) return;
+    if (!(await conferma(testo, { ok: `Applica ${SEGNO(sug.deltaKcal, 0)} kcal` }))) return;
     store.aggiorna('impostazioni', (i) => ({
       ...(i ?? {}),
       aggiustamentoKcal: (Number(i?.aggiustamentoKcal) || 0) + sug.deltaKcal,
       storicoAggiustamenti: [...(Array.isArray(i?.storicoAggiustamenti) ? i.storicoAggiustamenti : []), { data: oggi, codice: sug.codice, deltaKcal: sug.deltaKcal }],
     }), {});
-    toast(`Obiettivi aggiornati di ${SEGNO(sug.deltaKcal, 0)} kcal`, { tipo: 'ok' });
+    if (leggiMant().controllo.length) scriviMant(azzeraControllo(leggiMant()));
+    toast(e ? `Nuovo obiettivo: OFF ${intervalloKcal(e.OFF.a)} · ON ${intervalloKcal(e.ON.a)} kcal` : `Obiettivi aggiornati di ${SEGNO(sug.deltaKcal, 0)} kcal`, {
+      tipo: 'ok', durata: 7000, azione: { etichetta: 'Vedi Oggi', onClick: () => ctx.naviga('oggi') },
+    });
   }
 
   /* ---------- Parti della schermata ---------- */
@@ -174,22 +196,123 @@ export async function monta(contenitore, ctx) {
     const carteCal = schedaGrafico(soloAttive && Object.keys(derivata.giorni).length ? 'Calorie bruciate (attive)' : 'Calorie bruciate',
       grafico(serie(derivata, 'bruciate', { da }), (s) => graficoBarre({ serie: s, decimali: 0, etichetta: 'Calorie bruciate al giorno' })));
 
+    const stat = statisticheDi(periodo.valore, imp);
+    const mant = leggiMant();
+    const promemoria = promemoriaMantenimento(mant, { oggi, dataInizioPiano: imp.dataInizioPiano ?? null });
+    const inEvidenza = mantenimentoAttivo(mant, oggi) || promemoria.dovuto;
+    const cardMant = schedaMantenimento(mant, promemoria, imp, oggi);
+
     return [
       h('div', { class: 'pr-testa' },
         segmentato({
           opzioni: PERIODI.map((p) => ({ valore: p.valore, etichetta: p.etichetta })), valore: periodoScelto, etichetta: 'Periodo',
           onCambio: (v) => { periodoScelto = v; ridisegna(); },
         }),
-        h('a', { class: 'md-btn md-btn--secondario', href: '#/importa' }, 'Importa da Salute')),
+        h('a', { class: 'md-btn md-btn--secondario pr-importa', href: '#/importa' }, 'Importa da Salute')),
       nessunDato && avviso('info', 'Ancora nessuna misura. Inserisci il primo peso o importa i dati da Salute.'),
+      rigaSintesi(sintesiMisure(misure, { da })),
+      cardSuggerimento(misure, imp, oggi, stat, leggiMant()),
+      inEvidenza && cardMant,
+      schedaAlimentazione(stat, misure, imp),
       cartePeso,
       h('div', { class: 'pr-coppia' }, carteVita, carteGrasso),
       cartePassi,
       h('div', { class: 'pr-coppia' }, carteSonno, carteCal),
-      tabellaSettimanale(misure, da),
-      cardSuggerimento(misure, imp, oggi),
+      !inEvidenza && cardMant,
+      dettaglioSettimane(misure, da, stat),
       h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: apriInserimento }, '+ Inserisci misura'),
     ];
+  }
+
+  function statisticheDi(periodoValore, imp) {
+    try {
+      return statisticheSettimanali(ctx.catalogo, store.leggi('diario', {}), {
+        oggi: ctx.oggiISO(), settimane: SETTIMANE_PERIODO[periodoValore] ?? 4, aggiustamentoKcal: Number(imp.aggiustamentoKcal) || 0,
+      });
+    } catch (e) {
+      console.error(e);
+      return [];
+    }
+  }
+
+  function rigaSintesi(sx) {
+    const parti = [];
+    if (sx.pesoMedio !== null) parti.push(`Peso medio ${formattaNumero(sx.pesoMedio, 1)} kg`);
+    if (sx.variazioneSettimanale !== null) parti.push(`${SEGNO(sx.variazioneSettimanale, 2)} kg/sett.`);
+    if (sx.deltaVita !== null) parti.push(`vita ${SEGNO(sx.deltaVita, 1)} cm`);
+    if (!parti.length) return null;
+    return h('p', { class: 'md-card pr-sintesi' }, parti.join(' · '));
+  }
+
+  function schedaAlimentazione(stat, misure, imp) {
+    const conDati = stat.filter((w) => w.giorniRegistrati > 0);
+    const ader = aderenzaRecente(stat);
+    const conMedie = stat.filter((w) => w.medie);
+    const grafico = conMedie.length >= 2
+      ? graficoBarre({ serie: conMedie.map((w) => ({ data: w.inizio, valore: w.medie.kcal })), decimali: 0, etichetta: 'Kcal medie per settimana' })
+      : null;
+    const stima = stimaFabbisogno(stat, misure);
+    const ult = [...stat].reverse().find((w) => w.medie);
+    const ob = obiettiviOggi(imp);
+    const giorni = (n) => `${n} ${n === 1 ? 'giorno' : 'giorni'}`;
+    return h('section', { class: 'md-card pr-scheda pr-alim' },
+      h('h3', { class: 'pr-scheda__titolo' }, 'Alimentazione e aderenza'),
+      conDati.length === 0
+        ? h('p', { class: 'md-secondario' }, 'Segna i pasti in Oggi: qui compaiono le kcal medie per settimana e quanto segui il piano.')
+        : h('div', { class: 'pr-alim__testa' },
+          h('div', { class: 'pr-alim__num' },
+            h('span', { class: 'md-num pr-alim__valore' }, ader === null ? '–' : `${ader}%`),
+            h('span', { class: 'md-secondario' }, 'aderenza al piano, ultime 2 settimane')),
+          ult && h('div', { class: 'pr-alim__num' },
+            h('span', { class: 'md-num pr-alim__valore' }, formattaNumero(ult.medie.kcal)),
+            h('span', { class: 'md-secondario' }, `kcal medie, sett. del ${formattaData(ult.inizio, 'giorno-mese')} (${giorni(ult.giorniCompleti)})`))),
+      ult && ob && h('p', { class: 'pr-nota' }, `Obiettivo: OFF ${intervalloKcal(ob.OFF.da)} · ON ${intervalloKcal(ob.ON.da)} kcal. Giorni nell'intervallo in quella settimana: ${ult.giorniInIntervallo} su ${ult.giorniCompleti}.`),
+      grafico,
+      stima && h('p', { class: 'pr-nota' }, `Stima del fabbisogno (indicativa): circa ${formattaNumero(stima.stima)} kcal al giorno, dalle ${formattaNumero(stima.kcalMedie)} kcal medie e dal peso medio ${SEGNO(stima.deltaPeso, 2)} kg (7.700 kcal per kg).`),
+      conDati.length > 0 && ader === null && h('p', { class: 'pr-nota' }, 'Servono almeno 4 giorni registrati nelle ultime 2 settimane per misurare l\'aderenza.'),
+      h('p', { class: 'pr-nota' }, 'Giorno registrato = almeno un pasto segnato "mangiato" o un extra. Le medie usano i giorni con tutti i pasti segnati; aderenza = pasti mangiati senza cambiare i grammi.'));
+  }
+
+  function schedaMantenimento(mant, promemoria, imp, oggi) {
+    const attivo = mantenimentoAttivo(mant, oggi);
+    const ob = obiettiviOggi(imp);
+    const resta = giorniRimasti(mant, oggi);
+    const avvia = (giorni, etichetta) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => {
+      scriviMant(avviaMantenimento(mant, oggi, giorni));
+      toast(`Mantenimento di ${etichetta} avviato`, { tipo: 'ok' });
+    } }, etichetta);
+    return h('section', { class: `md-card pr-scheda pr-mant${promemoria.dovuto ? ' pr-mant--promemoria' : ''}`, 'aria-label': 'Mantenimento' },
+      h('h3', { class: 'pr-scheda__titolo' }, 'Mantenimento'),
+      attivo
+        ? h('p', {}, `In mantenimento fino a ${formattaData(mant.fino, 'breve')} (${resta} ${resta === 1 ? 'giorno' : 'giorni'}, oggi compreso): +${mant.kcal} kcal sull'obiettivo.`)
+        : h('p', { class: 'md-secondario' }, promemoria.dovuto
+          ? `Sono passate ${promemoria.settimane} settimane dall'${mant.storico.length ? 'ultimo mantenimento' : 'inizio del piano'}: valuta 1–2 settimane a +${mant.kcal} kcal.`
+          : `Ogni 8–12 settimane il piano prevede 1–2 settimane a +${mant.kcal} kcal, senza toccare lo storico degli aggiustamenti.`),
+      ob && h('p', { class: 'md-num pr-nota' }, `Obiettivo effettivo: OFF ${intervalloKcal(ob.OFF.da)} · ON ${intervalloKcal(ob.ON.da)} kcal`),
+      attivo
+        ? h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: async () => {
+          if (await conferma('Terminare il mantenimento? L\'obiettivo torna al valore di prima.', { ok: 'Termina' })) scriviMant(terminaMantenimento(mant, oggi));
+        } }, 'Termina il mantenimento')
+        : h('div', { class: 'pr-azioni' }, avvia(7, '1 settimana'), avvia(14, '2 settimane'),
+          promemoria.dovuto && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => scriviMant(rimandaPromemoria(mant, oggi, 7)) }, 'Più tardi')));
+  }
+
+  function dettaglioSettimane(misure, da, stat) {
+    const conDati = stat.filter((w) => w.giorniRegistrati > 0).reverse();
+    const td = (t) => h('td', {}, t);
+    const tabAlim = conDati.length
+      ? h('div', { class: 'pr-tabella-blocco' },
+        h('h4', { class: 'pr-sottotitolo' }, 'Alimentazione per settimana'),
+        h('div', { class: 'pr-tabella-scroll' }, h('table', { class: 'pr-tabella' },
+          h('thead', {}, h('tr', {}, ...['Sett.', 'Kcal', 'P', 'Reg.', 'ON', 'Aderenza'].map((t) => h('th', { scope: 'col' }, t)))),
+          h('tbody', {}, conDati.map((w) => h('tr', {},
+            h('th', { scope: 'row' }, formattaData(w.inizio, 'giorno-mese')),
+            td(w.medie ? formattaNumero(w.medie.kcal) : '–'), td(w.medie ? formattaNumero(w.medie.proteine, 0) : '–'),
+            td(String(w.giorniRegistrati)), td(String(w.giorniON)), td(w.aderenza === null ? '–' : `${w.aderenza}%`)))))))
+      : null;
+    return h('details', { class: 'md-card pr-dettagli' },
+      h('summary', { class: 'pr-dettagli__titolo' }, 'Tabelle settimanali'),
+      tabellaSettimanale(misure, da), tabAlim);
   }
 
   function tabellaSettimanale(misure, da) {
@@ -212,8 +335,8 @@ export async function monta(contenitore, ctx) {
       h('td', {}, cella(r.vita, 1)),
       h('td', {}, cella(r.passi, 0)),
       h('td', {}, cella(r.sonno, 1, (x) => x / 60))));
-    return h('section', { class: 'md-card pr-scheda' },
-      h('h3', { class: 'pr-scheda__titolo' }, 'Settimane'),
+    return h('div', { class: 'pr-tabella-blocco' },
+      h('h4', { class: 'pr-sottotitolo' }, 'Misure per settimana'),
       righe.length
         ? h('div', { class: 'pr-tabella-scroll' }, h('table', { class: 'pr-tabella' },
           h('thead', {}, h('tr', {}, ...['Sett.', 'Peso', 'Δ', 'Vita', 'Passi', 'Sonno'].map((t) => h('th', { scope: 'col' }, t)))),
@@ -221,30 +344,48 @@ export async function monta(contenitore, ctx) {
         : h('p', { class: 'md-secondario' }, 'Nessuna settimana con misure nel periodo.'));
   }
 
-  function cardSuggerimento(misure, imp, oggi) {
+  function cardSuggerimento(misure, imp, oggi, stat, mant) {
     const forzaSett = forzaSettimana(misure, oggi);
-    const sug = suggerisciAggiustamento(misure, { oggi, dataInizioPiano: imp.dataInizioPiano ?? null, forza: forzaSett });
-    const t = TESTI_AGGIUSTAMENTO[sug.codice];
+    const base = suggerisciAggiustamento(misure, { oggi, dataInizioPiano: imp.dataInizioPiano ?? null, forza: forzaSett });
+    const inMant = mantenimentoAttivo(mant, oggi);
+    const sug = conAderenza(base, aderenzaRecente(stat));
+    const t = sug.aderenzaBassa ? TESTO_ADERENZA : TESTI_AGGIUSTAMENTO[sug.codice];
+    const controllo = giorniControllo(mant, oggi);
+    const serveControllo = !inMant && (base.codice === 'ricontrolla-poi-riduci' || sug.aderenzaBassa);
+    const ob = obiettiviOggi(imp);
+    const conAggiustamento = (Number(imp.aggiustamentoKcal) || 0) !== 0;
     const numeri = [];
     if (sug.pesoSettimanale !== null) numeri.push(`${SEGNO(sug.pesoSettimanale, 2)} kg/sett`);
     if (sug.deltaVita !== null) numeri.push(`vita ${SEGNO(sug.deltaVita, 1)} cm`);
     const seg = segmentato({
       opzioni: [{ valore: 'su', etichetta: 'Su' }, { valore: 'stabile', etichetta: 'Stabile' }, { valore: 'giu', etichetta: 'Giù' }],
-      valore: forzaSett, etichetta: 'Forza in palestra',
+      valore: forzaSett, etichetta: 'Forza in palestra questa settimana',
       onCambio: (v) => { salvaMisura({ data: oggi, peso: null, vita: null, massaGrassa: null, forza: v, nota: '' }); },
     });
+    const oggiControllato = controllo.includes(oggi);
     return h('section', { class: `md-card pr-suggerimento pr-suggerimento--${sug.codice}`, 'aria-live': 'polite' },
       h('p', { class: 'md-etichetta' }, 'Suggerimento'),
       h('h3', { class: 'pr-suggerimento__titolo' }, t.titolo),
       numeri.length > 0 && h('p', { class: 'md-num pr-suggerimento__numeri' }, numeri.join(' · ')),
       h('p', { class: 'md-secondario' }, t.dettaglio),
-      h('div', { class: 'pr-forza' }, h('span', { class: 'pr-etichetta' }, 'Forza'), seg),
-      sug.deltaKcal !== 0 && h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => applica(sug) },
-        `Applica ${SEGNO(sug.deltaKcal, 0)} kcal`));
+      sug.aderenzaBassa && h('p', { class: 'pr-nota' }, `Aderenza al piano: ${sug.aderenza}%. Il suggerimento sarebbe stato: ${TESTI_AGGIUSTAMENTO[base.codice].titolo.toLowerCase()}.`),
+      !sug.aderenzaBassa && sug.aderenza !== null && h('p', { class: 'pr-nota' }, `Aderenza al piano nelle ultime 2 settimane: ${sug.aderenza}%.`),
+      inMant && h('p', { class: 'pr-nota' }, 'Sei in mantenimento: il peso può salire, non applicare aggiustamenti finché non finisce.'),
+      serveControllo && h('div', { class: 'pr-controllo' },
+        h('p', { class: 'md-num' }, `Giorni di controllo con la bilancia: ${controllo.length}/${GIORNI_CONTROLLO}`),
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'aria-pressed': String(oggiControllato), onClick: () => scriviMant(alternaGiornoControllo(mant, oggi)) },
+          oggiControllato ? 'Oggi pesato ✓ (tocca per togliere)' : 'Oggi ho pesato tutto'),
+        controllo.length >= GIORNI_CONTROLLO && h('p', { class: 'pr-nota' }, 'Controllo completato: se il peso resta in salita, dopo il prossimo import puoi applicare la riduzione.')),
+      h('div', { class: 'pr-forza' }, h('span', { class: 'pr-etichetta' }, 'Forza in palestra questa settimana'), seg),
+      sug.deltaKcal !== 0 && !inMant && h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => applica(sug) },
+        `Applica ${SEGNO(sug.deltaKcal, 0)} kcal`),
+      (conAggiustamento || inMant) && ob && h('p', { class: 'md-num pr-nota pr-obiettivi' },
+        `Obiettivi attuali: OFF ${intervalloKcal(ob.OFF.da)} · ON ${intervalloKcal(ob.ON.da)} kcal `,
+        h('a', { href: '#/oggi' }, 'Vedi in Oggi')));
   }
 
   function ridisegna() { radice.replaceChildren(...disegna().filter(Boolean)); }
   ridisegna();
-  const scollega = [store.ascolta('misure', ridisegna), store.ascolta('impostazioni', ridisegna)];
+  const scollega = ['misure', 'impostazioni', 'mantenimento', 'diario'].map((k) => store.ascolta(k, ridisegna));
   return () => scollega.forEach((f) => f());
 }

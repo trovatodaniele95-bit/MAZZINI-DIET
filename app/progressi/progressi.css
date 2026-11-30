@@ -40,3 +40,27 @@
 @media (min-width: 560px) {
   .pr-coppia { grid-template-columns: 1fr 1fr; }
 }
+
+/* U3: sintesi in cima, "Importa" secondario, tabelle nel riquadro a scomparsa */
+.pr-importa { flex: 0 0 auto; min-height: 44px; }
+.pr-sintesi { margin: 0; font-size: 16px; font-weight: 600; }
+.pr-sottotitolo { font-size: 14px; color: var(--md-testo-2); margin: var(--md-s2) 0; }
+.pr-dettagli__titolo { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.pr-dettagli[open] .pr-dettagli__titolo { border-bottom: 1px solid var(--md-bordo); margin-bottom: var(--md-s2); }
+
+/* U25: forza in palestra con bersagli da 44 px */
+.pr-forza { flex-direction: column; align-items: stretch; gap: var(--md-s2); }
+.pr-forza .md-seg__opt { min-height: 44px; }
+.pr-obiettivi a { color: var(--md-accento); font-weight: 600; display: inline-block; min-height: 44px; line-height: 44px; }
+
+/* F16: alimentazione e aderenza */
+.pr-alim__testa { display: flex; flex-wrap: wrap; gap: var(--md-s3); }
+.pr-alim__num { display: flex; flex-direction: column; flex: 1 1 150px; min-width: 0; }
+.pr-alim__valore { font-size: 28px; font-weight: 700; line-height: 1.1; }
+
+/* F20: mantenimento e giorni di controllo */
+.pr-azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
+.pr-azioni .md-btn { flex: 1 1 120px; min-height: 44px; }
+.pr-mant--promemoria { border-color: var(--md-accento); }
+.pr-controllo { display: flex; flex-direction: column; gap: var(--md-s2); }
+.pr-controllo .md-btn { min-height: 44px; }

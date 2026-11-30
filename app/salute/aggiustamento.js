@@ -1,6 +1,7 @@
 // Suggerimento di aggiustamento delle kcal (SPEC §5.8). Modulo puro.
 import { aggiungiGiorni, lunediDi } from '../nucleo/date.js';
 import { arrotonda } from '../nutrizione/calcolo.js';
+import { obiettiviDelGiorno } from '../nutrizione/obiettivi.js';
 
 export const TESTI_AGGIUSTAMENTO = {
   perfetto: { titolo: 'Perfetto: non cambiare nulla', dettaglio: 'Peso giù di 0,1–0,4 kg a settimana e vita in calo.' },
@@ -77,4 +78,41 @@ export function suggerisciAggiustamento(misure, { oggi, dataInizioPiano = null, 
     medie: medie.map((m) => arrotonda(m, 2)),
     forza: forzaFinale ?? null,
   });
+}
+
+/** Sotto questa aderenza (%) il suggerimento chiede prima di ricontrollare le porzioni. */
+export const SOGLIA_ADERENZA = 70;
+
+export const TESTO_ADERENZA = {
+  titolo: 'Prima ricontrolla le porzioni',
+  dettaglio: 'Negli ultimi giorni meno di 7 pasti su 10 sono stati mangiati come da piano: cambiare le kcal ora non sarebbe affidabile. Pesa e segna i pasti per una settimana, poi rivaluta.',
+};
+
+/**
+ * conAderenza(suggerimento, aderenza) → suggerimento. Se l'aderenza (0–100) è nota e sotto la soglia e il suggerimento
+ * vorrebbe cambiare le kcal, restituisce {codice: 'ricontrolla-aderenza', deltaKcal: 0, aderenzaBassa: true,
+ * deltaOriginale}; altrimenti lo stesso suggerimento con `aderenza` e `aderenzaBassa: false`. Non modifica l'input.
+ */
+export function conAderenza(sug, aderenza) {
+  const nota = typeof aderenza === 'number' && Number.isFinite(aderenza);
+  if (nota && aderenza < SOGLIA_ADERENZA && sug.deltaKcal !== 0) {
+    return { ...sug, codice: 'ricontrolla-aderenza', deltaKcal: 0, deltaOriginale: sug.deltaKcal, aderenza, aderenzaBassa: true };
+  }
+  return { ...sug, aderenza: nota ? aderenza : null, aderenzaBassa: false };
+}
+
+/**
+ * effettivoAggiustamento(piano, aggiustamentoKcal, deltaKcal, extraKcal = 0) → {OFF, ON}, ciascuno {da: [min, max], a: [min, max]}:
+ * l'intervallo di kcal del giorno prima e dopo aver aggiunto `deltaKcal` (extraKcal = mantenimento, che resta in entrambi).
+ */
+export function effettoAggiustamento(piano, aggiustamentoKcal, deltaKcal, extraKcal = 0) {
+  const base = (Number(aggiustamentoKcal) || 0) + extraKcal;
+  const out = {};
+  for (const tipo of ['OFF', 'ON']) {
+    out[tipo] = {
+      da: obiettiviDelGiorno(piano, tipo, base).kcal,
+      a: obiettiviDelGiorno(piano, tipo, base + deltaKcal).kcal,
+    };
+  }
+  return out;
 }
