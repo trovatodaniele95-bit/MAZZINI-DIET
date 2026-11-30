@@ -13,7 +13,7 @@ const esiti = [];
 const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`${ok ? 'PASSA   ' : 'FALLISCE'} ${nome} ${dett}`); };
 
 (async () => {
-  const srv = await avviaServer(Number(process.env.MD_PORTA ?? 8031));
+  const srv = await avviaServer();
   const browser = await chromium.launch();
   for (const tema of ['light', 'dark']) {
     const ctxB = await browser.newContext(opzioniIphone({ colorScheme: tema, deviceScaleFactor: 2 }));
@@ -58,6 +58,15 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     await foto('foglio-grammi');
     const campo = page.locator('.oggi-porzione__campo').first();
     await campo.fill('130'); await campo.press('Enter'); tocchi++;
+    // aspetta la fine dell'animazione di ingresso del foglio: la posizione di Salva resta uguale per due letture consecutive
+    await page.waitForFunction(() => {
+      const r = [...document.querySelectorAll('.oggi-barra button')].find((b) => b.textContent.includes('Salva'))?.getBoundingClientRect();
+      if (!r) return false;
+      const k = `${Math.round(r.top * 10)}`;
+      const stabile = window.__posSalva === k;
+      window.__posSalva = k;
+      return stabile;
+    }, null, { polling: 100 });
     const salva = await page.locator('.oggi-barra button:has-text("Salva")').boundingBox();
     segna(`${tema}: U5 Salva visibile senza scorrere`, salva && salva.y + salva.height <= 844);
     await tap(page.locator('.oggi-barra button:has-text("Salva")'));

@@ -1,11 +1,12 @@
 // Pacchetto E: prova della resa nel browser (Progressi, Importa da Salute, Chiedi a Claude) a 390x844, tema chiaro e scuro.
 // NON fa parte di `npm test` (nome senza .test.js): richiede Playwright con Chromium già installati.
-// Uso: python3 -m http.server 8000 &   poi   node tests/progressi/browser/resa-e.cjs [cartella-screenshot]
+// Uso (il server locale parte da solo su una porta libera):   node tests/progressi/browser/resa-e.cjs [cartella-screenshot]
 const { chromium, devices } = require('playwright');
 const path = require('node:path');
 const fs = require('node:fs');
 
-const BASE = process.env.MD_BASE ?? 'http://localhost:8000/app/';
+const { avviaServer } = require('../../integrazione/browser/aiuti-browser.cjs');
+let BASE;
 const CARTELLA = process.argv[2] ?? null;
 if (CARTELLA) fs.mkdirSync(CARTELLA, { recursive: true });
 const esiti = [];
@@ -31,6 +32,8 @@ function dati() {
 }
 
 (async () => {
+  const server = process.env.MD_BASE ? { base: process.env.MD_BASE, ferma() {} } : await avviaServer();
+  BASE = process.env.MD_BASE ?? `${server.base}app/`;
   const browser = await chromium.launch();
   for (const tema of ['light', 'dark']) {
     const context = await browser.newContext({ ...devices['iPhone 13'], viewport: { width: 390, height: 844 }, colorScheme: tema, serviceWorkers: 'block' });
@@ -163,6 +166,7 @@ function dati() {
     await context.close();
   }
   await browser.close();
+  server.ferma();
   const ko = esiti.filter((e) => !e.ok);
   console.log(`\n${esiti.length - ko.length}/${esiti.length} controlli superati`);
   process.exit(ko.length ? 1 : 0);

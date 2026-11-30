@@ -113,7 +113,7 @@ async function foto(page, nome, intera = false) {
 const sicuro = async (nome, fn) => { try { await fn(); } catch (e) { risultati.problemi.push(`FLUSSO ${nome} non completato: ${e.message.split('\n')[0]}`); } };
 
 (async () => {
-  const server = await avviaServer(Number(process.env.MD_PORTA ?? 8040));
+  const server = await avviaServer();
   const base = `${server.base}app/`;
   const browser = await chromium.launch();
   for (const tema of ['light', 'dark']) {

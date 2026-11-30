@@ -2,6 +2,7 @@
 // Richiedono Playwright con Chromium già installati nella macchina di chi verifica: nessun `playwright install`.
 const { spawn } = require('node:child_process');
 const http = require('node:http');
+const net = require('node:net');
 const path = require('node:path');
 
 const RADICE = path.resolve(__dirname, '..', '..', '..');
@@ -23,12 +24,24 @@ function risponde(url) {
   });
 }
 
-/** Serve la radice del repository con `python3 -m http.server` se la porta non risponde già. → {base, ferma()} */
-async function avviaServer(porta = Number(process.env.MD_PORTA ?? 8000)) {
+/** Trova una porta libera sul computer locale. */
+function portaLibera() {
+  return new Promise((risolvi, rifiuta) => {
+    const s = net.createServer();
+    s.on('error', rifiuta);
+    s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => risolvi(port)); });
+  });
+}
+
+/** Serve la radice del repository con `python3 -m http.server`. → {base, ferma()}
+ *  Porta: argomento, altrimenti MD_PORTA, altrimenti una porta libera scelta al momento.
+ *  Se la porta indicata risponde già, la riusa (senza fermarla alla fine). */
+async function avviaServer(porta = process.env.MD_PORTA ? Number(process.env.MD_PORTA) : undefined) {
+  if (porta === undefined) porta = await portaLibera();
   const base = `http://localhost:${porta}/`;
   if (await risponde(base)) return { base, ferma: () => {} };
   const p = spawn('python3', ['-m', 'http.server', String(porta)], { cwd: RADICE, stdio: 'ignore' });
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     if (await risponde(base)) return { base, ferma: () => p.kill() };
     await new Promise((r) => setTimeout(r, 150));
   }
