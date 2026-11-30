@@ -350,3 +350,22 @@ Funzione centrale: `app/oggi/opzioni.js` (`opzioniVista(store, data)`, con le nu
 | W12 | corretto | `d53bcc0` | Opzioni per data in Oggi (7 giorni, ieri) e Settimana; test unitario aggiunto. |
 | W13 | corretto | `14c3312` | La conferma mostra grammi e kcal della giornata; `resa-e.cjs` esteso. |
 | W14 | corretto | `b0fddde` | Acqua nei dati e nel prompt (livelli 1–3, se > 0). |
+
+---
+
+## Esito correzioni (schermate)
+
+Branch `correzioni-schermate` (da `origin/claude/peaceful-albattani-21wg97`). Perimetro: `app/oggi`, `app/piano`, `app/ricette`, `app/costruttore`, `app/spesa`, `app/progressi`, `app/salute`, `app/claude` e i relativi test. `npm test`: 449 test superati, 0 falliti (dopo `node tools/genera-precache.mjs` in locale, poi `app/sw.js` ripristinato). Browser (390×844, iPhone emulato, chiaro e scuro): `verifica-migliorie.cjs` non segnala più alcun problema (nessun bersaglio sotto 44 px nelle schermate, nessun errore di console); `resa-c.cjs`, `resa-e.cjs`, `resa.cjs`, `spesa.cjs` e `schermate.cjs` passano. Flusso F2 ("ON" + "Segna tutto"): **2 tocchi e 1 scorrimento prima, 2 tocchi e 0 scorrimenti dopo**.
+
+| W | Esito | Note |
+|---|---|---|
+| W6 | corretto | Costruttore: conferma se il pasto di oggi ha grammi modificati diversi dal piatto, poi toast con "Annulla" (`ctx.annullabile`). Settimana: `cambia` chiede conferma con `vociPerse`. |
+| W7 | corretto | Dettaglio ed editor delle ricette chiamano `impostaTitolo` e `impostaIndietro` (titolo "Pasta e lenticchie · Mazzini Diet", "‹ Ricette"). |
+| W8 | corretto | `summary` "N alimenti", "Torna a oggi" e `.piano__nome` a 44 px; la casella della persona principale in Spesa ha ora 44 px reali. |
+| W9 | corretto | Titoli in `h2` in Costruttore, elenco Ricette (conteggio), Spesa (anche la scheda di selezione) e Progressi; `aria-label` dei grafici con primo e ultimo valore e periodo. |
+| W10 | corretto | "Da fare oggi" dopo il riepilogo: "Segna tutto" resta nella prima schermata. |
+| W15 | corretto | Swipe orizzontale sul riepilogo (giorno precedente/successivo) e ON/OFF ripetuto accanto a "Segna tutto". |
+| W16 | corretto | Tutti i `font-size` in px delle schermate del perimetro passano a `rem` (seguono Dynamic Type); assi dei grafici a 11 px (testo SVG, resta in px). |
+| W18 | corretto | Dopo l'import da appunti, casella "Svuota gli appunti dopo l'import" (attiva, con consenso visibile): scrive stringa vuota negli appunti e il toast lo dice. Nome predefinito vuoto in `app/claude/pulsante.js`; `PROFILO_PREDEFINITO` in `app/impostazioni/schermata.js` è fuori perimetro (resta all'altro agente). `PERSONE_PREDEFINITE` in `app/spesa/genera.js` (nome "Daniele" della persona principale) non è stato toccato: è un dato della Spesa, non del profilo. |
+| W19 | corretto | `app/spesa/cucina-per.js` (puro) e `cucina-per-foglio.js`: pulsante "Cucina per N" nel dettaglio ricetta (OFF, Pranzo ON, Cena ON) e nelle schede pranzo/cena di Oggi; grammi totali = somma dei fattori delle persone attive (la principale con la porzione mostrata, le altre con i grammi del piano). Test: 2 persone a fattore 1 e 1,2 danno 2,2 volte il piano. |
+| W20 | corretto, con una deviazione | `app/progressi/promemoria-ics.js` genera in locale il `.ics` (pesata giornaliera, vita il lunedì, backup il primo del mese, ognuno con `VALARM`) e lo passa a `navigator.share({ files })` o lo scarica. Il pulsante sta in una scheda di Progressi ("Promemoria sul Calendario") perché `app/impostazioni` è fuori perimetro: chi lavora su Impostazioni può richiamare `generaIcs` e `consegnaIcs` da `app/progressi/promemoria-ics.js`. |
