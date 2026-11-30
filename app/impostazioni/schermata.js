@@ -292,7 +292,8 @@ export async function monta(contenitore, ctx) {
     }
     const contiene = frasePerRiassunto(riassuntoBackup(esame.validi));
     const ignorate = esame.scartate.length ? ` Ignorate perché non valide: ${esame.scartate.map((s) => s.chiave).join(', ')}.` : '';
-    const ok = await conferma(`Importare il backup? Contiene ${contiene}. Sostituirà i dati attuali di: ${chiavi.join(', ')}.${ignorate}`, { ok: 'Importa', pericolo: true });
+    const ripulite = esame.ripuliti ? ` ${esame.ripuliti === 1 ? 'Una voce con valori non validi (negativi o non numerici) verrà scartata' : `${esame.ripuliti} voci con valori non validi (negativi o non numerici) verranno scartate`}.` : '';
+    const ok = await conferma(`Importare il backup? Contiene ${contiene}. Sostituirà i dati attuali di: ${chiavi.join(', ')}.${ignorate}${ripulite}`, { ok: 'Importa', pericolo: true });
     if (!ok) return;
     try {
       const esito = store.importa(backup);

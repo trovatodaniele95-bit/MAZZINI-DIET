@@ -99,16 +99,34 @@ export function costruisciAlimento(campi, { idEsistenti = [], id = null, reparti
   return { ok: true, alimento, errori: {}, avvisi };
 }
 
-/** Catalogo base più gli alimenti utente. Le voci malformate o con id già presente sono ignorate. */
+const LIMITI_PER100 = { kcal: 900, proteine: 100, carboidrati: 100, grassi: 100, fibre: 100 };
+
+/**
+ * Controlla un alimento utente che arriva dallo store o da un backup (dati non fidati).
+ * Valori per 100 g: numeri tra 0 e il limite (kcal 900, macro 100). `unita` e `confezione` restano solo con grammi > 0.
+ * → l'alimento ripulito, oppure null se non è utilizzabile.
+ */
+export function alimentoUtenteValido(a) {
+  if (!a || typeof a !== 'object' || typeof a.id !== 'string' || !a.id.startsWith(PREFISSO_ID)) return null;
+  if (!a.per100 || typeof a.per100 !== 'object') return null;
+  for (const c of CAMPI_NUTRIENTI) {
+    const v = a.per100[c];
+    if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > LIMITI_PER100[c]) return null;
+  }
+  const grammiOk = (x) => x && typeof x === 'object' && typeof x.grammi === 'number' && Number.isFinite(x.grammi) && x.grammi > 0 && x.grammi <= 100000;
+  return { ...a, unita: grammiOk(a.unita) ? a.unita : null, confezione: grammiOk(a.confezione) ? a.confezione : null };
+}
+
+/** Catalogo base più gli alimenti utente. Le voci non valide (valori negativi o non numerici…) o con id già presente sono ignorate. */
 export function unisciAlimentiUtente(base, utente = []) {
   if (!Array.isArray(utente) || !utente.length) return base;
   const ids = new Set(base.map((a) => a.id));
   const out = [...base];
-  for (const a of utente) {
-    if (!a || typeof a !== 'object' || typeof a.id !== 'string' || !a.id.startsWith(PREFISSO_ID) || ids.has(a.id)) continue;
-    if (!a.per100 || !CAMPI_NUTRIENTI.every((c) => Number.isFinite(a.per100[c]))) continue;
+  for (const grezzo of utente) {
+    const a = alimentoUtenteValido(grezzo);
+    if (!a || ids.has(a.id)) continue;
     ids.add(a.id);
-    out.push({ categoria: 'U', gruppoB: null, senzaD: false, unita: null, confezione: null, ml: false, base: false, tag: [], reparto: 'altro', ...a, nome: String(a.nome ?? a.id) });
+    out.push({ categoria: 'U', gruppoB: null, senzaD: false, ml: false, base: false, tag: [], reparto: 'altro', ...a, nome: String(a.nome ?? a.id) });
   }
   return out;
 }
