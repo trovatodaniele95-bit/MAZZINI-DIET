@@ -132,7 +132,8 @@ button.md-voce, a.md-voce { width: 100%; background: none; border-width: 0 0 1px
 }
 .md-sipario--centro .md-foglio { border: 1px solid var(--md-bordo); border-radius: var(--md-raggio); max-width: 420px; padding-bottom: var(--md-s4); animation: md-dissolvi .18s ease; }
 .md-foglio__testa { position: sticky; top: 0; z-index: 1; background: var(--md-superficie); padding-top: var(--md-s2); }
-.md-foglio__maniglia { width: 40px; height: 5px; border-radius: 999px; background: var(--md-bordo); margin: 0 auto var(--md-s2); touch-action: none; cursor: grab; }
+.md-foglio__maniglia { position: relative; width: 40px; height: 5px; border-radius: 999px; background: var(--md-bordo); margin: 0 auto var(--md-s2); touch-action: none; cursor: grab; }
+.md-foglio__maniglia::after { content: ""; position: absolute; inset: -20px -2px; } /* area di tocco 44 px di altezza per il trascinamento */
 .md-foglio__riga { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s2); padding-bottom: var(--md-s2); }
 .md-foglio__titolo { font-size: var(--md-t-l); font-weight: 650; }
 .md-foglio--con-piede { padding-bottom: 0; }
@@ -194,3 +195,7 @@ body:has(.md-sipario) .md-toast-contenitore { bottom: auto; top: calc(env(safe-a
 
 /* Titoli a scomparsa: bersaglio da 44 pt */
 summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+
+/* Casella o interruttore nativo: il bersaglio è l'etichetta intera, mai meno di 44 px (W8) */
+label:has(> input[type="checkbox"], > input[type="radio"]) { min-height: 44px; }
+input[type="checkbox"], input[type="radio"] { min-width: 22px; min-height: 22px; }
