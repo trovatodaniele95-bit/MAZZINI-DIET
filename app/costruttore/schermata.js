@@ -5,6 +5,7 @@ import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 import { impostaBozza } from '../ricette/editor.js';
 
+
 export const titolo = 'Costruttore';
 
 const NOMI_GRUPPO_B = {
@@ -46,6 +47,7 @@ export async function monta(contenitore, ctx) {
   const zonaD = h('div', {});
   const zonaParm = h('div', {});
   const zonaRisultato = h('div', {});
+  const zonaBarra = h('div', { class: 'cos-barra' });
   const grammiA = h('span', { class: 'cos-riga__g md-num' });
   const grammiB = h('span', { class: 'cos-riga__g md-num' });
   const grammiD = h('span', { class: 'cos-riga__g md-num' });
@@ -141,6 +143,7 @@ export async function monta(contenitore, ctx) {
     const [pmin, pmax] = cat.piano.regole.pranzoCenaProteine;
     const kcalOk = T.kcal >= kmin && T.kcal <= kmax;
     const protOk = T.proteine >= pmin && T.proteine <= pmax;
+    const statoKcal = kcalOk ? 'in intervallo' : (T.kcal < kmin ? 'sotto' : 'sopra');
     zonaRisultato.replaceChildren(
       h('section', { class: `md-card cos-risultato${kcalOk ? ' md-card--attiva' : ''}`, 'aria-live': 'polite' },
         h('div', { class: 'cos-risultato__kcal' },
@@ -154,10 +157,15 @@ export async function monta(contenitore, ctx) {
           h('span', { class: 'md-num md-secondario' }, formattaQuantita(v.grammi, { ml: !!alimento(v.alimentoId)?.ml }))))),
         r.avvisi.map((a) => avviso(a === 'senza-d' ? 'info' : 'attenzione', TESTI_AVVISI[a] ?? a))),
       h('div', { class: 'cos-azioni' },
-        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usa('pranzo') }, 'Usa a pranzo oggi'),
-        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usa('cena') }, 'Usa a cena oggi'),
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => usa(stato.pasto === 'pranzo' ? 'cena' : 'pranzo') }, `Usa a ${stato.pasto === 'pranzo' ? 'cena' : 'pranzo'} oggi`),
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: salvaRicetta }, icona('aggiungi'), 'Salva come ricetta')),
     );
+    // Barra fissa: il totale resta in vista mentre si cambiano le scelte.
+    zonaBarra.replaceChildren(h('div', { class: 'cos-barra__dentro' },
+      h('div', { class: 'cos-barra__totale', role: 'status', 'aria-live': 'polite' },
+        h('span', { class: 'cos-barra__kcal md-num', style: `color:${kcalOk ? 'var(--md-ok)' : 'var(--md-attenzione)'}` }, formattaNumero(T.kcal), h('small', {}, ' kcal')),
+        h('span', { class: 'cos-barra__stato md-num' }, `P ${formattaMacro(T.proteine)} g · ${statoKcal}`)),
+      h('button', { class: 'md-btn md-btn--primario cos-barra__usa', type: 'button', onClick: () => usa(stato.pasto) }, `Usa a ${stato.pasto} oggi`)));
   }
 
   function usa(slot) {
@@ -187,7 +195,7 @@ export async function monta(contenitore, ctx) {
         onCambio: (v) => { stato.pasto = v; ricalcola(); } }),
       segmentato({ etichetta: 'Tipo di giorno', valore: stato.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
         onCambio: (v) => { stato.tipo = v; ricalcola(); } })),
-    zonaA, zonaB, zonaC, zonaD, zonaParm, zonaRisultato,
+    zonaA, zonaB, zonaC, zonaD, zonaParm, zonaRisultato, zonaBarra,
   );
   disegnaScelte();
   ricalcola();
