@@ -30,3 +30,11 @@
 .sp__fattore-valore { min-width: 3.2em; text-align: center; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; font-weight: 600; }
 .sp__voce--persona { flex-wrap: wrap; }
 .sp__voce--persona .sp__fattore { order: 9; margin-left: 40px; }
+.sp__scorciatoie { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
+.sp__scorc { min-height: 44px; }
+.sp__scorc--azzera { color: var(--md-testo-2); }
+/* Barra fissa sopra la tab bar: l'azione principale resta sempre a portata di pollice (U18). */
+.sp__barra-fissa {
+  position: sticky; z-index: 5; bottom: calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom) + var(--md-s2));
+  padding: var(--md-s2) 0; background: var(--md-sfondo, var(--md-superficie)); border-radius: var(--md-raggio-s);
+}

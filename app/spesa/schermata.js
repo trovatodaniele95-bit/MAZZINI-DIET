@@ -1,7 +1,8 @@
 // Spesa (SPEC §6.4): seleziona i pasti, genera la lista per reparto, dispensa, persone, condivisione.
-import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona } from './genera.js';
+import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, fattorePersona, moltiplicatorePersone } from './genera.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
 import { GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
+import { SCORCIATOIE, dateScorciatoia, tipoPrevisto, selezioneDaDate, pastiDaSettimana } from './selezione.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
 
 export const titolo = 'Spesa';
@@ -26,7 +27,8 @@ const leggiDispensa = (store) => {
 
 export async function monta(contenitore, ctx) {
   ctx.caricaStile(new URL('./spesa.css', import.meta.url));
-  const { h, icona, toast, conferma, segmentato, campoGrammi, apriFoglio, selettoreAlimento, vuoto } = ctx.ui;
+  const { ui } = ctx;
+  const { h, icona, toast, conferma, segmentato, campoGrammi, apriFoglio, selettoreAlimento, vuoto } = ui;
   const { store } = ctx;
   const cat = () => ctx.catalogo;
 
@@ -43,16 +45,23 @@ export async function monta(contenitore, ctx) {
   function disegnaSchede() {
     return segmentato({
       opzioni: [
-        { valore: 'seleziona', etichetta: 'Seleziona' }, { valore: 'lista', etichetta: 'Lista' },
+        { valore: 'seleziona', etichetta: 'Pasti' }, { valore: 'lista', etichetta: 'Lista' },
         { valore: 'dispensa', etichetta: 'Dispensa' }, { valore: 'persone', etichetta: 'Persone' },
       ],
       valore: scheda, blocco: true, etichetta: 'Sezione della spesa',
-      onCambio: (v) => { scheda = v; disegnaCorpo(); },
+      onCambio: (v) => { scheda = v; disegnaCorpo(true); },
     });
   }
-  function disegnaCorpo() {
+  /** Ridisegna la scheda corrente conservando scorrimento e focus; `daCapo` = cambio di scheda (si riparte dall'alto). */
+  function disegnaCorpo(daCapo = false) {
     const f = { seleziona: schedaSeleziona, lista: schedaLista, dispensa: schedaDispensa, persone: schedaPersone }[scheda];
-    corpo.replaceChildren(f());
+    if (daCapo) { corpo.replaceChildren(f()); globalThis.scrollTo?.(0, 0); } else ui.rinfresca(corpo, () => corpo.replaceChildren(f()));
+  }
+  /** Passa a un'altra scheda aggiornando anche il controllo segmentato. */
+  function vaiA(nuova) {
+    scheda = nuova;
+    radice.replaceChildren(disegnaSchede(), corpo);
+    disegnaCorpo(true);
   }
 
   /* ---------- Seleziona ---------- */
@@ -121,7 +130,37 @@ export async function monta(contenitore, ctx) {
       onChange: (e) => aggiornaSel((s) => ({ ...s, dolceId: e.target.value })),
     }, dolci.map((d) => h('option', { value: d.id, selected: d.id === sel.dolceId }, d.nome)));
 
+    const datiGiorni = () => ({
+      diario: store.leggi('diario', {}), pianoSettimana: store.leggi('pianoSettimana', {}), giorniOnAbituali: store.leggi('giorniOnAbituali', null),
+    });
+    const applicaScorciatoia = (date, opzione = 0) => {
+      const dati = datiGiorni();
+      const { pasti, tipi } = selezioneDaDate(cat(), date, (d) => tipoPrevisto(d, dati), opzione);
+      aggiornaSel((s) => ({ ...s, pasti, tipi: { ...s.tipi, ...tipi } }));
+      disegnaCorpo();
+    };
+    const dallaSettimana = pastiDaSettimana({ catalogo: cat(), pianoSettimana: store.leggi('pianoSettimana', {}), date: dateScorciatoia(ctx.oggiISO(), 'settimana') });
+    const scorciatoie = h('div', { class: 'sp__scorciatoie', role: 'group', 'aria-label': 'Scelta rapida dei giorni' },
+      SCORCIATOIE.map((c) => h('button', {
+        class: 'md-chip sp__scorc', type: 'button', onClick: () => applicaScorciatoia(dateScorciatoia(ctx.oggiISO(), c.id)),
+      }, c.etichetta)),
+      dallaSettimana && h('button', {
+        class: 'md-chip sp__scorc', type: 'button',
+        onClick: () => { aggiornaSel((s) => ({ ...s, pasti: dallaSettimana.pasti, tipi: { ...s.tipi, ...dallaSettimana.tipi } })); disegnaCorpo(); },
+      }, 'Dalla settimana'),
+      sel.pasti.length > 0 && h('button', {
+        class: 'md-chip sp__scorc sp__scorc--azzera', type: 'button',
+        onClick: () => { aggiornaSel((s) => ({ ...s, pasti: [] })); disegnaCorpo(); },
+      }, 'Azzera'));
+
+    const giorniScelti = new Set(sel.pasti.map((p) => p.giorno)).size;
+    const attive = persone.filter((p) => sel.persone.includes(p.id));
+    const etichettaGenera = giorniScelti
+      ? `Genera lista (${giorniScelti} ${giorniScelti === 1 ? 'giorno' : 'giorni'}, ${attive.length} ${attive.length === 1 ? 'persona' : 'persone'})`
+      : 'Genera lista';
+
     return h('div', { class: 'sp__sezione' },
+      scorciatoie,
       ...righe,
       h('div', { class: 'md-card sp__opzioni' },
         check(`Pasti fissi di ${principale?.nome ?? 'chi segue il piano'} (colazione, shake, caffè)`, sel.includiFissi,
@@ -134,7 +173,8 @@ export async function monta(contenitore, ctx) {
           persone.map((p) => check(p.nome, sel.persone.includes(p.id), (v) => aggiornaSel((s) => ({
             ...s, persone: v ? [...new Set([...s.persone, p.id])] : s.persone.filter((x) => x !== p.id),
           })))))),
-      h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: genera }, 'Genera lista'));
+      h('div', { class: 'sp__barra-fissa' },
+        h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: genera }, etichettaGenera)));
   }
 
   function richiestaCorrente() {
@@ -154,9 +194,7 @@ export async function monta(contenitore, ctx) {
     const lista = generaSpesa(cat(), r);
     const ids = new Set(lista.reparti.flatMap((x) => x.voci.map((v) => v.alimentoId)));
     aggiornaSpesa((s) => ({ ...s, spuntati: s.spuntati.filter((id) => ids.has(id) || s.vociManuali.some((m) => m.id === id)) }));
-    scheda = 'lista';
-    radice.replaceChildren(disegnaSchede(), corpo);
-    disegnaCorpo();
+    vaiA('lista');
   }
 
   /* ---------- Lista ---------- */
@@ -216,7 +254,7 @@ export async function monta(contenitore, ctx) {
     }
     if (!lista || !lista.totaleVoci) {
       return h('div', { class: 'sp__sezione' },
-        vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista.', azione: { etichetta: 'Vai a Seleziona', onClick: () => { scheda = 'seleziona'; radice.replaceChildren(disegnaSchede(), corpo); disegnaCorpo(); } } }),
+        vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista.', azione: { etichetta: 'Vai a Seleziona', onClick: () => vaiA('seleziona') } }),
         vediManuali(), azioni);
     }
     const daComprare = lista.reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa);
