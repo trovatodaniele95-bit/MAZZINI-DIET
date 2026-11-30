@@ -3,7 +3,12 @@
 .ric-chip { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .ric-chip::-webkit-scrollbar { display: none; }
 .ric-chip .md-chip { flex: none; white-space: nowrap; }
-.ric-fisso { position: sticky; top: calc(var(--md-alt-header) + env(safe-area-inset-top)); z-index: 6; display: flex; flex-direction: column; gap: var(--md-s2); background: var(--md-sfondo); padding: var(--md-s2) var(--md-s4); margin: calc(var(--md-s2) * -1) calc(var(--md-s4) * -1) 0; }
+.ric-fisso {
+  position: sticky; top: calc(var(--md-alt-header) + env(safe-area-inset-top)); z-index: 6; display: flex; flex-direction: column; gap: var(--md-s2);
+  background: var(--md-vetro-barra); -webkit-backdrop-filter: var(--md-bf); backdrop-filter: var(--md-bf);
+  padding: var(--md-s2) var(--md-s4); margin: calc(var(--md-s2) * -1) calc(var(--md-s4) * -1) 0;
+}
+.ric-fisso::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; pointer-events: none; opacity: .5; background: linear-gradient(90deg, transparent, var(--md-separatore) 20%, var(--md-separatore) 80%, transparent); }
 .ric-frigo-barra__filtri { display: block; font-size: var(--md-t-sottotitolo); color: var(--md-testo-2); }
 .ric-frigo-filtri { align-items: center; flex-wrap: wrap; }
 .ric-stella { flex: none; font-size: var(--md-t-titolo-1); color: var(--md-testo-2); }
@@ -16,21 +21,23 @@
 .ric-frigo-barra { align-items: center; flex-wrap: wrap; }
 .ric-frigo-barra__testo { flex: 1; min-width: 160px; }
 .ric-frigo-lista { max-height: 45dvh; overflow-y: auto; }
-.ric-interruttore {
-  display: flex; align-items: center; gap: var(--md-s2); min-height: 44px; background: none; border: 0; color: var(--md-testo); font-weight: var(--md-w-semibold); text-align: left; padding: 0;
-}
-.ric-interruttore .md-spunta { width: 28px; height: 28px; border: 2px solid var(--md-bordo); border-radius: 8px; display: inline-grid; place-items: center; color: var(--md-su-accento); flex: none; }
-.ric-interruttore .md-spunta svg { width: 18px; height: 18px; opacity: 0; stroke-width: 3; }
-.ric-interruttore[aria-checked="true"] .md-spunta { background: var(--md-accento); border-color: var(--md-accento); }
-.ric-interruttore[aria-checked="true"] .md-spunta svg { opacity: 1; }
+.ric-interruttore { min-height: 48px; justify-content: space-between; font-weight: var(--md-w-semibold); }
+.ric-interruttore__testo { flex: 1; min-width: 0; }
+.ric-frigo-lista { padding: 0; }
+
+/* Intestazione di sezione dentro la card (.ch del riferimento): 13 px semibold, colore secondario */
+.ric-ch { font-size: var(--md-t-nota); font-weight: var(--md-w-semibold); color: var(--md-testo-2); margin-bottom: var(--md-s2); }
+.ric-voce .md-voce__titolo { font-weight: var(--md-w-semibold); }
+.ric-voce .md-voce__fine { font-weight: var(--md-w-semibold); color: var(--md-testo); white-space: nowrap; }
+.ric-dettaglio .ric-kcal + .ric-kcal { padding-top: var(--md-s3); border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
 
 .ric-dettaglio__titolo { flex: 1; font-size: var(--md-t-titolo-1); min-width: 0; overflow-wrap: anywhere; }
 .ric-kcal { display: flex; flex-direction: column; gap: 2px; }
-.ric-kcal__n { font-size: var(--md-t-titolo-1); font-weight: var(--md-w-bold); line-height: 1.1; }
+.ric-kcal__n { font-size: var(--md-t-titolo-1); font-weight: var(--md-w-bold); line-height: 1.1; font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
 .ric-kcal__n small { font-size: var(--md-t-sottotitolo); font-weight: var(--md-w-normale); color: var(--md-testo-2); }
 .ric-tabella { width: 100%; border-collapse: collapse; font-size: var(--md-t-sottotitolo); }
-.ric-tabella th { text-align: left; font-size: var(--md-t-didascalia); text-transform: uppercase; letter-spacing: .08em; color: var(--md-testo-2); padding: 0 0 var(--md-s2); }
-.ric-tabella td { padding: 7px 0; border-top: 1px solid var(--md-bordo); }
+.ric-tabella th { text-align: left; font-size: var(--md-t-didascalia); font-weight: var(--md-w-semibold); color: var(--md-testo-2); padding: 0 0 var(--md-s2); }
+.ric-tabella td { padding: 7px 0; border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
 .ric-tabella__n { text-align: right; overflow-wrap: anywhere; padding-left: var(--md-s2); }
 .ric-tabella td:first-child { overflow-wrap: anywhere; }
 .ric-tabella__cambia { color: var(--md-on); font-weight: var(--md-w-semibold); }
@@ -47,3 +54,17 @@
 .ric-macro__kcal small { font-size: var(--md-t-sottotitolo); font-weight: var(--md-w-normale); color: var(--md-testo-2); }
 .ric-conta { margin: 0; }
 .ric-editor__testa h1 { font-size: var(--md-t-titolo-1); }
+
+/* Elenco: ogni riga è dentro un <li>, quindi il filo sfumato va sulla riga stessa (:last-child di .md-voce toglierebbe tutti i fili). */
+.md-lista > li > .md-voce { border-bottom: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
+.md-lista > li:last-child > .md-voce { border-bottom: 0; }
+
+/* Testo molto grande (34 px): la tabella degli ingredienti diventa una pila (nome sopra, due valori etichettati sotto), senza andare a capo a metà numero. */
+html.md-testo-grande .ric-tabella, html.md-testo-grande .ric-tabella tbody { display: block; }
+html.md-testo-grande .ric-tabella thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.md-testo-grande .ric-tabella tr { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--md-s3); padding: var(--md-s2) 0; border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
+html.md-testo-grande .ric-tabella td { border-top: 0; padding: 2px 0; }
+html.md-testo-grande .ric-tabella td:first-child { grid-column: 1 / -1; font-weight: var(--md-w-semibold); }
+html.md-testo-grande .ric-tabella td.ric-tabella__n { text-align: left; padding-left: 0; white-space: nowrap; }
+html.md-testo-grande .ric-tabella td.ric-tabella__n::before { content: attr(data-et); display: block; font-size: var(--md-t-nota); font-weight: var(--md-w-normale); color: var(--md-testo-2); white-space: normal; }
+html.md-testo-grande .ric-tabella__nota td { grid-column: 1 / -1; }

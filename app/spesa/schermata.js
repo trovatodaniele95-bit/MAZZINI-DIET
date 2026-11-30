@@ -84,10 +84,11 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     sottoAperta = { foglio, ridisegna };
   }
   function apriMenuAltro() {
-    const voce = (titolo, dettaglio, onClick) => h('button', { class: 'md-btn md-btn--secondario md-btn--blocco sp__menu-voce', type: 'button', onClick }, h('span', { class: 'sp__menu-titolo' }, titolo), h('span', { class: 'sp__menu-dettaglio' }, dettaglio));
-    const menu = h('div', { class: 'sp__foglio' },
+    const voce = (titolo, dettaglio, onClick) => h('li', {}, h('button', { class: 'md-voce sp__menu-voce', type: 'button', onClick },
+      h('span', { class: 'md-voce__corpo' }, h('span', { class: 'sp__menu-titolo' }, titolo), h('span', { class: 'md-voce__dettaglio' }, dettaglio)), icona('avanti')));
+    const menu = h('div', { class: 'sp__foglio' }, h('ul', { class: 'md-lista' },
       voce('Ospiti su più pasti', 'Aggiungi persone a una serie di pasti', () => { f.chiudi(); apriOspitiMultipli(); }),
-      voce('Condivisione e storico', 'Invia la settimana, spese passate, voci ricorrenti', () => { f.chiudi(); apriSotto('Condivisione e storico', schedaAltro); }));
+      voce('Condivisione e storico', 'Invia la settimana, spese passate, voci ricorrenti', () => { f.chiudi(); apriSotto('Condivisione e storico', schedaAltro); })));
     const f = apriFoglio({ titolo: 'Spesa', contenuto: menu, fine: 'Chiudi' });
   }
   const pulsanteAltro = h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', id: 'sp-altro', 'aria-label': 'Altro: ospiti, condivisione e storico', onClick: apriMenuAltro }, iconaAltro());
@@ -195,8 +196,8 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     });
 
     const principale = leggiPersone(store).find((p) => p.principale);
-    const check = (testo, attivo, onCambio, extra) => h('label', { class: 'sp__check' },
-      h('input', { type: 'checkbox', checked: attivo, onChange: (e) => onCambio(e.target.checked) }), h('span', {}, testo), extra);
+    const check = (testo, attivo, onCambio, extra) => h('div', { class: 'sp__check' },
+      h('span', { class: 'sp__check-etichetta' }, testo, extra), ui.interruttore({ acceso: attivo, etichetta: testo, onCambio }));
     const datiGiorni = () => ({
       diario: store.leggi('diario', {}), pianoSettimana: store.leggi('pianoSettimana', {}), giorniOnAbituali: store.leggi('giorniOnAbituali', null),
     });
@@ -239,7 +240,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       h('div', { class: 'md-card sp__opzioni' },
         check(`Pasti fissi di ${principale?.nome ?? 'chi segue il piano'} (colazione, shake, caffè)`, sel.includiFissi,
           (v) => aggiornaSel((s) => ({ ...s, includiFissi: v })))),
-      h('div', { class: 'sp__barra-fissa' },
+      h('div', { class: 'md-vetro sp__barra-fissa' },
         h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: genera }, etichettaGenera)));
   }
 
@@ -352,7 +353,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const chiudiSpesa = h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => chiudiLaSpesa(lista, r) }, 'Chiudi spesa');
     const daComprare = lista.reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa);
     const fatti = daComprare.filter((v) => spuntati.has(v.alimentoId)).length;
-    const testata = h('div', { class: 'sp__testata' },
+    const testata = h('div', { class: 'md-vetro sp__testata' },
       h('div', { class: 'sp__testata-testo' },
         h('strong', { class: 'sp__avanzamento', 'aria-live': 'polite' }, `${fatti}/${daComprare.length} acquistati`),
         h('span', { class: 'sp__riepilogo' }, titoloLista(r))),

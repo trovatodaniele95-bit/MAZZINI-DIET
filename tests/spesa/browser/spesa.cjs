@@ -287,7 +287,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
         if (sotto) await apriSotto(scheda); else await page.getByRole('radio', { name: scheda }).tap();
         await page.waitForTimeout(150);
         piccoli.push(...await page.evaluate((s) => [...document.querySelectorAll('.sp button, .sp [role=radio], .sp .md-chip, .md-seg__opt, .md-foglio .sp__sotto button')]
-          .filter((e) => e.offsetParent && !e.closest('.sp__file') && !e.classList.contains('md-spunta'))
+          .filter((e) => e.offsetParent && !e.closest('.sp__file') && !e.classList.contains('md-spunta') && !e.classList.contains('md-sw')) // .md-sw: 51×31 con bersaglio esteso a 59×49 da ::before
           .map((e) => { return { s, t: (e.innerText || e.getAttribute('aria-label') || '').slice(0, 24), w: e.offsetWidth, h: e.offsetHeight }; })
           .filter((x) => x.h < 43.5 || x.w < 43.5), scheda));
         if (sotto) await chiudiFoglio();

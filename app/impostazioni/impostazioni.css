@@ -12,7 +12,8 @@
 /* Backup, alimenti miei, informazioni */
 .imp-ultimo { margin: 0; }
 .imp-ultimo--vecchio { color: var(--md-attenzione); }
-.imp-azioni > * { flex: 1; }
+.imp-azioni { flex-wrap: wrap; }
+.imp-azioni > * { flex: 1 1 auto; min-width: 0; }
 .imp-versione { width: 100%; min-height: 44px; padding: 0; background: none; border: 0; color: inherit; text-align: left; }
 .imp-alimento { padding-block: var(--md-s1); }
 .imp-alimento__corpo { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 52px; padding: var(--md-s2) 0; background: none; border: 0; color: inherit; text-align: left; }
@@ -21,3 +22,10 @@
 .imp-editor label { display: flex; flex-direction: column; gap: var(--md-s1); font-size: var(--md-t-s); color: var(--md-testo-2); }
 .imp-editor label .md-riga { flex-direction: row; }
 .imp-calendario { min-height: 44px; }
+
+/* D4: intestazioni di sezione dentro le card (.ch del riferimento), righe con filo sfumato, numeri tondi. */
+[data-schermata="impostazioni"] .md-card > h2 { font-size: var(--md-t-nota); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
+[data-schermata="impostazioni"] .md-card > .md-riga--spazio { min-height: 48px; }
+[data-schermata="impostazioni"] .md-card > .md-riga--spazio + .md-riga--spazio { border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); padding-top: var(--md-s2); }
+.imp-versione { font-size: inherit; }
+.imp-alimento { border-radius: 0; }

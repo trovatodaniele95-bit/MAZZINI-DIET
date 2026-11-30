@@ -2,7 +2,8 @@
 .cos { gap: var(--md-s3); }
 .cos-testa { flex-wrap: wrap; }
 
-.cos-riga { display: flex; flex-direction: column; gap: var(--md-s2); padding: var(--md-s3); background: var(--md-superficie); border: 1px solid var(--md-bordo); border-radius: var(--md-raggio); }
+.cos-riga { display: flex; flex-direction: column; gap: var(--md-s3); }
+.cos-riga + .cos-riga { margin-top: 0; }
 .cos-riga__testa { display: flex; align-items: center; gap: var(--md-s2); }
 .cos-riga__lettera {
   display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 6px;
@@ -14,45 +15,44 @@
 .cos-riga__scelta--verdura .md-campo { flex: 1 1 100%; }
 .cos-riga__g { min-width: 64px; text-align: right; font-weight: var(--md-w-semibold); }
 
-.cos-parm {
-  display: flex; align-items: center; gap: var(--md-s2); min-height: 44px; width: 100%; text-align: left;
-  background: none; border: 0; color: var(--md-testo); font-weight: var(--md-w-semibold); padding: 0 var(--md-s1);
-}
-.cos-parm .md-spunta { width: 28px; height: 28px; border: 2px solid var(--md-bordo); border-radius: 8px; display: inline-grid; place-items: center; color: var(--md-su-accento); flex: none; }
-.cos-parm .md-spunta svg { width: 18px; height: 18px; opacity: 0; stroke-width: 3; }
-.cos-parm[aria-checked="true"] .md-spunta { background: var(--md-accento); border-color: var(--md-accento); }
-.cos-parm[aria-checked="true"] .md-spunta svg { opacity: 1; }
-.cos-parm:disabled { opacity: .7; }
+.cos-parm { display: flex; align-items: center; gap: var(--md-s3); min-height: 52px; padding: 0 var(--md-s4); border-radius: var(--md-raggio); font-weight: var(--md-w-semibold); background: var(--md-riempimento); }
+.cos-parm__testo { flex: 1; min-width: 0; }
+.cos-parm .md-sw:disabled { opacity: .7; cursor: default; }
+.cos-riga__testa h2 { margin: 0; }
 
 .cos-risultato { display: flex; flex-direction: column; gap: var(--md-s2); }
 .cos-risultato__numero { font-size: var(--md-t-titolo-grande); font-weight: var(--md-w-bold); line-height: 1; }
+.cos-risultato__numero, .cos-barra__kcal, .cos-riga__g { font-family: var(--md-font-num); font-variant-numeric: tabular-nums; }
 .cos-risultato__macro { font-size: var(--md-t-sottotitolo); }
 .cos-voci { list-style: none; margin: var(--md-s1) 0 0; padding: 0; }
-.cos-voci li { display: flex; justify-content: space-between; gap: var(--md-s3); padding: 5px 0; border-top: 1px solid var(--md-bordo); font-size: var(--md-t-sottotitolo); }
+.cos-voci li { display: flex; justify-content: space-between; gap: var(--md-s3); padding: 5px 0; border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); font-size: var(--md-t-sottotitolo); }
 .cos-voci__on { margin-left: var(--md-s2); }
 .cos-azioni { display: flex; flex-wrap: wrap; gap: var(--md-s2); margin-top: var(--md-s3); }
 .cos-azioni .md-btn { flex: 1 1 140px; }
-.cos-risultato .md-avviso { margin-top: var(--md-s1); }
 
 /* U4: tasti −/+ sempre da 44 px e barra fissa con il totale */
 .cos-riga .md-grammi { flex: none; }
 .cos-riga .md-grammi__bottone { flex: none; min-width: 44px; min-height: 44px; }
 .cos { padding-bottom: calc(var(--cos-barra-h, 84px) + var(--md-s4)); } /* --cos-barra-h: altezza reale della barra fissa, misurata da schermata.js (cresce con il testo ingrandito) */
 .cos-barra {
-  position: fixed; left: 0; right: 0; z-index: 19;
+  position: fixed; z-index: 19; left: max(var(--md-s4), calc(50% - 344px)); right: max(var(--md-s4), calc(50% - 344px));
   bottom: calc(var(--md-alt-tabbar) + env(safe-area-inset-bottom));
-  background: var(--md-superficie); border-top: 1px solid var(--md-bordo);
+  border-radius: var(--md-raggio); box-shadow: var(--md-ombra);
+  background: var(--md-vetro-barra); -webkit-backdrop-filter: var(--md-bf); backdrop-filter: var(--md-bf);
 }
-.cos-barra__dentro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s3); max-width: 720px; margin: 0 auto; padding: var(--md-s2) var(--md-s4); }
-.cos-barra__totale { flex: 1 1 9rem; min-width: 0; display: flex; flex-direction: column; }
+.cos-barra::before { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: var(--md-bordo-spec);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; }
+.cos-barra__dentro { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s3); max-width: 720px; margin: 0 auto; padding: var(--md-s2) var(--md-s2) var(--md-s2) var(--md-s4); }
+.cos-barra__totale { flex: 1 1 6rem; min-width: 0; display: flex; flex-direction: column; }
 .cos-barra__kcal { white-space: nowrap; font-size: var(--md-t-titolo-1); font-weight: var(--md-w-bold); line-height: 1.1; }
 .cos-barra__kcal small { font-size: var(--md-t-sottotitolo); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
 .cos-barra__stato { font-size: var(--md-t-nota); color: var(--md-testo-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cos-barra__usa { flex: 1 1 auto; max-width: 100%; } /* col testo grande va a capo sotto il totale, a tutta larghezza */
+.cos-barra__usa { flex: 0 1 auto; max-width: 100%; } /* col testo grande va a capo sotto il totale, a tutta larghezza */
 /* Testo ingrandito (>= 24 px, classe messa da main.js): la barra non è più fissa, alta 180 px coprirebbe metà schermo.
    Resta in coda al contenuto, subito dopo il riepilogo completo, con totale, stato e pulsante "Usa" senza perdere nulla. */
 html.md-testo-grande .cos { padding-bottom: var(--md-s4); }
-html.md-testo-grande .cos-barra { position: static; border-top: 0; background: none; }
+html.md-testo-grande .cos-barra { position: static; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; border-radius: 0; }
+html.md-testo-grande .cos-barra::before { display: none; }
 html.md-testo-grande .cos-barra__dentro { padding-left: 0; padding-right: 0; }
 html.md-testo-grande .cos-barra__stato { white-space: normal; }
 
@@ -70,6 +70,10 @@ html.md-testo-grande .cos-barra__stato { white-space: normal; }
 .cos-lib-voce__nome { flex: 1 1 100%; display: flex; justify-content: space-between; gap: var(--md-s2); min-width: 0; font-weight: var(--md-w-semibold); }
 .cos-lib-voce .md-grammi { flex: 1 1 auto; }
 .cos-lib-confronto { margin: 0; }
-.cos-piatto { display: flex; flex-direction: column; gap: var(--md-s1); padding-top: var(--md-s2); border-top: 1px solid var(--md-bordo); }
+.cos-piatto { display: flex; flex-direction: column; gap: var(--md-s1); padding-top: var(--md-s2); border-top: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
 .cos-piatto__testa { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--md-s2); }
 .cos-piatto .md-btn--icona { flex: 0 0 auto; }
+
+html.md-testo-grande .cos-riga__scelta { flex-wrap: wrap; }
+html.md-testo-grande .cos-riga__scelta .md-campo { flex: 1 1 100%; }
+html.md-testo-grande .cos-barra__usa { flex: 1 1 100%; }

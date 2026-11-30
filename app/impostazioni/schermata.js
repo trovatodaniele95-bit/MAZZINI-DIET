@@ -87,8 +87,8 @@ export async function monta(contenitore, ctx) {
     /* Dati spariti dal dispositivo (F22) */
     if (ctx.sicurezza?.perdita) {
       const copie = ctx.sicurezza.copie;
+      contenitore.append(avviso('attenzione', 'I dati sembrano cancellati da questo iPhone (succede se si svuotano i dati di Safari o si reinstalla l\'app). Importa l\'ultimo backup per recuperarli.'));
       contenitore.append(h('section', { class: 'md-card md-pila', 'aria-label': 'Dati cancellati' },
-        avviso('attenzione', 'I dati sembrano cancellati da questo iPhone (succede se si svuotano i dati di Safari o si reinstalla l\'app). Importa l\'ultimo backup per recuperarli.'),
         copie?.length && h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: ripristinaDaCopia },
           `Ripristina la copia interna del ${copie[copie.length - 1].data}`),
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => { chiudiPerdita(store); ctx.sicurezza.perdita = false; ridisegna(); } }, 'Ho capito, nascondi'),
@@ -97,12 +97,12 @@ export async function monta(contenitore, ctx) {
 
     /* Backup (in cima: protegge mesi di dati) */
     const selettoreFile = h('input', { type: 'file', accept: 'application/json,.json', hidden: true, onChange: importaFile });
+    if (stato.serve) contenitore.append(avviso('attenzione', stato.giorni === null ? 'Non hai ancora fatto nessun backup.' : `Sono passati ${stato.giorni} giorni dall'ultimo backup.`));
     contenitore.append(h('section', { class: 'md-card md-pila', 'aria-labelledby': 'imp-h-backup' },
       h('h2', { id: 'imp-h-backup' }, 'Backup'),
       h('p', { class: 'md-riga md-riga--spazio imp-ultimo' },
         h('span', {}, 'Ultimo backup'),
         h('strong', { class: stato.serve ? 'imp-ultimo--vecchio' : '' }, descriviUltimoBackup(stato))),
-      stato.serve && avviso('attenzione', stato.giorni === null ? 'Non hai ancora fatto nessun backup.' : `Sono passati ${stato.giorni} giorni dall'ultimo backup.`),
       h('p', { class: 'md-secondario' }, 'I dati vivono solo su questo iPhone: se cancelli i dati di Safari o disinstalli l\'app, si perdono. Esporta il file e salvalo in iCloud Drive con "Salva su File".'),
       h('div', { class: 'md-riga imp-azioni' },
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: esportaBackup }, ctx.ui.icona('condividi'), 'Esporta'),

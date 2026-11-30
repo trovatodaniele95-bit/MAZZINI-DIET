@@ -25,7 +25,7 @@ export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
   const zonaComandi = h('div', {});
   const zonaPartenza = h('div', {});
   const zonaVoci = h('div', {});
-  const zonaRisultato = h('div', {});
+  const zonaRisultato = h('div', { class: 'md-pila' });
   const zonaPiatti = h('div', {});
   radice.append(zonaComandi, zonaPartenza, zonaVoci, zonaRisultato, zonaPiatti);
 
@@ -90,7 +90,7 @@ export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
 
   /* ---------- Voci ---------- */
   function ridisegnaVoci() {
-    zonaVoci.replaceChildren(h('section', { class: 'cos-riga', 'aria-label': 'Alimenti del piatto' },
+    zonaVoci.replaceChildren(h('section', { class: 'md-card cos-riga', 'aria-label': 'Alimenti del piatto' },
       h('div', { class: 'cos-riga__testa' }, h('h2', { class: 'md-etichetta' }, stato.piattoId ? `Modifica: ${stato.piattoNome}` : 'Alimenti del piatto')),
       stato.voci.length
         ? stato.voci.map((v, i) => {
@@ -127,8 +127,9 @@ export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
           h('span', { class: 'md-secondario' }, ' kcal')),
         h('div', { class: 'md-num cos-risultato__macro' }, `P ${formattaMacro(T.proteine)} · C ${formattaMacro(T.carboidrati)} · G ${formattaMacro(T.grassi)} · F ${formattaMacro(T.fibre)}`),
         !nessuna && h('p', { class: 'md-secondario cos-lib-confronto' }, confronto),
-        r.avvisi.map((a) => avviso(a === 'senza-d-oltre' ? 'info' : 'attenzione', TESTI_AVVISI[a] ?? a)),
-        r.avvisi.length > 0 && h('p', { class: 'md-secondario' }, 'Gli avvisi non bloccano: puoi salvare e aggiungere il piatto comunque.')),
+      ),
+      ...r.avvisi.map((a) => avviso(a === 'senza-d-oltre' ? 'info' : 'attenzione', TESTI_AVVISI[a] ?? a)),
+      ...(r.avvisi.length > 0 ? [h('p', { class: 'md-secondario' }, 'Gli avvisi non bloccano: puoi salvare e aggiungere il piatto comunque.')] : []),
       h('div', { class: 'cos-azioni' },
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', disabled: nessuna, onClick: salvaPiatto }, icona('aggiungi'), stato.piattoId ? 'Salva modifiche' : 'Salva come piatto mio'),
         stato.piattoId && h('button', { class: 'md-btn md-btn--secondario', type: 'button', disabled: nessuna, onClick: () => salvaPiatto(true) }, 'Salva come nuovo'),
@@ -178,7 +179,7 @@ export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
 
   function ridisegnaPiatti() {
     const piatti = leggiPiatti();
-    zonaPiatti.replaceChildren(h('section', { class: 'cos-riga', 'aria-label': 'I miei piatti' },
+    zonaPiatti.replaceChildren(h('section', { class: 'md-card cos-riga', 'aria-label': 'I miei piatti' },
       h('div', { class: 'cos-riga__testa' }, h('h2', { class: 'md-etichetta' }, 'I miei piatti')),
       piatti.length
         ? piatti.map((p) => {
