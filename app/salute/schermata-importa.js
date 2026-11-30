@@ -73,7 +73,7 @@ export async function monta(contenitore, ctx, rotta) {
       return;
     }
     const righe = giorni.map(([d, m]) => h('tr', {},
-      h('th', { scope: 'row' }, formattaData(d)),
+      h('th', { scope: 'row' }, formattaData(d, 'giorno-mese')),
       h('td', {}, cella(m.peso, 2)),
       h('td', {}, cella(m.massaGrassa, 1)),
       h('td', {}, cella(m.passi)),
@@ -84,7 +84,7 @@ export async function monta(contenitore, ctx, rotta) {
     zonaEsito.append(
       h('h3', {}, `Anteprima: ${giorni.length} ${giorni.length === 1 ? 'giorno' : 'giorni'}`),
       h('div', { class: 'sa__tabella-scroll' }, h('table', { class: 'sa__tabella' },
-        h('thead', {}, h('tr', {}, ...['Giorno', 'Peso kg', 'Grasso %', 'Passi', 'Kcal bruciate', 'Sonno h'].map((t) => h('th', { scope: 'col' }, t)))),
+        h('thead', {}, h('tr', {}, ...['Giorno', 'Peso', 'Grasso', 'Passi', 'Kcal', 'Sonno'].map((t) => h('th', { scope: 'col' }, t)))),
         h('tbody', {}, righe))),
       h('p', { class: 'sa__nota' }, `Campioni scartati: ${anteprima.scartati}.`),
       h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Importa'));

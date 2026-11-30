@@ -216,7 +216,7 @@ export async function monta(contenitore, ctx) {
       h('h3', { class: 'pr-scheda__titolo' }, 'Settimane'),
       righe.length
         ? h('div', { class: 'pr-tabella-scroll' }, h('table', { class: 'pr-tabella' },
-          h('thead', {}, h('tr', {}, ...['Settimana dal', 'Peso medio', 'Δ', 'Vita', 'Passi medi', 'Sonno medio'].map((t) => h('th', { scope: 'col' }, t)))),
+          h('thead', {}, h('tr', {}, ...['Sett.', 'Peso', 'Δ', 'Vita', 'Passi', 'Sonno'].map((t) => h('th', { scope: 'col' }, t)))),
           h('tbody', {}, corpo)))
         : h('p', { class: 'md-secondario' }, 'Nessuna settimana con misure nel periodo.'));
   }

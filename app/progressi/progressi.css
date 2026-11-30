@@ -21,8 +21,8 @@
 .pr-grafico__barra--ultima { fill: var(--md-accento); }
 
 .pr-tabella-scroll { overflow-x: auto; margin: 0 calc(var(--md-s2) * -1); padding: 0 var(--md-s2); }
-.pr-tabella { width: 100%; border-collapse: collapse; font-size: 14px; }
-.pr-tabella th, .pr-tabella td { padding: var(--md-s2) 6px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--md-bordo); font-variant-numeric: tabular-nums; }
+.pr-tabella { width: 100%; border-collapse: collapse; font-size: 13px; }
+.pr-tabella th, .pr-tabella td { padding: var(--md-s2) 4px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--md-bordo); font-variant-numeric: tabular-nums; }
 .pr-tabella thead th { font-size: 12px; color: var(--md-testo-2); font-weight: 600; vertical-align: bottom; white-space: normal; }
 .pr-tabella tbody th { text-align: left; font-weight: 600; font-family: var(--md-font-num); }
 .pr-tabella td { font-family: var(--md-font-num); }
