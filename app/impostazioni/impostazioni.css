@@ -20,3 +20,4 @@
 .imp-editor .md-riga > .md-campo { flex: 1; min-width: 0; }
 .imp-editor label { display: flex; flex-direction: column; gap: var(--md-s1); font-size: var(--md-t-s); color: var(--md-testo-2); }
 .imp-editor label .md-riga { flex-direction: row; }
+.imp-calendario { min-height: 44px; }

@@ -2,9 +2,22 @@
 import { formattaNumero } from '../nucleo/numeri.js';
 import { oggiISO } from '../nucleo/date.js';
 import { nomeFileBackup, registraBackup, statoBackup, descriviUltimoBackup, riassuntoBackup, frasePerRiassunto } from '../nucleo/backup.js';
+import { generaIcs, consegnaIcs } from '../progressi/promemoria-ics.js';
 import { chiudiPerdita, ripristinaCopia, stimaSpazio } from '../nucleo/sicurezza.js';
 
 export const titolo = 'Impostazioni';
+
+/**
+ * W1: campi da salvare per azzerare l'aggiustamento kcal. Registra nello storico la data dell'azzeramento
+ * (stesso formato di "Applica": {data, codice, deltaKcal}), così `aggiustamentoAl` lascia invariati i giorni passati.
+ * Senza storico precedente aggiunge una voce di base (data minima) col valore attuale, per non perdere il passato.
+ */
+export function campiAzzeraAggiustamento(imp, oggi) {
+  const attuale = Number(imp?.aggiustamentoKcal) || 0;
+  const storico = Array.isArray(imp?.storicoAggiustamenti) ? imp.storicoAggiustamenti : [];
+  const base = !storico.length && attuale !== 0 ? [{ data: '0000-01-01', codice: 'precedente', deltaKcal: attuale }] : [];
+  return { aggiustamentoKcal: 0, storicoAggiustamenti: [...base, ...storico, ...(attuale !== 0 ? [{ data: oggi, codice: 'azzera', deltaKcal: -attuale }] : [])] };
+}
 
 export const PROFILO_PREDEFINITO = { nome: '', altezzaCm: null, annoNascita: null, note: '' };
 export const IMPOSTAZIONI_PREDEFINITE = {
@@ -46,6 +59,14 @@ export async function monta(contenitore, ctx) {
   const salvaProfilo = (campi) => { try { store.scrivi('profilo', { ...leggiProfilo(), ...campi }); } catch (e) { toast(e.message, { tipo: 'errore' }); } };
   const salvaImp = (campi) => { try { store.scrivi('impostazioni', { ...leggiImp(), ...campi }); } catch (e) { toast(e.message, { tipo: 'errore' }); } };
   const ridisegna = () => rinfresca(contenitore, disegna);
+  /** W20: stesso file .ics e stessa consegna della scheda in Progressi. */
+  const aggiungiPromemoria = async () => {
+    try {
+      const esito = await consegnaIcs(generaIcs({ oggi: oggiISO() }));
+      if (esito === 'condiviso') toast('Scegli "Calendario" per aggiungere i promemoria', { tipo: 'ok' });
+      else if (esito === 'scaricato') toast('File scaricato: aprilo per aggiungerlo al Calendario', { tipo: 'ok' });
+    } catch (e) { toast(`Non riesco a preparare i promemoria: ${e.message}`, { tipo: 'errore' }); }
+  };
 
   const campo = (etichetta, controllo, nota) => {
     const id = 'imp-' + Math.random().toString(36).slice(2, 8);
@@ -119,10 +140,11 @@ export async function monta(contenitore, ctx) {
         h('button', {
           class: 'md-btn md-btn--secondario', type: 'button', disabled: imp.aggiustamentoKcal === 0,
           onClick: () => {
-            ctx.annullabile(['impostazioni'], () => salvaImp({ aggiustamentoKcal: 0 }), 'Aggiustamento azzerato');
+            ctx.annullabile(['impostazioni'], () => salvaImp(campiAzzeraAggiustamento(leggiImp(), oggiISO())), 'Aggiustamento azzerato');
             ridisegna();
           },
         }, 'Azzera')),
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco imp-calendario', type: 'button', onClick: aggiungiPromemoria }, 'Aggiungi promemoria al Calendario'),
       campo('Fonti attività (separate da virgole)', h('input', {
         class: 'md-campo', type: 'text', autocapitalize: 'none', value: (imp.fontiAttivita ?? []).join(', '),
         onChange: (e) => salvaImp({ fontiAttivita: e.target.value.split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) }),
