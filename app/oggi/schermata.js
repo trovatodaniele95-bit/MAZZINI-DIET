@@ -1,5 +1,5 @@
 // Schermata Oggi (SPEC §6.1).
-import { statoKcalConSoglia, vistaGiorno, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse, dolciSceglibili, etichettaDolce } from './diario.js';
+import { statoKcalConSoglia, vistaGiorno, conVociPasto, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse, dolciSceglibili, etichettaDolce } from './diario.js';
 import { opzioniVista } from './opzioni.js';
 import { pastoSupera, proposteRicalcolo, vistaPianoPura } from './ricalcolo.js';
 import { creaFogli } from './fogli.js';
@@ -257,7 +257,7 @@ export async function monta(contenitore, ctx, rotta) {
       h('div', { class: 'oggi-eccesso__corpo' },
         h('p', { class: 'oggi-eccesso__testo' }, `Questo pasto supera l'obiettivo${parti.length ? ` di circa ${parti.join(', ')}` : ''}. Puoi recuperare ${azioni.length === 2 ? 'dal pasto successivo o da quello precedente' : azioni[0][0] === 'successivo' ? `dal pasto successivo (${NOMI_SLOT[prop.successivo.slot].toLowerCase()})` : `dal pasto precedente (${NOMI_SLOT[prop.precedente.slot].toLowerCase()})`}.`),
         h('div', { class: 'oggi-azioni' }, azioni.map(([d, testo]) => h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'data-ricalcolo': d,
-          'aria-label': `${testo}: ${NOMI_SLOT[prop[d].slot]}`, onClick: () => fogli.ricalcolo(prop[d]) }, testo)))));
+          'aria-label': `${testo}: ${NOMI_SLOT[prop[d].slot]}`, onClick: () => fogli.ricalcolo(prop[d], { vista: v }) }, testo)))));
   }
 
   function schedaPasto(v, p) {
@@ -299,7 +299,7 @@ export async function monta(contenitore, ctx, rotta) {
       scelta,
       h('div', { class: 'oggi-pasto__macro md-secondario md-num' },
         `P ${formattaMacro(arrotonda(T.proteine, 1))} · C ${formattaMacro(arrotonda(T.carboidrati, 1))} · G ${formattaMacro(arrotonda(T.grassi, 1))}`,
-        p.modificato && h('span', { class: 'oggi-modificato' }, p.origine === 'ricalcolo' ? '↻ ricalcolato' : '✎ modificato')),
+        p.modificato && h('span', { class: 'oggi-modificato' }, p.origine === 'ricalcolo' ? `↻ ricalcolato${p.motivo ? ` · ${p.motivo}` : ''}` : '✎ modificato')),
       listaFuoriPiano(v, p),
       avvisoEccesso(v, p),
       adeg && h('div', { class: 'md-secondario oggi-nota' }, `Porzione adeguata all'aggiustamento: ${adeg}`),
@@ -312,6 +312,8 @@ export async function monta(contenitore, ctx, rotta) {
           onClick: () => applica((d) => conStatoPasto(d, data, p.slot, saltato ? 'previsto' : 'saltato'), saltato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} saltato`) },
         saltato ? 'Saltato' : 'Salta'),
         h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => fogli.grammi(p) }, icona('modifica'), 'Modifica grammi'),
+        p.origine === 'ricalcolo' && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'data-ripristina': p.slot,
+          onClick: () => applica((d) => conVociPasto(d, data, p.slot, null), `${NOMI_SLOT[p.slot]} ripristinato al piano`) }, 'Ripristina'),
         h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-haspopup': 'dialog', onClick: () => fogli.fuoriPiano(p.slot, v.tipo) }, icona('aggiungi'), 'Aggiungi fuori piano'),
         principale && !v.pizza && p.voci.length > 0 && quantePersone(ctx) > 1 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => {
           // Grammi del piano senza adeguamento (la porzione adeguata è solo della persona principale).

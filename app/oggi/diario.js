@@ -52,7 +52,7 @@ export function vistaGiorno(catalogo, diario, dataISO, {
     const voci = o.voci ? calcolaVoci(catalogo.alimenti, conRuolo(o.voci)) : p.voci;
     return {
       slot: p.slot, nome: p.nome, ricettaId: p.ricettaId ?? null, dolceId: p.dolceId ?? null,
-      stato: o.stato ?? 'previsto', modificato: !!o.voci, origine: o.voci ? (o.origine ?? 'manuale') : 'piano',
+      stato: o.stato ?? 'previsto', modificato: !!o.voci, origine: o.voci ? (o.origine ?? 'manuale') : 'piano', motivo: o.voci ? (o.motivo ?? null) : null,
       voci, totali: sommaNutrienti(voci.map((v) => v.nutrienti)), totaliPiano: p.totali, adeguamento: o.voci ? null : (p.adeguamento ?? null),
     };
   });
@@ -143,13 +143,17 @@ export function conStatoTutti(diario, data, slots, stato) {
   });
 }
 
-/** voci = null → torna alle voci del piano. origine ∈ 'piano' | 'costruttore' | 'ricetta' | 'manuale'. */
-export function conVociPasto(diario, data, slot, voci, origine = 'manuale') {
+/**
+ * voci = null → torna alle voci del piano. origine ∈ 'piano' | 'costruttore' | 'ricetta' | 'manuale' | 'ricalcolo'.
+ * `motivo` (facoltativo, testo): perché le voci sono cambiate, per esempio "recupero di lunedì" nei giorni futuri.
+ */
+export function conVociPasto(diario, data, slot, voci, origine = 'manuale', motivo = undefined) {
   return conGiorno(diario, data, (rec) => {
     const p = { ...rec.pasti[slot] };
     if (voci === null || voci === undefined) {
       delete p.voci;
       delete p.origine;
+      delete p.motivo;
     } else {
       p.voci = voci.map((v) => {
         const o = { alimentoId: v.alimentoId, grammi: v.grammi, ruolo: v.ruolo ?? 'extra' };
@@ -158,6 +162,7 @@ export function conVociPasto(diario, data, slot, voci, origine = 'manuale') {
         return o;
       });
       p.origine = origine;
+      if (motivo) p.motivo = motivo; else delete p.motivo;
     }
     if (Object.keys(p).length) rec.pasti[slot] = p; else delete rec.pasti[slot];
     return pulisci(rec);
@@ -175,7 +180,7 @@ export function conScelta(diario, data, { tipo, pizza, pranzo, cena, dolce } = {
     const azzera = (slots) => {
       for (const s of slots) {
         if (!rec.pasti[s]) continue;
-        const { voci, origine, ...resto } = rec.pasti[s];
+        const { voci, origine, motivo, ...resto } = rec.pasti[s];
         if (Object.keys(resto).length) rec.pasti[s] = resto; else delete rec.pasti[s];
       }
     };
