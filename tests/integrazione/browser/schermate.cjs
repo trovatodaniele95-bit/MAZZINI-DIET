@@ -66,7 +66,9 @@ function misureDiProva() {
     await page.waitForTimeout(600);
     await foto('claude');
     await page.keyboard.press('Escape');
+    await page.evaluate(() => { const i = JSON.parse(localStorage.getItem('md1:impostazioni') || '{}'); localStorage.setItem('md1:impostazioni', JSON.stringify({ ...i, sviluppo: true })); });
     await page.goto(base + '#/impostazioni');
+    await page.reload();
     await page.locator('summary', { hasText: 'Componenti' }).click();
     await page.waitForTimeout(500);
     await foto('componenti');

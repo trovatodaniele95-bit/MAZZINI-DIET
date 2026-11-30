@@ -48,26 +48,74 @@ export function normalizzaTesto(s) {
 
 /* ---------- Toast ---------- */
 let contenitoreToast = null;
+const TOAST_MASSIMI = 3;
 
-/** toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata = 3000, azione?: {etichetta, onClick}}). */
-export function toast(messaggio, { tipo = 'info', durata = 3000, azione } = {}) {
+/**
+ * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}}) → {chiudi()}.
+ * Durata predefinita: 3 s, oppure 6 s se c'è un'azione (il tempo per leggere e toccare). durata 0 = resta finché non si chiude.
+ * Sopra un foglio aperto il contenitore passa in alto (CSS) per non coprire i pulsanti del foglio.
+ * Al massimo 3 toast insieme: i più vecchi spariscono. Per le azioni annullabili vedi `toastAnnulla` e `ctx.annullabile`.
+ */
+export function toast(messaggio, { tipo = 'info', durata, azione } = {}) {
   if (!contenitoreToast || !contenitoreToast.isConnected) {
     contenitoreToast = h('div', { class: 'md-toast-contenitore', 'aria-live': 'polite' });
     document.body.append(contenitoreToast);
   }
-  const chiudi = () => el.remove();
+  const tempo = durata === undefined ? (azione ? 6000 : 3000) : durata;
+  let timer = null;
+  const chiudi = () => { clearTimeout(timer); el.remove(); };
   const el = h('div', { class: `md-toast md-toast--${tipo}`, role: 'status' },
-    h('span', {}, messaggio),
-    azione && h('button', { class: 'md-toast__azione', type: 'button', onClick: () => { azione.onClick(); chiudi(); } }, azione.etichetta),
+    h('span', { class: 'md-toast__testo' }, messaggio),
+    azione && h('button', { class: 'md-toast__azione', type: 'button', onClick: () => { chiudi(); azione.onClick(); } }, azione.etichetta),
   );
   contenitoreToast.append(el);
-  if (durata > 0) setTimeout(chiudi, durata);
+  while (contenitoreToast.children.length > TOAST_MASSIMI) contenitoreToast.firstElementChild.remove();
+  if (tempo > 0) timer = setTimeout(chiudi, tempo);
   return { chiudi };
 }
 
+/** toastAnnulla(messaggio, onAnnulla, {tipo = 'ok', durata = 6000, etichetta = 'Annulla'}): toast con il pulsante "Annulla". */
+export function toastAnnulla(messaggio, onAnnulla, { tipo = 'ok', durata = 6000, etichetta = 'Annulla' } = {}) {
+  return toast(messaggio, { tipo, durata, azione: { etichetta, onClick: onAnnulla } });
+}
+
+/* ---------- Ridisegno che conserva focus, scorrimento e sezioni aperte ---------- */
+const FOCALIZZABILI = 'button, a[href], input, select, textarea, summary';
+const nomeDi = (el) => el.getAttribute('data-focus') ?? el.getAttribute('aria-label') ?? el.id ?? (el.textContent ?? '').trim().slice(0, 40);
+
+/**
+ * rinfresca(contenitore, disegna): esegue `disegna()` (che ricostruisce il contenuto) e poi ripristina i `details` aperti,
+ * l'elemento con il focus (stesso `data-focus`, nome o posizione) e lo scorrimento. Evita che VoiceOver riparta dall'inizio.
+ * Funziona anche se `disegna` è asincrona.
+ */
+export function rinfresca(contenitore, disegna) {
+  const attivo = document.activeElement;
+  const elenco = [...contenitore.querySelectorAll(FOCALIZZABILI)];
+  const posizione = attivo && contenitore.contains(attivo) ? elenco.indexOf(attivo) : -1;
+  const nome = posizione >= 0 ? nomeDi(attivo) : null;
+  const aperti = [...contenitore.querySelectorAll('details')].map((d, i) => (d.open ? i : -1)).filter((i) => i >= 0);
+  const y = globalThis.scrollY ?? 0;
+  const ripristina = () => {
+    contenitore.querySelectorAll('details').forEach((d, i) => { if (aperti.includes(i)) d.open = true; });
+    if (posizione >= 0) {
+      const nuovi = [...contenitore.querySelectorAll(FOCALIZZABILI)];
+      const stesso = nuovi.find((e) => nomeDi(e) === nome && nuovi.indexOf(e) === posizione) ?? nuovi.find((e) => nomeDi(e) === nome) ?? nuovi[posizione];
+      stesso?.focus({ preventScroll: true });
+    }
+    globalThis.scrollTo?.(0, y);
+  };
+  const esito = disegna();
+  if (esito && typeof esito.then === 'function') return esito.then((r) => { ripristina(); return r; });
+  ripristina();
+  return esito;
+}
+
 /* ---------- Foglio dal basso ---------- */
-/** apriFoglio({titolo, contenuto}) → {chiudi()}. Chiusura: ✕, tocco fuori, Esc, trascinamento verso il basso. */
-export function apriFoglio({ titolo, contenuto, centro = false, alChiudere } = {}) {
+/**
+ * apriFoglio({titolo, contenuto, fine = true}) → {chiudi()}. Chiusura: ✕, tocco fuori, Esc, trascinamento verso il basso
+ * e, nei fogli dal basso, il pulsante "Fine" in fondo (nella zona del pollice; `fine: false` o un testo diverso per cambiarlo).
+ */
+export function apriFoglio({ titolo, contenuto, centro = false, alChiudere, fine = true } = {}) {
   const precedente = document.activeElement;
   let chiuso = false;
   const foglio = h('div', { class: 'md-foglio', role: 'dialog', 'aria-modal': 'true', 'aria-label': titolo ?? 'Finestra' });
@@ -92,6 +140,11 @@ export function apriFoglio({ titolo, contenuto, centro = false, alChiudere } = {
     ),
   );
   foglio.append(testa, contenuto ?? '');
+  if (!centro && fine !== false) {
+    foglio.classList.add('md-foglio--con-piede');
+    foglio.append(h('div', { class: 'md-foglio__piede' },
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: chiudi }, typeof fine === 'string' ? fine : 'Fine')));
+  }
 
   // Trascinamento verso il basso dalla testata
   let y0 = null;
@@ -102,15 +155,15 @@ export function apriFoglio({ titolo, contenuto, centro = false, alChiudere } = {
     foglio.style.transform = `translateY(${dy}px)`;
     foglio.style.transition = 'none';
   });
-  const fine = (e) => {
+  const finePuntatore = (e) => {
     if (y0 === null) return;
     const dy = e.clientY - y0;
     y0 = null;
     foglio.style.transition = '';
     if (dy > 90) chiudi(); else foglio.style.transform = '';
   };
-  testa.addEventListener('pointerup', fine);
-  testa.addEventListener('pointercancel', fine);
+  testa.addEventListener('pointerup', finePuntatore);
+  testa.addEventListener('pointercancel', finePuntatore);
 
   sipario.addEventListener('pointerdown', (e) => { if (e.target === sipario) chiudi(); });
   document.addEventListener('keydown', suTasto);
@@ -258,7 +311,7 @@ export function selettoreAlimento({ catalogo, filtro, onScelta }) {
     lista.replaceChildren(...(trovati.length
       ? trovati.map(({ a }) => h('li', {},
         h('button', { class: 'md-voce', type: 'button', role: 'option', onClick: () => onScelta(a) },
-          h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, a.nome ?? a.id)))))
+          h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, a.nome ?? a.id), String(a.id).startsWith('u-') && h('span', { class: 'md-voce__dettaglio' }, ' · tuo')))))
       : [h('li', { class: 'md-voce md-secondario' }, 'Nessun alimento trovato')]));
   }
   campo.addEventListener('input', disegna);
