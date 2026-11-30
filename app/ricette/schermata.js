@@ -102,11 +102,11 @@ async function montaElenco(contenitore, ctx) {
       elenco = cercaRicette(tutte, criteri, ctx.catalogo).map((r) => ({ r, mancanti: null }));
     }
     const nascoste = leggiRU(ctx).nascoste;
-    zonaRisultati.replaceChildren(...intestazione,
+    zonaRisultati.replaceChildren(...[...intestazione,
       elenco.length
         ? h('ul', { class: 'md-lista' }, elenco.map(({ r, mancanti }) => riga(r, mancanti)))
         : vuoto({ icona: 'ricette', testo: frigo ? 'Nessuna ricetta con questi ingredienti.' : 'Nessuna ricetta trovata.' }),
-      !frigo && nascoste.length > 0 && h('button', { class: 'md-btn md-btn--fantasma md-btn--blocco', type: 'button', onClick: foglioNascoste }, `Ricette nascoste (${nascoste.length})`));
+      !frigo && nascoste.length > 0 && h('button', { class: 'md-btn md-btn--fantasma md-btn--blocco', type: 'button', onClick: foglioNascoste }, `Ricette nascoste (${nascoste.length})`)].filter(Boolean));
   }
 
   function foglioFrigo() {
