@@ -75,3 +75,8 @@
 .sp__file { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .sp__voce--storico .md-btn { flex: none; }
 .sp .md-seg__opt { min-height: 44px; }
+
+/* Casella della persona principale: bersaglio reale da 44 px (W8), la parte visibile resta 28 px */
+.sp__voce--persona .md-spunta { width: 44px; height: 44px; border: 8px solid transparent; border-radius: 16px; background-clip: padding-box; box-shadow: inset 0 0 0 2px var(--md-bordo-forte); }
+.sp__voce--persona .md-spunta[aria-checked="true"] { box-shadow: inset 0 0 0 2px var(--md-accento); }
+.sp__voce--persona .md-spunta::after { inset: 0; }
