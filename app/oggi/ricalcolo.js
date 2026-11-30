@@ -1,0 +1,173 @@
+// Ricalcolo dei pasti dopo uno sgarro (G1). Modulo puro: niente DOM, niente store.
+//
+// Quando un pasto supera il suo obiettivo (kcal o macro), si propone di ridurre un altro pasto tra pranzo e cena che non è
+// ancora stato mangiato, così il giorno rientra negli obiettivi. Regole (DECISIONI.md punto 40):
+//  - si riducono prima i grassi (ruolo D) e poi i carboidrati (ruolo A), a passi di 5 g;
+//  - le proteine (B) non scendono mai sotto l'80% della quantità del piano; le verdure (C) non si toccano;
+//  - nessuna voce va sotto 0; i pasti fissi (colazione, shake, caffè) e quelli già mangiati o saltati non si toccano;
+//  - se l'eccesso non si assorbe tutto, la proposta riporta il residuo.
+// Lavora sui totali reali del pasto (`totaliReali` di vistaGiorno: voci del pasto + fuori piano), qualunque sia l'origine
+// delle voci (piano, "Modifica grammi", costruttore libero, dolci).
+//
+// API per altri pacchetti (G2 costruttore libero, G3 dolci):
+//   vistaPianoPura(catalogo, diario, data, opzioni, slots)   vista senza le modifiche dei pasti `slots` (base per il limite sulle proteine)
+//   pastoSupera(pasto)                                       { supera, eccesso }  eccesso rispetto all'obiettivo del pasto
+//   proposteRicalcolo(vista, slot, { vistaPiano })           { successivo, precedente }  proposte possibili per un pasto in eccesso
+//   proponiRicalcolo(vista, slot, direzione, { vistaPiano })  una proposta { daSlot, slot, modifiche, vociNuove, residuo, ... } o null
+//   applicaRicalcolo(diario, data, proposta)                 nuovo diario (le voci del pasto ricalcolato, origine 'ricalcolo')
+// Dopo aver scritto un pasto o aggiunto voci basta richiamare queste funzioni sulla nuova vista: il ricalcolo scatta da solo.
+import { arrotonda, zeroNutrienti } from '../nutrizione/calcolo.js';
+import { SLOT } from '../nutrizione/giornata.js';
+import { vistaGiorno, conVociPasto } from './diario.js';
+
+export const PASSO_G = 5;
+export const QUOTA_MIN_PROTEINE = 0.8;
+export const SLOT_RICALCOLABILI = ['pranzo', 'cena'];
+const CHIAVI = ['kcal', 'proteine', 'carboidrati', 'grassi'];
+// Un pasto "supera" l'obiettivo oltre queste tolleranze (si evitano avvisi per differenze minime).
+const SOGLIA_KCAL = { assoluta: 20, relativa: 0.05 };
+const SOGLIA_MACRO = { assoluta: 4, relativa: 0.1 };
+// Un passo si applica solo se il suo effetto non supera il doppio di ciò che resta da togliere (niente tagli eccessivi).
+const FRAZIONE_PASSO = 0.5;
+// Residuo sotto il quale l'eccesso conta come assorbito.
+const RESIDUO_TRASCURABILE_KCAL = 20;
+const MACRO_SOLO_G = 10;
+
+const piu = (x) => Math.max(0, x);
+
+/** Differenza positiva (reale − obiettivo del pasto) per kcal e macro. */
+export function eccessoPasto(pasto) {
+  const reali = pasto.totaliReali ?? pasto.totali;
+  const out = {};
+  for (const k of CHIAVI) out[k] = piu(reali[k] - (pasto.totaliPiano?.[k] ?? 0));
+  return out;
+}
+
+/** { supera, eccesso }: il pasto (non saltato) supera il suo obiettivo di kcal o macro oltre la tolleranza. */
+export function pastoSupera(pasto) {
+  const eccesso = eccessoPasto(pasto);
+  if (pasto.stato === 'saltato') return { supera: false, eccesso };
+  const piano = pasto.totaliPiano ?? zeroNutrienti();
+  const oltre = (k, s) => eccesso[k] > Math.max(s.assoluta, s.relativa * piano[k]);
+  const supera = oltre('kcal', SOGLIA_KCAL) || oltre('grassi', SOGLIA_MACRO) || oltre('carboidrati', SOGLIA_MACRO) || oltre('proteine', SOGLIA_MACRO);
+  return { supera, eccesso };
+}
+
+/** Vista del giorno senza le voci modificate dei pasti `slots`: sono le quantità del piano, base del limite sulle proteine. */
+export function vistaPianoPura(catalogo, diario, data, opzioni, slots = SLOT_RICALCOLABILI) {
+  let d = diario;
+  for (const s of slots) if (d?.[data]?.pasti?.[s]?.voci) d = conVociPasto(d, data, s, null);
+  return vistaGiorno(catalogo, d, data, opzioni);
+}
+
+/** Pasto di destinazione: il più vicino tra pranzo e cena nella direzione indicata, ancora "previsto". */
+export function pastoDestinazione(vista, slot, direzione) {
+  const idx = SLOT.indexOf(slot);
+  const candidati = vista.pasti.filter((p) => SLOT_RICALCOLABILI.includes(p.slot) && p.slot !== slot && p.stato === 'previsto');
+  const ordinati = direzione === 'precedente'
+    ? candidati.filter((p) => SLOT.indexOf(p.slot) < idx).sort((a, b) => SLOT.indexOf(b.slot) - SLOT.indexOf(a.slot))
+    : candidati.filter((p) => SLOT.indexOf(p.slot) > idx).sort((a, b) => SLOT.indexOf(a.slot) - SLOT.indexOf(b.slot));
+  return ordinati[0] ?? null;
+}
+
+/**
+ * Riduce le voci per togliere circa `kcalDaTogliere`. `voci` = voci del pasto (con `nutrienti`), `vociBase` = quelle del piano.
+ * → { voci: nuove voci (senza quelle a 0), modifiche: [{ alimentoId, nome, ruolo, da, a }], tolte: nutrienti tolti }.
+ * Funzione pura e riusabile: non conosce giorni né diario.
+ */
+export function riduciVoci(voci, vociBase, kcalDaTogliere) {
+  const lavoro = voci.map((v) => {
+    const g = Number(v.grammi) || 0;
+    const perG = {};
+    for (const k of CHIAVI) perG[k] = g > 0 && v.nutrienti ? (v.nutrienti[k] ?? 0) / g : 0;
+    const base = vociBase?.find((b) => b.alimentoId === v.alimentoId && !b.qb);
+    const pavimento = v.ruolo === 'B' ? Math.min(g, arrotonda((base?.grammi ?? g) * QUOTA_MIN_PROTEINE, 1)) : 0;
+    return { v, da: g, g, perG, pavimento, riducibile: !v.qb && !v.diretto && g > 0 && ['D', 'A', 'B'].includes(v.ruolo) };
+  });
+  let resta = Math.max(0, kcalDaTogliere);
+  for (const ruolo of ['D', 'A', 'B']) {
+    for (;;) {
+      let scelta = null;
+      for (const x of lavoro) {
+        if (!x.riducibile || x.v.ruolo !== ruolo || x.g - x.pavimento <= 1e-9) continue;
+        const passo = Math.min(PASSO_G, x.g - x.pavimento);
+        const effetto = passo * x.perG.kcal;
+        if (effetto <= 0 || effetto * FRAZIONE_PASSO >= resta) continue;
+        if (!scelta || (x.g - x.pavimento) * x.perG.kcal > (scelta.x.g - scelta.x.pavimento) * scelta.x.perG.kcal) scelta = { x, passo, effetto };
+      }
+      if (!scelta) break;
+      scelta.x.g = arrotonda(scelta.x.g - scelta.passo, 1);
+      resta -= scelta.effetto;
+    }
+  }
+  const tolte = zeroNutrienti();
+  const modifiche = [];
+  for (const x of lavoro) {
+    if (x.g === x.da) continue;
+    for (const k of CHIAVI) tolte[k] += (x.da - x.g) * x.perG[k];
+    modifiche.push({ alimentoId: x.v.alimentoId, nome: x.v.nome, ruolo: x.v.ruolo, da: x.da, a: x.g });
+  }
+  const nuove = lavoro.filter((x) => x.v.qb || x.g > 0).map((x) => ({
+    alimentoId: x.v.alimentoId, grammi: x.g, ruolo: x.v.ruolo ?? 'extra', qb: !!x.v.qb, aggiuntaON: !!x.v.aggiuntaON,
+  }));
+  return { voci: nuove, modifiche, tolte };
+}
+
+/**
+ * Proposta di ricalcolo per il pasto in eccesso `slot`, riducendo il pasto "successivo" o "precedente" (pranzo/cena non ancora mangiati).
+ * `vistaPiano` (facoltativa): vista senza modifiche (vistaPianoPura) per il limite sulle proteine; senza, vale la quantità attuale.
+ * Restituisce null se il pasto non supera l'obiettivo, non c'è un pasto di destinazione o non c'è nulla da ridurre.
+ * L'eccesso è quello del pasto meno quanto già tolto ad altri pasti con un ricalcolo precedente.
+ * → { daSlot, slot, direzione, nome, eccesso, kcalDaTogliere, modifiche, vociNuove, pasto: {prima, dopo}, giorno: {prima, dopo, obiettivi}, residuo, completo }
+ */
+export function proponiRicalcolo(vista, slot, direzione, { vistaPiano = null } = {}) {
+  const sorgente = vista.pasti.find((p) => p.slot === slot);
+  if (!sorgente) return null;
+  const { supera, eccesso } = pastoSupera(sorgente);
+  if (!supera) return null;
+  const dest = pastoDestinazione(vista, slot, direzione);
+  if (!dest) return null;
+  const assorbito = zeroNutrienti();
+  for (const q of vista.pasti) {
+    if (q.slot === slot || q.stato === 'saltato' || q.origine !== 'ricalcolo') continue;
+    for (const k of CHIAVI) assorbito[k] += piu((q.totaliPiano?.[k] ?? 0) - (q.totaliReali ?? q.totali)[k]);
+  }
+  const netto = {};
+  for (const k of CHIAVI) netto[k] = piu(eccesso[k] - assorbito[k]);
+  // Si guida con le kcal; l'eccesso di soli grassi o carboidrati (kcal nel piano) conta solo se è netto, oltre MACRO_SOLO_G,
+  // così un residuo di pochi grammi che il pasto di destinazione non può recuperare non fa ripartire il ricalcolo.
+  const soloMacro = (netto.grassi > MACRO_SOLO_G ? 9 * netto.grassi : 0) + (netto.carboidrati > MACRO_SOLO_G ? 4 * netto.carboidrati : 0);
+  const kcalDaTogliere = Math.max(netto.kcal, soloMacro);
+  if (kcalDaTogliere < RESIDUO_TRASCURABILE_KCAL) return null;
+  const base = vistaPiano?.pasti.find((p) => p.slot === dest.slot)?.voci ?? null;
+  const r = riduciVoci(dest.voci, base, kcalDaTogliere);
+  if (!r.modifiche.length) return null;
+  const rimasto = {};
+  for (const k of CHIAVI) rimasto[k] = arrotonda(piu(netto[k] - r.tolte[k]), k === 'kcal' ? 0 : 1);
+  const residuoKcal = arrotonda(piu(kcalDaTogliere - r.tolte.kcal), 0);
+  const destPrima = dest.totaliReali ?? dest.totali;
+  const diff = (a, b) => { const o = {}; for (const k of CHIAVI) o[k] = a[k] - b[k]; return o; };
+  const destDopo = diff(destPrima, r.tolte);
+  const giornoPrima = vista.totali.proiezione;
+  const giornoDopo = diff(giornoPrima, r.tolte);
+  const tondo = (n) => ({ kcal: arrotonda(n.kcal, 0), proteine: arrotonda(n.proteine, 1), carboidrati: arrotonda(n.carboidrati, 1), grassi: arrotonda(n.grassi, 1) });
+  return {
+    daSlot: slot, slot: dest.slot, direzione, nome: dest.nome,
+    eccesso: tondo(netto), kcalDaTogliere: arrotonda(kcalDaTogliere, 0),
+    modifiche: r.modifiche, vociNuove: r.voci,
+    pasto: { prima: tondo(destPrima), dopo: tondo(destDopo) },
+    giorno: { prima: tondo(giornoPrima), dopo: tondo(giornoDopo), obiettivi: vista.obiettivi },
+    residuo: { ...rimasto, kcal: residuoKcal },
+    completo: residuoKcal < RESIDUO_TRASCURABILE_KCAL,
+  };
+}
+
+/** { successivo, precedente } per un pasto in eccesso: ciascuna è una proposta oppure null (azione non disponibile). */
+export function proposteRicalcolo(vista, slot, opzioni = {}) {
+  return { successivo: proponiRicalcolo(vista, slot, 'successivo', opzioni), precedente: proponiRicalcolo(vista, slot, 'precedente', opzioni) };
+}
+
+/** Scrive nel diario le voci ricalcolate del pasto di destinazione (origine 'ricalcolo'). Restituisce un nuovo diario. */
+export function applicaRicalcolo(diario, data, proposta) {
+  return conVociPasto(diario, data, proposta.slot, proposta.vociNuove, 'ricalcolo');
+}

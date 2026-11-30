@@ -3,6 +3,7 @@ import { conVociPasto, conExtra, conStatoPasto, copiaGiorno, giornoHaDati } from
 import { campoPorzione, passoPer } from './campo-porzione.js';
 import { calcolaVoci, sommaNutrienti, arrotonda } from '../nutrizione/calcolo.js';
 import { vociPasto } from '../nutrizione/pasti.js';
+import { applicaRicalcolo } from './ricalcolo.js';
 import { fasciaPiatto } from '../nutrizione/qualita.js';
 import { frequenzeRicetta, contaSettimana, valutaSettimana, avvisiSettimana, ETICHETTE_FREQUENZE } from '../nutrizione/settimana.js';
 import { PRESET_FUORI_CASA, extraFuoriCasa } from '../nutrizione/fuoricasa.js';
@@ -10,6 +11,8 @@ import { effettoCenaON } from '../nutrizione/cena-on.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
 import { COLORE_STATO } from '../nucleo/ui.js';
+import { normalizzaTesto } from '../nucleo/ui.js';
+import { extraFuoriPiano, vociRicettaFuoriPiano } from '../nutrizione/fuoripiano.js';
 import { elencoFiltrato } from '../ricette/filtri.js';
 import { normalizzaPreferiti, alternaAlimento, ultimiAlimenti, scorciatoie } from '../ricette/preferiti.js';
 
@@ -18,6 +21,13 @@ export function creaFogli(api) {
   const { ctx, data } = api;
   const { h, icona, apriFoglio, selettoreAlimento, conferma } = ctx.ui;
   const nomeAlimento = (id) => ctx.catalogo.alimenti.get(id)?.nome ?? id;
+  /** Campo di testo del foglio: kcal e macro (tastiera decimale) o nome. Condiviso da "Fuori casa" e "Fuori piano". */
+  const campoModulo = (etichetta, nome, { obbligatorio = false, valore = '', testo = false } = {}) => h('label', { class: 'oggi-campo' }, h('span', {}, etichetta),
+    h('input', { class: 'md-campo', name: nome, type: 'text', inputmode: testo ? 'text' : 'decimal', enterkeyhint: 'done', required: obbligatorio, value: valore, placeholder: obbligatorio ? 'obbligatorio' : 'facoltativo', autocomplete: 'off' }));
+  const campiStima = (v = {}) => [campoModulo('Kcal', 'kcal', { obbligatorio: true, valore: v.kcal ?? '' }), campoModulo('Proteine (g)', 'proteine', { valore: v.proteine ?? '' }),
+    campoModulo('Carboidrati (g)', 'carboidrati', { valore: v.carboidrati ?? '' }), campoModulo('Grassi (g)', 'grassi', { valore: v.grassi ?? '' })];
+  const leggiStima = (form) => { const f = new FormData(form); return Object.fromEntries(['kcal', 'proteine', 'carboidrati', 'grassi'].map((k) => [k, f.get(k)])); };
+  const valoreStima = (n) => (n ? String(Math.round(n * 10) / 10).replace('.', ',') : '');
 
   /* ---------- Modifica grammi (U5) ---------- */
   function grammi(pasto) {
@@ -195,10 +205,9 @@ export function creaFogli(api) {
       h('button', { class: 'md-voce', type: 'button', onClick: () => (p.chiediKcal ? modulo(p) : aggiungi(extraFuoriCasa(p.id, null, { id: 'f' + Date.now().toString(36) }), p.id === 'pizza' ? 'cena' : null)) },
         h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, p.nome), h('span', { class: 'md-voce__dettaglio' }, p.dettaglio)))))));
     const modulo = (p) => {
-      const campo = (etichetta, nome, obbligatorio) => h('label', { class: 'oggi-campo' }, h('span', {}, etichetta), h('input', { class: 'md-campo', name: nome, type: 'text', inputmode: 'decimal', enterkeyhint: 'done', required: obbligatorio, placeholder: obbligatorio ? 'obbligatorio' : 'facoltativo' }));
       const form = h('form', { class: 'md-pila' },
         h('p', {}, h('strong', {}, p.nome)),
-        campo('Kcal', 'kcal', true), campo('Proteine (g)', 'proteine', false), campo('Carboidrati (g)', 'carboidrati', false), campo('Grassi (g)', 'grassi', false),
+        ...campiStima(),
         p.sostituisce && h('label', { class: 'oggi-campo oggi-campo--riga' }, h('input', { type: 'checkbox', name: 'sostituisce', checked: true }), h('span', {}, 'Al posto della cena prevista')),
         h('div', { class: 'oggi-barra' },
           h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: elenco }, 'Indietro'),
@@ -207,7 +216,7 @@ export function creaFogli(api) {
         e.preventDefault();
         const f = new FormData(form);
         try {
-          aggiungi(extraFuoriCasa(p.id, Object.fromEntries(['kcal', 'proteine', 'carboidrati', 'grassi'].map((k) => [k, f.get(k)])), { id: 'f' + Date.now().toString(36) }), f.get('sostituisce') ? 'cena' : null);
+          aggiungi(extraFuoriCasa(p.id, leggiStima(form), { id: 'f' + Date.now().toString(36) }), f.get('sostituisce') ? 'cena' : null);
         } catch (er) { ctx.ui.toast(er.message, { tipo: 'errore' }); }
       });
       contenuto.replaceChildren(form);
@@ -215,6 +224,154 @@ export function creaFogli(api) {
     };
     elenco();
     foglio = apriFoglio({ titolo: 'Fuori casa', contenuto, fine: false });
+  }
+
+  /* ---------- Fuori piano (G1): alimento, ricetta o voce rapida in un pasto ---------- */
+  const NOMI = { colazione: 'colazione', shakeLeggero: 'shake leggero', pranzo: 'pranzo', shakeClassico: 'shake classico', cena: 'cena', dolce: 'dolce', caffe: 'caffè' };
+  const maiuscola = (t) => t[0].toUpperCase() + t.slice(1);
+  /** fuoriPiano(slot, tipo, esistente?): senza `esistente` aggiunge una voce al pasto, con `esistente` (extra della vista) la modifica. */
+  function fuoriPiano(slot, tipo, esistente = null) {
+    let foglio;
+    const contenuto = h('div', { class: 'md-pila' });
+    const salva = (e) => {
+      api.applica((d) => {
+        const lista = d[data]?.extra ?? [];
+        return conExtra(d, data, esistente ? lista.map((x) => (x.id === esistente.id ? e : x)) : [...lista, e]);
+      }, esistente ? `${e.nome} modificato` : `${e.nome} aggiunto a ${NOMI[slot]} (fuori piano)`);
+      foglio.chiudi();
+    };
+    const tenta = (fn) => { try { salva(fn()); } catch (er) { ctx.ui.toast(er.message, { tipo: 'errore' }); } };
+    const barra = (indietro, etichetta, onClick) => h('div', { class: 'oggi-barra' },
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: indietro }, 'Indietro'),
+      h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick }, etichetta));
+    const soloIndietro = (indietro) => h('div', { class: 'oggi-barra' }, h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: indietro }, 'Indietro'));
+
+    const menu = () => {
+      const voce = (titolo, dettaglio, apri) => h('li', {}, h('button', { class: 'md-voce', type: 'button', onClick: apri },
+        h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, titolo), h('span', { class: 'md-voce__dettaglio' }, dettaglio))));
+      contenuto.replaceChildren(
+        h('p', { class: 'md-secondario oggi-nota' }, `Quello che hai mangiato oltre il piano: si somma a ${NOMI[slot]} e ai totali del giorno.`),
+        h('ul', { class: 'md-lista' },
+          voce('Alimento', 'Dal database o tra i tuoi alimenti, con i grammi', () => cercaAlimento()),
+          voce('Ricetta', "Una ricetta dell'app, in una o più porzioni", () => cercaRicetta()),
+          voce('Voce rapida', 'Scrivi tu nome, kcal e macro', () => rapida({}))));
+    };
+
+    const cercaAlimento = () => {
+      contenuto.replaceChildren(h('p', {}, h('strong', {}, "Scegli l'alimento")),
+        selettoreAlimento({ catalogo: ctx.catalogo, onScelta: (a) => porzione(a) }), soloIndietro(menu));
+    };
+    const porzione = (a) => {
+      let g = a.unita?.grammi ?? 100;
+      contenuto.replaceChildren(h('p', {}, h('strong', {}, a.nome)),
+        campoPorzione({ valore: g, passo: passoPer(a), ml: !!a.ml, nome: a.nome, onCambio: (x) => { g = x; } }),
+        barra(cercaAlimento, 'Aggiungi', () => tenta(() => extraFuoriPiano(slot, { nome: a.nome, voci: [{ alimentoId: a.id, grammi: g }] }))));
+    };
+
+    const cercaRicetta = () => {
+      const campo = h('input', { class: 'md-campo', type: 'search', placeholder: 'Cerca una ricetta…', 'aria-label': 'Cerca una ricetta', autocomplete: 'off', enterkeyhint: 'search' });
+      const lista = h('ul', { class: 'md-lista' });
+      const tutte = [...ctx.catalogo.ricette.values()].map((r) => ({ r, chiave: normalizzaTesto(r.nome) })).sort((x, y) => x.chiave.localeCompare(y.chiave, 'it'));
+      const disegna = () => {
+        const q = normalizzaTesto(campo.value);
+        const trovate = tutte.filter((x) => !q || x.chiave.includes(q)).slice(0, 40);
+        lista.replaceChildren(...(trovate.length ? trovate.map(({ r }) => {
+          const t = sommaNutrienti(calcolaVoci(ctx.catalogo.alimenti, vociPasto(ctx.catalogo, r.id, { tipo, pasto: slot })).map((v) => v.nutrienti));
+          return h('li', {}, h('button', { class: 'md-voce', type: 'button', onClick: () => porzioneRicetta(r) },
+            h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, r.nome), h('span', { class: 'md-voce__dettaglio' }, r.categoria ?? '')),
+            h('span', { class: 'md-voce__fine oggi-ricetta__num' }, h('strong', {}, `${formattaNumero(arrotonda(t.kcal, 0))} kcal`), h('span', {}, 'a porzione'))));
+        }) : [h('li', { class: 'md-voce md-secondario' }, 'Nessuna ricetta trovata')]));
+      };
+      campo.addEventListener('input', disegna);
+      disegna();
+      contenuto.replaceChildren(h('p', {}, h('strong', {}, 'Scegli la ricetta')), campo, lista, soloIndietro(menu));
+    };
+    const porzioneRicetta = (r) => {
+      const base = vociPasto(ctx.catalogo, r.id, { tipo, pasto: slot });
+      let fattore = 1;
+      const riga = h('p', { class: 'md-num', 'aria-live': 'polite' });
+      const chipBox = h('div', { class: 'md-chip-gruppo' });
+      const aggiorna = () => {
+        const voci = vociRicettaFuoriPiano(base, fattore);
+        const t = sommaNutrienti(calcolaVoci(ctx.catalogo.alimenti, voci).map((v) => v.nutrienti));
+        riga.textContent = `${formattaNumero(arrotonda(t.kcal, 0))} kcal · P ${formattaMacro(arrotonda(t.proteine, 1))} g · C ${formattaMacro(arrotonda(t.carboidrati, 1))} g · G ${formattaMacro(arrotonda(t.grassi, 1))} g`;
+        chipBox.replaceChildren(...[[0.5, '½ porzione'], [1, '1 porzione'], [1.5, '1½ porzioni'], [2, '2 porzioni']].map(([f, et]) => h('button', {
+          class: `md-chip${fattore === f ? ' md-chip--attivo' : ''}`, type: 'button', 'aria-pressed': String(fattore === f), onClick: () => { fattore = f; aggiorna(); } }, et)));
+      };
+      aggiorna();
+      contenuto.replaceChildren(h('p', {}, h('strong', {}, r.nome)), chipBox, riga,
+        barra(cercaRicetta, 'Aggiungi', () => tenta(() => extraFuoriPiano(slot, { nome: r.nome, voci: vociRicettaFuoriPiano(base, fattore) }))));
+    };
+
+    const rapida = (v) => {
+      const form = h('form', { class: 'md-pila' },
+        campoModulo('Nome', 'nome', { obbligatorio: true, valore: v.nome ?? '', testo: true }),
+        ...campiStima(v),
+        h('div', { class: 'oggi-barra' },
+          h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: esistente ? () => foglio.chiudi() : menu }, esistente ? 'Annulla' : 'Indietro'),
+          h('button', { class: 'md-btn md-btn--primario', type: 'submit' }, esistente ? 'Salva' : 'Aggiungi')));
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        tenta(() => extraFuoriPiano(slot, { id: esistente?.id, nome: new FormData(form).get('nome'), stima: leggiStima(form) }));
+      });
+      contenuto.replaceChildren(form);
+      form.querySelector('input').focus();
+    };
+
+    // Modifica di una voce con alimenti: i grammi di ciascuno.
+    const modificaGrammi = () => {
+      const voci = esistente.voci.map((x) => ({ alimentoId: x.alimentoId, grammi: x.grammi }));
+      contenuto.replaceChildren(h('p', {}, h('strong', {}, esistente.nome)),
+        ...voci.map((x, i) => {
+          const a = ctx.catalogo.alimenti.get(x.alimentoId);
+          return h('div', { class: 'oggi-modifica__riga' }, h('div', { class: 'oggi-modifica__nome' }, nomeAlimento(x.alimentoId)),
+            h('div', { class: 'oggi-modifica__comandi' }, campoPorzione({ valore: x.grammi, passo: passoPer(a), ml: !!a?.ml, nome: nomeAlimento(x.alimentoId), onCambio: (g) => { voci[i].grammi = g; } })));
+        }),
+        h('div', { class: 'oggi-barra' },
+          h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => foglio.chiudi() }, 'Annulla'),
+          h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => tenta(() => extraFuoriPiano(slot, { id: esistente.id, nome: esistente.nome, voci })) }, 'Salva')));
+    };
+
+    if (!esistente) menu();
+    else if (esistente.voci.some((x) => x.alimentoId)) modificaGrammi();
+    else {
+      const d = esistente.voci[0]?.nutrienti ?? {};
+      rapida({ nome: esistente.nome, kcal: valoreStima(d.kcal), proteine: valoreStima(d.proteine), carboidrati: valoreStima(d.carboidrati), grassi: valoreStima(d.grassi) });
+    }
+    foglio = apriFoglio({ titolo: esistente ? `Modifica ${esistente.nome}` : `Fuori piano: ${NOMI[slot]}`, contenuto, fine: false });
+  }
+
+  /* ---------- Ricalcolo di un altro pasto: anteprima e applicazione (G1) ---------- */
+  function ricalcolo(proposta) {
+    let foglio;
+    const kcal = (n) => `${formattaNumero(n)} kcal`;
+    const ob = proposta.giorno.obiettivi;
+    const G = proposta.giorno;
+    const destinazione = maiuscola(NOMI[proposta.slot]);
+    const riga = (etichetta, prima, dopo, unita, obiettivo) => h('li', { class: 'oggi-ricalcolo__riga' },
+      h('span', {}, etichetta), h('span', { class: 'md-num' }, `${formattaMacro(prima)} → ${formattaMacro(dopo)} ${unita}`), obiettivo && h('span', { class: 'md-secondario md-num' }, obiettivo));
+    const ml = (id) => !!ctx.catalogo.alimenti.get(id)?.ml;
+    const contenuto = h('div', { class: 'md-pila oggi-ricalcolo' },
+      h('p', {}, `${maiuscola(NOMI[proposta.daSlot])} supera l'obiettivo di circa ${kcal(proposta.kcalDaTogliere)}. Per rientrare nei valori della giornata riduco ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}: ${NOMI[proposta.slot]}.`),
+      h('h3', { class: 'oggi-sezione' }, `${destinazione}: cosa cambia`),
+      h('ul', { class: 'oggi-ricalcolo__lista' },
+        proposta.modifiche.map((m) => h('li', { class: 'oggi-ricalcolo__riga' }, h('span', {}, m.nome), h('span', { class: 'md-num' }, `${formattaQuantita(m.da, { ml: ml(m.alimentoId) })} → ${formattaQuantita(m.a, { ml: ml(m.alimentoId) })}`))),
+        riga(destinazione, proposta.pasto.prima.kcal, proposta.pasto.dopo.kcal, 'kcal')),
+      h('h3', { class: 'oggi-sezione' }, 'Totali del giorno'),
+      h('ul', { class: 'oggi-ricalcolo__lista' },
+        riga('Kcal', G.prima.kcal, G.dopo.kcal, 'kcal', `obiettivo ${formattaNumero(ob.kcal[0])}–${formattaNumero(ob.kcal[1])}`),
+        riga('Proteine', G.prima.proteine, G.dopo.proteine, 'g', `obiettivo ${ob.proteine[0]}–${ob.proteine[1]} g`),
+        riga('Carboidrati', G.prima.carboidrati, G.dopo.carboidrati, 'g', `circa ${ob.carboidrati} g`),
+        riga('Grassi', G.prima.grassi, G.dopo.grassi, 'g', `circa ${ob.grassi} g`)),
+      !proposta.completo && h('div', { class: 'md-avviso md-avviso--attenzione' }, icona('info'),
+        h('div', {}, `Non riesco a recuperare tutto: restano circa ${kcal(proposta.residuo.kcal)} in più. Le proteine non scendono sotto l'80% del piano e le verdure restano come sono.`)),
+      h('div', { class: 'oggi-barra' },
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => foglio.chiudi() }, 'Annulla'),
+        h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
+          api.applica((d) => applicaRicalcolo(d, data, proposta), `${destinazione} ricalcolata`);
+          foglio.chiudi();
+        } }, 'Applica')));
+    foglio = apriFoglio({ titolo: `Ricalcola ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}`, contenuto, fine: false });
   }
 
   /* ---------- Copia da un altro giorno (F9) ---------- */
@@ -271,5 +428,5 @@ export function creaFogli(api) {
       voce('Fuori casa', 'Aggiungi un pasto o una bevanda fuori casa', fuoriCasa)) });
   }
 
-  return { grammi, ricetta, frutto, extra, fuoriCasa, copia, settimana, altro };
+  return { grammi, ricetta, frutto, extra, fuoriCasa, fuoriPiano, ricalcolo, copia, settimana, altro };
 }
