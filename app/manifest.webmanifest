@@ -5,7 +5,7 @@
   "start_url": "./#/oggi",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0A0E14",
+  "background_color": "#F4F6FA",
   "theme_color": "#0A0E14",
   "icons": [
     { "src": "icone/icona-192.png", "sizes": "192x192", "type": "image/png" },

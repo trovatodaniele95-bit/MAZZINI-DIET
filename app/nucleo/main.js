@@ -26,16 +26,24 @@ function applicaTema(tema) {
   const radice = document.documentElement;
   if (tema === 'chiaro' || tema === 'scuro') radice.dataset.tema = tema; else delete radice.dataset.tema;
   const scuro = tema === 'scuro' || (tema !== 'chiaro' && matchMedia('(prefers-color-scheme: dark)').matches);
-  let meta = document.querySelector('meta[name="theme-color"]');
-  if (!meta) { meta = h('meta', { name: 'theme-color' }); document.head.append(meta); }
-  meta.setAttribute('content', scuro ? '#0A0E14' : '#F4F6FA');
+  // A1: in index.html ci sono due meta theme-color con `media`. Con il tema scelto a mano si forzano entrambi allo stesso colore;
+  // con "auto" ognuno torna al proprio (chiaro o scuro) e decide il sistema.
+  let metas = [...document.querySelectorAll('meta[name="theme-color"]')];
+  if (!metas.length) { const m = h('meta', { name: 'theme-color' }); document.head.append(m); metas = [m]; }
+  const forzato = tema === 'chiaro' || tema === 'scuro';
+  for (const m of metas) {
+    const mediaScuro = /dark/.test(m.getAttribute('media') ?? '');
+    const colorePropio = m.hasAttribute('media') ? (mediaScuro ? '#0A0E14' : '#F4F6FA') : (scuro ? '#0A0E14' : '#F4F6FA');
+    m.setAttribute('content', forzato ? (scuro ? '#0A0E14' : '#F4F6FA') : colorePropio);
+  }
 }
 
-/** Dynamic Type (U28): su iOS il testo segue le impostazioni di sistema, ma non oltre 24 px per non rompere le schermate. */
+/** Dynamic Type (U28, C1): su iOS il testo segue le impostazioni di sistema, fino a 34 px (200 % della dimensione predefinita di 17 px). */
+const LIMITE_TESTO_PX = 34;
 function limitaDimensioneTesto() {
   try {
     const px = parseFloat(getComputedStyle(document.documentElement).fontSize);
-    if (px > 24) document.documentElement.style.fontSize = '24px';
+    if (px > LIMITE_TESTO_PX) document.documentElement.style.fontSize = `${LIMITE_TESTO_PX}px`;
   } catch { /* facoltativo */ }
 }
 
@@ -115,6 +123,7 @@ async function avvia() {
   const tabbar = document.getElementById('md-tabbar');
   const header = document.getElementById('md-header-azioni');
   let paginaIndietro = null;
+  let passiNavigazione = 0; // cambi di rotta dall'avvio: se zero, history.back() non ha dove tornare
 
   /** Il titolo nell'header: se la schermata ha il proprio h1, quello dell'header non è un'intestazione (U22). */
   function aggiornaRuoloTitolo() {
@@ -147,11 +156,15 @@ async function avvia() {
       document.title = `${testo} · Mazzini Diet`;
     },
     /** Mostra "‹ etichetta" nell'header accanto al titolo (null per toglierlo). Si azzera a ogni cambio di schermata. */
-    impostaIndietro(href, etichetta = 'Indietro') {
+    impostaIndietro(href, etichetta = 'Indietro', { storia = false } = {}) {
       paginaIndietro?.remove();
       paginaIndietro = null;
       if (!href) return;
-      paginaIndietro = h('a', { class: 'md-btn md-btn--fantasma md-header__indietro', href, 'aria-label': etichetta }, icona('indietro'), h('span', {}, etichetta));
+      paginaIndietro = h('a', {
+        class: 'md-btn md-btn--fantasma md-header__indietro', href, 'aria-label': etichetta,
+        // `storia`: si torna a dove si era (history.back); se l'app è stata aperta direttamente qui, si va a `href`.
+        onClick: storia ? (e) => { e.preventDefault(); if (passiNavigazione > 0) history.back(); else naviga(href); } : undefined,
+      }, icona('indietro'), h('span', {}, etichetta));
       titolo.before(paginaIndietro);
     },
   };
@@ -165,9 +178,42 @@ async function avvia() {
     }, icona('claude')),
     h('a', { class: 'md-btn md-btn--fantasma md-btn--icona', href: '#/impostazioni', 'aria-label': 'Impostazioni', id: 'md-vai-impostazioni' }, icona('impostazioni')),
   );
-  const voci = SCHERMATE.filter((s) => s.tab).map((s) =>
-    h('a', { class: 'md-tabbar__voce', href: `#/${s.id}`, dataset: { schermata: s.id } }, icona(s.icona), h('span', {}, s.titolo)));
+  // A7 / A19: ogni sezione ricorda l'ultima rotta e lo scorrimento; la scheda già attiva torna alla radice o in cima.
+  const ultima = {}; // sezione → { hash, y }
+  let sezioneCorrente = null;
+  let daScheda = false; // l'ultima navigazione è partita da un tocco sulla barra: solo allora si ripristina lo scorrimento
+  // C2: la scheda attiva mostra la variante piena dell'icona (si alterna via CSS con aria-current).
+  const voci = SCHERMATE.filter((s) => s.tab).map((s) => {
+    const voce = h('a', { class: 'md-tabbar__voce', href: `#/${s.id}`, dataset: { schermata: s.id } },
+      icona(s.icona), icona(`${s.icona}-pieno`), h('span', {}, s.etichetta ?? s.titolo));
+    voce.children[0].classList.add('md-icona--linea');
+    voce.children[1].classList.add('md-icona--piena');
+    voce.addEventListener('click', (e) => {
+      if (sezioneCorrente === s.id) {
+        e.preventDefault();
+        if (location.hash !== `#/${s.id}`) naviga(s.id);
+        else window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else daScheda = true;
+    });
+    return voce;
+  });
   tabbar.append(...voci);
+  window.addEventListener('scroll', () => { if (sezioneCorrente && ultima[sezioneCorrente]) ultima[sezioneCorrente].y = window.scrollY; }, { passive: true });
+
+  // A2: scorrimento dal bordo sinistro per tornare indietro (iOS standalone non lo offre), solo dove c'è "Indietro" e nessun foglio aperto.
+  let bordo = null;
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    bordo = e.touches.length === 1 && t.clientX < 20 && paginaIndietro && !document.querySelector('.md-sipario') ? { x: t.clientX, y: t.clientY } : null;
+  }, { passive: true });
+  document.addEventListener('touchcancel', () => { bordo = null; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!bordo) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - bordo.x; const dy = t.clientY - bordo.y;
+    bordo = null;
+    if (dx > 80 && Math.abs(dy) < 30) paginaIndietro?.click();
+  }, { passive: true });
 
   if (migrazione.stato === 'piu-recente') {
     ui.toast('I dati sono stati salvati da una versione più recente dell\'app: aggiornala prima di modificarli.', { tipo: 'attenzione', durata: 0 });
@@ -202,14 +248,35 @@ async function avvia() {
     ctx.impostaIndietro(null);
     titolo.textContent = sch.titolo;
     document.title = `${sch.titolo} · Mazzini Diet`;
-    for (const v of voci) {
-      if (v.dataset.schermata === sch.id) v.setAttribute('aria-current', 'page'); else v.removeAttribute('aria-current');
+    // Sezione della barra a cui appartiene la schermata: la propria scheda o quella del genitore (A2).
+    const sezione = sch.tab ? sch.id : (sch.genitore ?? null);
+    if (sch.genitore !== undefined) {
+      const gen = sch.genitore ? SCHERMATE.find((s) => s.id === sch.genitore) : null;
+      if (gen) ctx.impostaIndietro(`#/${gen.id}`, gen.etichetta ?? gen.titolo);
+      else ctx.impostaIndietro('#/oggi', 'Indietro', { storia: true });
     }
+    for (const v of voci) {
+      if (v.dataset.schermata === sezione) v.setAttribute('aria-current', 'page'); else v.removeAttribute('aria-current');
+    }
+    sezioneCorrente = null; // finché non si è azzerato lo scorrimento, gli eventi di scroll non devono sporcare la sezione
+    const hashRotta = `#/${[rotta.schermata, ...rotta.parametri].join('/')}`;
+    let ripristina = 0;
+    if (sezione) {
+      const prec = ultima[sezione];
+      if (daScheda && prec && prec.hash === hashRotta) ripristina = prec.y;
+      // Oggi con una data nel passato non diventa la "ultima rotta": toccando Oggi si torna a oggi.
+      const ricorda = !(sezione === 'oggi' && rotta.parametri.length);
+      ultima[sezione] = { hash: ricorda ? hashRotta : (prec?.hash ?? `#/${sezione}`), y: ripristina };
+      const voce = voci.find((v) => v.dataset.schermata === sezione);
+      if (voce) voce.setAttribute('href', ultima[sezione].hash);
+    }
+    daScheda = false;
     const vaiImp = document.getElementById('md-vai-impostazioni');
     if (sch.id === 'impostazioni') vaiImp.setAttribute('aria-current', 'page'); else vaiImp.removeAttribute('aria-current');
     const contenitore = h('div', { class: 'md-schermata', dataset: { schermata: sch.id } }, scheletro(rotta));
     vista.replaceChildren(contenitore);
     window.scrollTo(0, 0);
+    sezioneCorrente = sezione;
 
     if (erroreCatalogo && sch.id !== 'impostazioni') {
       contenitore.replaceChildren(
@@ -228,6 +295,7 @@ async function avvia() {
       const risultato = await modulo.monta(contenitore, ctx, rotta);
       if (mio !== numero) { if (typeof risultato === 'function') risultato(); return; }
       smonta = typeof risultato === 'function' ? risultato : null;
+      if (ripristina) requestAnimationFrame(() => { if (mio === numero) window.scrollTo(0, ripristina); });
     } catch (e) {
       console.error(e);
       if (mio === numero) {
@@ -241,7 +309,7 @@ async function avvia() {
       if (!vista.contains(document.activeElement)) vista.focus({ preventScroll: true });
     }
   }
-  window.addEventListener('hashchange', mostra);
+  window.addEventListener('hashchange', () => { passiNavigazione++; mostra(); });
   await mostra();
 
   // Copia di sicurezza interna, al massimo una volta al giorno (F22). Non blocca nulla.
