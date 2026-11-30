@@ -10,26 +10,33 @@
 <meta name="apple-mobile-web-app-title" content="Mazzini">
 <meta name="theme-color" content="#0A0E14">
 <meta name="color-scheme" content="light dark">
+<!-- Politica di sicurezza: solo risorse dell'app; l'unica rete esterna è la ricerca facoltativa su Open Food Facts (F11). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://world.openfoodfacts.org; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="stile/token.css">
 <link rel="stylesheet" href="stile/base.css">
 <link rel="stylesheet" href="stile/componenti.css">
-<script>
-  // Applica subito il tema scelto, prima del disegno, per evitare lampi (se lo spazio dati non è leggibile, resta automatico).
-  try {
-    var t = (JSON.parse(localStorage.getItem('md1:impostazioni') || '{}') || {}).tema;
-    if (t === 'chiaro' || t === 'scuro') document.documentElement.dataset.tema = t;
-  } catch (e) {}
-</script>
+<script src="nucleo/tema-iniziale.js"></script>
+<!-- Avvio più rapido: i moduli del primo disegno si scaricano in parallelo invece che a cascata (U29). -->
+<link rel="modulepreload" href="nucleo/main.js">
+<link rel="modulepreload" href="nucleo/ui.js">
+<link rel="modulepreload" href="nucleo/store.js">
+<link rel="modulepreload" href="nucleo/dati.js">
+<link rel="modulepreload" href="nucleo/registro.js">
+<link rel="modulepreload" href="oggi/schermata.js">
 </head>
 <body>
 <header class="md-header">
-  <h1 class="md-header__titolo" id="md-titolo">Mazzini Diet</h1>
+  <p class="md-header__titolo" id="md-titolo">Mazzini Diet</p>
   <div class="md-header__azioni" id="md-header-azioni"></div>
 </header>
-<main id="md-vista" tabindex="-1"></main>
+<main id="md-vista" tabindex="-1">
+  <div class="md-scheletro md-scheletro--riepilogo" aria-hidden="true"></div>
+  <div class="md-scheletro md-scheletro--scheda" aria-hidden="true"></div>
+  <div class="md-scheletro md-scheletro--scheda" aria-hidden="true"></div>
+</main>
 <nav class="md-tabbar" id="md-tabbar" aria-label="Sezioni"></nav>
 <noscript><p style="padding:24px">Mazzini Diet richiede JavaScript.</p></noscript>
 <script type="module" src="nucleo/main.js"></script>
