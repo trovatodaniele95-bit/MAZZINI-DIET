@@ -106,7 +106,7 @@ export async function monta(contenitore, ctx) {
 
   function disegnaD() {
     zonaD.replaceChildren(riga('D', 'Grasso', h('div', { class: 'cos-riga__scelta' },
-      selettore('Grasso', t.D.map((x) => ({ valore: x.alimentoId, etichetta: nome(x.alimentoId) })), stato.d, (v) => { stato.d = v; ricalcola(); },
+      selettore('Grasso', t.D.map((x) => ({ valore: x.alimentoId, etichetta: nome(x.alimentoId) })), bSenzaD() ? null : stato.d, (v) => { stato.d = v; ricalcola(); },
         { vuoto: 'Nessuno', disattivato: bSenzaD() }), grammiD)));
   }
 
@@ -152,7 +152,7 @@ export async function monta(contenitore, ctx) {
         h('ul', { class: 'cos-voci' }, r.voci.map((v) => h('li', {},
           h('span', {}, v.nome, v.aggiuntaON && h('span', { class: 'md-badge md-badge--on cos-voci__on' }, 'ON')),
           h('span', { class: 'md-num md-secondario' }, formattaQuantita(v.grammi, { ml: !!alimento(v.alimentoId)?.ml }))))),
-        r.avvisi.map((a) => avviso('attenzione', TESTI_AVVISI[a] ?? a))),
+        r.avvisi.map((a) => avviso(a === 'senza-d' ? 'info' : 'attenzione', TESTI_AVVISI[a] ?? a))),
       h('div', { class: 'cos-azioni' },
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usa('pranzo') }, 'Usa a pranzo oggi'),
         h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => usa('cena') }, 'Usa a cena oggi'),
