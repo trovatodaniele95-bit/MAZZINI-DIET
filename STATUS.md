@@ -1,6 +1,6 @@
 # STATUS — Mazzini Diet
 
-Ultimo aggiornamento: 2026-11-29 21:56 UTC
+Ultimo aggiornamento: 2026-11-30 08:20 UTC
 
 | Tappa | Stato | Note |
 |---|---|---|
@@ -13,7 +13,7 @@ Ultimo aggiornamento: 2026-11-29 21:56 UTC
 | 5 Spesa | completata | casi C4, C5, C5b verdi |
 | 6 Progressi e Salute | completata | C7, C7b, C8 verdi; tabelle larghe scorrono in orizzontale a 390 px |
 | 7 Chiedi a Claude | completata | copia locale di suggerisciAggiustamento da unificare in T8; UI non provata in browser |
-| 8 Verifica indipendente | in corso | Opus, branch tappa-8-verifica |
+| 8 Verifica indipendente | verifica fatta, correzioni in corso | docs/verifica.md: 1 bloccante, 6 importanti, 7 minori (V1–V14); correzioni Sonnet su branch tappa-8-correzioni |
 | 9 Rilascio | da fare | |
 
-Prossima azione: attendere il rapporto di T8 (docs/verifica.md); affidare le correzioni a un Sonnet; poi T9 (Haiku).
+Prossima azione: unire tappa-8-correzioni quando finisce (npm test senza todo, genera-precache, push su main), poi T9 (Haiku).
