@@ -40,7 +40,7 @@ test('il menù reale ha 7 giorni e 30 ricette, e ogni giorno si compone senza er
   const catalogo = { alimenti, ricette, piano: leggi('app/dati/piano.json'), menu: leggi('app/dati/menu.json'), reparti: leggi('app/dati/reparti.json') };
   assert.equal(ricette.size, 30);
   assert.equal(catalogo.menu.giorni.length, 7);
-  assert.equal(catalogo.piano.dolci.length, 6);
+  assert.equal(catalogo.piano.dolci.length, 14);
   for (const g of catalogo.menu.giorni) {
     for (const tipo of ['OFF', 'ON']) {
       for (const pranzoId of g.pranzo) for (const cenaId of g.cena) {
