@@ -2,7 +2,7 @@
 import { vistaGiorno } from '../oggi/diario.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { lunediDi } from '../nucleo/date.js';
-import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO } from './aggiustamento.js';
+import { suggerisciAggiustamento, TESTI_AGGIUSTAMENTO, forzaSettimana } from '../salute/aggiustamento.js';
 
 const SERIE = ['peso', 'vita', 'passi', 'sonnoMin', 'massaGrassa'];
 
@@ -32,7 +32,7 @@ export function costruisciDatiPrompt({ catalogo, oggi, diario = {}, misure = {},
   const profiloPulito = { nome: String(profilo.nome ?? '').trim() };
   for (const k of ['altezzaCm', 'annoNascita', 'note']) if (compilato(profilo[k])) profiloPulito[k] = profilo[k];
 
-  const sugg = suggerisciAggiustamento(giorni, { oggi, dataInizioPiano: impostazioni.dataInizioPiano ?? null });
+  const sugg = suggerisciAggiustamento({ giorni }, { oggi, dataInizioPiano: impostazioni.dataInizioPiano ?? null, forza: forzaSettimana({ giorni }, oggi) });
   const misureDati = {};
   for (const campo of SERIE) misureDati[campo] = serie(giorni, campo);
   misureDati.mediaPesoSettimana = mediaPesoSettimana(giorni, oggi);

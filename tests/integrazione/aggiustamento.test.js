@@ -33,7 +33,7 @@ test('salute/aggiustamento: i casi di soglia esatta seguono SPEC §5.8 (−0,1 �
   SOGLIE.forEach(([m1, m3], i) => assert.equal(suggerisciAggiustamento(scenarioSoglia(m1, m3), { oggi: OGGI }).codice, attesi[i], `${m1}→${m3}`));
 });
 
-test('V3: il suggerimento nel prompt di Claude coincide con quello di Progressi (10 scenari C8 + 4 di soglia)', { todo: 'V3' }, () => {
+test('V3: il suggerimento nel prompt di Claude coincide con quello di Progressi (10 scenari C8 + 4 di soglia)', () => {
   for (const c of C8) {
     const atteso = suggerisciAggiustamento(c.input.misure, { oggi: c.input.oggi, dataInizioPiano: c.input.dataInizioPiano ?? null });
     const s = promptCodice(c.input.misure, { oggi: c.input.oggi, dataInizioPiano: c.input.dataInizioPiano });
@@ -46,7 +46,7 @@ test('V3: il suggerimento nel prompt di Claude coincide con quello di Progressi 
   }
 });
 
-test('V3: non esiste più la copia locale app/claude/aggiustamento.js e claude/dati.js usa app/salute/aggiustamento.js', { todo: 'V3' }, () => {
+test('V3: non esiste più la copia locale app/claude/aggiustamento.js e claude/dati.js usa app/salute/aggiustamento.js', () => {
   assert.equal(existsSync(new URL('../../app/claude/aggiustamento.js', import.meta.url)), false);
   assert.match(leggiTesto('app/claude/dati.js'), /from '\.\.\/salute\/aggiustamento\.js'/);
 });
@@ -61,7 +61,7 @@ test('V4: forzaSettimana(misure, oggi) restituisce l\'ultima forza inserita dal 
   assert.equal(forzaSettimana({ giorni: { '2026-12-03': { forza: 'giu' } } }, '2026-12-02'), null); // il futuro non conta
 });
 
-test('V4: la forza "giù" inserita lunedì vale anche mercoledì, sia per Progressi sia per il prompt di Claude', { todo: 'V4' }, async () => {
+test('V4: la forza "giù" inserita lunedì vale anche mercoledì, sia per Progressi sia per il prompt di Claude', async () => {
   const { forzaSettimana } = await import('../../app/salute/aggiustamento.js');
   const perfetto = C8.find((c) => c.id === 'perfetto').input.misure;
   const misure = { giorni: { ...perfetto.giorni, '2026-11-30': { forza: 'giu' } } };
