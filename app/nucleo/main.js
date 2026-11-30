@@ -251,13 +251,16 @@ async function avvia() {
   const locale = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
   if ('serviceWorker' in navigator && !locale) {
     try {
+      // Ricarica su controllerchange solo se la pagina era già controllata: è l'aggiornamento chiesto con "Aggiorna".
+      // Alla prima installazione (clients.claim) niente ricarica, per non perdere ciò che l'utente sta compilando.
+      const avevaController = !!navigator.serviceWorker.controller;
       const reg = await navigator.serviceWorker.register('./sw.js');
       const avvisaAggiornamento = (sw) => ui.toast('Nuova versione disponibile', {
         durata: 0,
         azione: { etichetta: 'Aggiorna', onClick: () => sw.postMessage({ tipo: 'salta-attesa' }) },
       });
-      if (reg.waiting && navigator.serviceWorker.controller) avvisaAggiornamento(reg.waiting);
-      reg.addEventListener('updatefound', () => {
+      if (reg?.waiting && navigator.serviceWorker.controller) avvisaAggiornamento(reg.waiting);
+      reg?.addEventListener('updatefound', () => {
         const nuovo = reg.installing;
         nuovo?.addEventListener('statechange', () => {
           if (nuovo.state === 'installed' && navigator.serviceWorker.controller) avvisaAggiornamento(nuovo);
@@ -265,7 +268,7 @@ async function avvia() {
       });
       let ricaricato = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (ricaricato) return;
+        if (ricaricato || !avevaController) return;
         ricaricato = true;
         location.reload();
       });
