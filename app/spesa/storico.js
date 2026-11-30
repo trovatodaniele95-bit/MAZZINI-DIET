@@ -1,6 +1,8 @@
 // Storico delle spese (F14). Modulo puro. Chiave dello store: `storicoSpese` = array di spese chiuse, la più recente per prima.
 // Si archiviano solo id e grammi (poco spazio); prezzi e totale scontrino sono facoltativi.
 
+import { eProdotto } from './genera.js';
+
 export const MAX_STORICO = 26;
 
 /**
@@ -11,7 +13,13 @@ export function vociDaArchiviare(lista, vociManuali = [], spuntati = []) {
   const fatti = new Set(spuntati);
   const dalla = (lista?.reparti ?? []).flatMap((r) => r.voci).filter((v) => !v.inDispensa)
     .map((v) => ({ alimentoId: v.alimentoId, grammi: v.qb ? null : v.grammi, acquistato: fatti.has(v.alimentoId) }));
-  const manuali = vociManuali.map((m) => ({ testo: m.testo, acquistato: fatti.has(m.id) }));
+  // I prodotti del database si archiviano come le voci della lista (id e grammi); lo stesso alimento in due voci si unisce.
+  for (const m of vociManuali.filter(eProdotto)) {
+    const gia = dalla.find((x) => x.alimentoId === m.alimentoId);
+    if (gia) { gia.grammi = gia.grammi === null ? m.grammi : Math.round((gia.grammi + m.grammi) * 10) / 10; gia.acquistato = gia.acquistato || fatti.has(m.id); }
+    else dalla.push({ alimentoId: m.alimentoId, grammi: m.grammi, acquistato: fatti.has(m.id) });
+  }
+  const manuali = vociManuali.filter((m) => !eProdotto(m)).map((m) => ({ testo: m.testo, acquistato: fatti.has(m.id) }));
   return [...dalla, ...manuali];
 }
 

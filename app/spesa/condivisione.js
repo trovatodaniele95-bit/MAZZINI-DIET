@@ -5,6 +5,7 @@
 import { GIORNI } from '../nucleo/date.js';
 import { limitaOspiti, selezioneConOspiti } from './ospiti.js';
 import { dolciDellaSelezione } from './dolci.js';
+import { MAX_GRAMMI_PRODOTTO } from './genera.js';
 
 export const VERSIONE_PACCHETTO = 1;
 export const TIPO_PACCHETTO = 'mazzini-settimana';
@@ -44,6 +45,20 @@ function pulisciSelezione(sel) {
   };
 }
 
+/**
+ * Voce a mano del pacchetto: id e testo; i prodotti del database portano anche `alimentoId`, `grammi` e `reparto` (campi nuovi,
+ * facoltativi: i pacchetti vecchi non li hanno e restano voci di solo testo).
+ */
+function puliziaVoce(m) {
+  const base = { id: ID.test(m?.id) ? m.id : null, testo: testo(m?.testo, 80) };
+  if (typeof m?.alimentoId === 'string' && ID.test(m.alimentoId) && Number.isFinite(m?.grammi) && m.grammi > 0) {
+    base.alimentoId = m.alimentoId;
+    base.grammi = Math.min(MAX_GRAMMI_PRODOTTO, Math.round(m.grammi * 10) / 10);
+    if (typeof m.reparto === 'string' && ID.test(m.reparto)) base.reparto = m.reparto;
+  }
+  return base;
+}
+
 function puliscePiano(piano) {
   const out = {};
   if (!èOggetto(piano)) return out;
@@ -65,9 +80,9 @@ export function creaPacchetto(dati, { oggi, daLocale = true } = {}) {
     persone: puliscePersone(dati?.persone),
     selezione: pulisciSelezione(spesa.selezione && daLocale ? { ...selezioneConOspiti(spesa.selezione, dati?.persone), ospitiPerPasto: true } : spesa.selezione),
     vociManuali: (Array.isArray(spesa.vociManuali) ? spesa.vociManuali : []).slice(0, 100)
-      .map((m) => ({ id: ID.test(m?.id) ? m.id : null, testo: testo(m?.testo, 80) })).filter((m) => m.id && m.testo),
+      .map(puliziaVoce).filter((m) => m.id && m.testo),
     ricorrenti: (Array.isArray(spesa.ricorrenti) ? spesa.ricorrenti : []).slice(0, 30)
-      .map((m) => ({ id: ID.test(m?.id) ? m.id : null, testo: testo(m?.testo, 80) })).filter((m) => m.id && m.testo),
+      .map(puliziaVoce).filter((m) => m.id && m.testo),
     pianoSettimana: puliscePiano(futuro),
   };
 }

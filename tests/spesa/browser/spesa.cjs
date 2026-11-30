@@ -239,7 +239,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       await tocca(page.locator('.sp__barra-fissa button'));
       assert.ok((await page.locator('.sp__reparto-titolo', { hasText: 'Da aggiungere' }).count()) > 0);
       await tocca(page.getByRole('button', { name: 'Chiudi spesa' }));
-      await page.locator('.md-foglio input').fill('37,40');
+      await page.locator('.md-foglio input[aria-label="Totale in euro"]').fill('37,40');
       await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Chiudi e archivia' }));
       const storico = await leggi(page, 'storicoSpese');
       assert.equal(storico.length, 1);
@@ -278,6 +278,104 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
         assert.ok(spesa.selezione.pasti.every((p) => p.ospiti === 2), 'gli ospiti per pasto arrivano nel pacchetto');
         await tocca(page.locator('.md-toast button', { hasText: 'Annulla' }));
         assert.equal((await leggi(page, 'spesa'))?.selezione?.pasti?.length ?? 0, 0);
+      });
+    });
+
+    await flusso('chiudi spesa → dispensa', async () => {
+      await prova('Chiudi spesa: le voci spuntate vanno in dispensa (interruttore e grammi), un solo Annulla', async () => {
+        await page.evaluate(() => { localStorage.removeItem('md1:spesa'); localStorage.removeItem('md1:storicoSpese'); });
+        await page.goto('about:blank');
+        await page.goto(base + '#/spesa');
+        await page.waitForSelector('.sp');
+        await tocca(page.getByRole('radio', { name: 'Pasti' }));
+        await tocca(page.getByRole('button', { name: 'Prossimi 3 giorni' }));
+        await tocca(page.locator('.sp__barra-fissa button'));
+        await page.waitForSelector('.sp__tocco');
+        const dispPrima = await leggi(page, 'dispensa');
+        await tocca(page.locator('.sp__voce--tocco:not(.sp__voce--dispensa) .sp__tocco').first());
+        await tocca(page.locator('.sp__voce--tocco:not(.sp__voce--dispensa) .sp__tocco[aria-checked=false]').first());
+        const spuntati = (await leggi(page, 'spesa')).spuntati;
+        assert.equal(spuntati.length, 2);
+        await tocca(page.getByRole('button', { name: 'Chiudi spesa' }));
+        const foglio = page.locator('.md-foglio');
+        const interruttori = foglio.getByRole('switch');
+        assert.equal(await interruttori.count(), 2, 'una riga per voce spuntata con un alimento');
+        for (let i = 0; i < 2; i += 1) assert.equal(await interruttori.nth(i).getAttribute('aria-checked'), 'true');
+        assert.match(await foglio.innerText(), /Metti in dispensa/);
+        await foto(page, `${schema}-11-chiudi-dispensa`);
+        // la seconda voce non va in dispensa; i grammi della prima si modificano a 200
+        await tocca(interruttori.nth(1));
+        const campi = foglio.locator('.md-grammi__campo');
+        await campi.first().fill('200');
+        await campi.first().blur();
+        const id0 = await foglio.locator('li[data-alimento]').first().getAttribute('data-alimento');
+        const id1 = await foglio.locator('li[data-alimento]').nth(1).getAttribute('data-alimento');
+        await tocca(foglio.getByRole('button', { name: 'Chiudi e archivia' }));
+        await page.waitForTimeout(200);
+        const dispDopo = await leggi(page, 'dispensa');
+        const g = (d, id) => d.find((x) => x.alimentoId === id)?.grammi ?? 0;
+        assert.equal(g(dispDopo, id0), g(dispPrima, id0) + 200, 'i grammi si sommano');
+        assert.equal(g(dispDopo, id1), g(dispPrima, id1), 'la voce con l\'interruttore spento non cambia');
+        assert.equal((await leggi(page, 'storicoSpese')).length, 1);
+        assert.equal((await leggi(page, 'spesa')).spuntati.length, 0);
+        await tocca(page.locator('.md-toast button', { hasText: 'Annulla' }));
+        assert.deepEqual(await leggi(page, 'dispensa'), dispPrima);
+        assert.equal((await leggi(page, 'storicoSpese'))?.length ?? 0, 0);
+        assert.deepEqual((await leggi(page, 'spesa')).spuntati, spuntati);
+      });
+
+      await prova('Prodotto dal database in lista → spunta → chiudi → in dispensa', async () => {
+        await page.evaluate(() => { localStorage.removeItem('md1:spesa'); localStorage.removeItem('md1:storicoSpese'); });
+        await page.goto('about:blank');
+        await page.goto(base + '#/spesa');
+        await page.waitForSelector('.sp');
+        await tocca(page.getByRole('radio', { name: 'Lista' }));
+        await tocca(page.getByRole('button', { name: /^Aggiungi alla lista/ }));
+        await foto(page, `${schema}-12-aggiungi-alla-lista`);
+        await tocca(page.locator('.md-foglio').getByRole('button', { name: /Scegli dal database/ }));
+        await page.locator('.md-foglio input[type=search]').fill('banana');
+        await tocca(page.locator('.md-foglio [role=option]', { hasText: /^Banana/ }).first());
+        const foglio = page.locator('.md-foglio');
+        await tocca(foglio.getByRole('button', { name: 'Più 1 pezzo' }));
+        assert.match(await foglio.innerText(), /240 g \(2 banane\)/);
+        await foto(page, `${schema}-13-quantita-prodotto`);
+        await tocca(foglio.getByRole('button', { name: 'Aggiungi', exact: true }));
+        const voce = (await leggi(page, 'spesa')).vociManuali[0];
+        assert.equal(voce.alimentoId, 'banana');
+        assert.equal(voce.grammi, 240);
+        assert.equal(voce.reparto, 'ortofrutta');
+        const riga = page.locator('.sp__reparto', { hasText: 'Frutta e verdura' }).locator('.sp__voce', { hasText: 'Banana' });
+        assert.match(await riga.innerText(), /240 g \(2 banane\)/);
+        assert.equal(await page.locator('.sp__reparto-titolo', { hasText: 'Da aggiungere' }).count(), 0, 'non è una voce di solo testo');
+        assert.match(await page.locator('.sp__avanzamento').innerText(), /^0\/1/);
+        await foto(page, `${schema}-14-prodotto-in-lista`);
+        // modifica a 3 pezzi
+        await tocca(riga.getByRole('button', { name: 'Modifica Banana' }));
+        await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Più 1 pezzo' }));
+        await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Salva', exact: true }));
+        assert.equal((await leggi(page, 'spesa')).vociManuali[0].grammi, 360);
+        // testo per WhatsApp
+        await tocca(page.getByRole('button', { name: 'Condividi su WhatsApp' }));
+        assert.match(await page.evaluate(() => window.__condivisi.at(-1)?.text ?? ''), /\*Frutta e verdura\*\n- Banana 360 g \(3 banane\)/);
+        // elimina e Annulla
+        await tocca(riga.getByRole('button', { name: 'Elimina Banana' }));
+        assert.equal((await leggi(page, 'spesa')).vociManuali.length, 0);
+        await tocca(page.locator('.md-toast button', { hasText: 'Annulla' }));
+        assert.equal((await leggi(page, 'spesa')).vociManuali.length, 1);
+        // spunta, chiudi: la banana entra in dispensa
+        const dispPrima = await leggi(page, 'dispensa');
+        await tocca(riga.locator('.sp__tocco'));
+        assert.match(await page.locator('.sp__avanzamento').innerText(), /^1\/1/);
+        await tocca(page.getByRole('button', { name: 'Chiudi spesa' }));
+        assert.match(await page.locator('.md-foglio').innerText(), /Banana/);
+        await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Chiudi e archivia' }));
+        await page.waitForTimeout(200);
+        const dispDopo = await leggi(page, 'dispensa');
+        assert.equal(dispDopo.find((x) => x.alimentoId === 'banana')?.grammi, (dispPrima.find((x) => x.alimentoId === 'banana')?.grammi ?? 0) + 360);
+        assert.equal((await leggi(page, 'spesa')).vociManuali.length, 0);
+        assert.equal((await leggi(page, 'storicoSpese'))[0].voci.some((v) => v.alimentoId === 'banana' && v.acquistato), true);
+        await tocca(page.locator('.md-toast button', { hasText: 'Annulla' }));
+        assert.deepEqual(await leggi(page, 'dispensa'), dispPrima);
       });
     });
 

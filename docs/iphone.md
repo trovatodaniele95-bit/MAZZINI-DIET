@@ -146,6 +146,10 @@ Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì al
 
 **Dolce nella Spesa.** In **Spesa** → **Pasti**, nella card di ogni giorno tocca **Dolce**: compare il dolce di quel giorno (lo stesso di Oggi e Settimana), che puoi cambiare, e il contatore **− 1 persona +** (1 = solo tu, fino a 13). Puoi aggiungere il dolce anche a un solo giorno, senza pasti. La **Lista** somma i dolci dei vari giorni.
 
+**Prodotti dal database nella Lista.** In **Spesa** → **Lista** tocca **Aggiungi alla lista**: scrivi una voce a mano, oppure tocca **Scegli dal database**, cerca l'alimento (anche tra i tuoi), scegli i grammi (o i pezzi, se l'alimento li ha) e tocca **Aggiungi**. Il prodotto compare nel reparto giusto: lo spunti, lo modifichi con la matita, lo elimini con il cestino (compare **Annulla**). Con **Sempre nella lista** torna a ogni nuova lista. Entra anche nel testo per WhatsApp e nel pacchetto per il papà.
+
+**Chiudi spesa e dispensa.** In **Lista** spunta quello che hai comprato e tocca **Chiudi spesa**: il foglio elenca le voci spuntate con un alimento, ciascuna con l'interruttore **Metti in dispensa** (acceso) e i grammi, che puoi cambiare. Toccando **Chiudi e archivia** i grammi si sommano alla dispensa (se l'alimento c'è già, si aggiungono) e la spesa va nello storico. **Annulla** rimette tutto com'era. Le voci a mano di solo testo non vanno in dispensa.
+
 **Spesa da condividere con il papà.**
 1. Apri **Spesa** e scorri fino a **Condividi con il papà**.
 2. **Invia la settimana**: si apre il foglio di condivisione (per esempio WhatsApp o Messaggi) con un link. Se il foglio non è disponibile, il link viene copiato negli appunti.

@@ -1,12 +1,12 @@
 // Spesa (SPEC §6.4): seleziona i pasti (con gli ospiti di ciascuno), genera la lista per reparto, dispensa, condivisione.
-import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, ordinaReparti } from './genera.js';
+import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, ordinaReparti, eProdotto, nuovoProdotto, repartiConProdotti, MAX_GRAMMI_PRODOTTO } from './genera.js';
 import { dolciDaDate, dolciDellaSelezione, impostaDolce, impostaPersoneDolce, limitaPersone, testoPersone, MAX_PERSONE_DOLCE } from './dolci.js';
 import { vistaGiorno, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
 import { MAX_OSPITI, ospitiDi, ospitiMassimi, testoOspiti, totaleOspiti, impostaOspiti, conservaOspiti, selezioneConOspiti } from './ospiti.js';
 import { creaPacchetto, validaPacchetto, codifica, leggiTestoPacchetto, linkPacchetto, differenze, applicaPacchetto, cosaSiMangia } from './condivisione.js';
 import { vociDaArchiviare, leggiImporto, archiviaSpesa, totaliPerMese, vociFrequenti, selezioneDaSpesa } from './storico.js';
-import { intervalloScarico, consumiDaDiario, scaricaDispensa } from './dispensa.js';
-import { testoWhatsApp, linkWhatsApp, descrizioneVoce } from './testo.js';
+import { intervalloScarico, consumiDaDiario, scaricaDispensa, vociPerDispensa, sommaInDispensa } from './dispensa.js';
+import { testoWhatsApp, linkWhatsApp, descrizioneVoce, descrizioneProdotto } from './testo.js';
 import { GIORNI, NOMI_GIORNI, formattaData, giornoSettimana } from '../nucleo/date.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { kcalMantenimento } from '../salute/mantenimento.js';
@@ -44,7 +44,7 @@ const leggiDispensa = (store) => {
 export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   ctx.caricaStile(new URL('./spesa.css', import.meta.url));
   const { ui } = ctx;
-  const { h, icona, toast, conferma, segmentato, campoGrammi, apriFoglio, selettoreAlimento, vuoto } = ui;
+  const { h, icona, toast, conferma, segmentato, campoGrammi, apriFoglio, selettoreAlimento, vuoto, interruttore } = ui;
   const { store } = ctx;
   const cat = () => ctx.catalogo;
 
@@ -276,7 +276,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       // F13d: le voci ricorrenti (latte, caffè…) entrano da sole nelle voci a mano e ripartono non spuntate.
       const ric = s.ricorrenti ?? [];
       const manuali = [...s.vociManuali.filter((m) => !m.ricorrente || ric.some((x) => x.id === m.id)),
-        ...ric.filter((x) => !s.vociManuali.some((m) => m.id === x.id)).map((x) => ({ id: x.id, testo: x.testo, reparto: 'altro', ricorrente: true }))];
+        ...ric.filter((x) => !s.vociManuali.some((m) => m.id === x.id)).map((x) => ({ id: x.id, testo: x.testo, reparto: x.reparto ?? 'altro', ricorrente: true, ...(eProdotto(x) ? { alimentoId: x.alimentoId, grammi: x.grammi } : {}) }))];
       return { ...s, vociManuali: manuali, spuntati: s.spuntati.filter((id) => (ids.has(id) || manuali.some((m) => m.id === id)) && !ric.some((x) => x.id === id)) };
     });
     vaiA('lista');
@@ -307,12 +307,13 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const r = richiestaCorrente();
     const manuali = spesa.vociManuali;
     const spuntati = new Set(spesa.spuntati);
+    const ordineReparti = store.leggi('impostazioni', {})?.ordineReparti ?? null;
     const alternaSpunta = (id) => {
       aggiornaSpesa((s) => ({ ...s, spuntati: s.spuntati.includes(id) ? s.spuntati.filter((x) => x !== id) : [...s.spuntati, id] }));
       disegnaCorpo();
     };
     /** U8: tutta la riga è il pulsante (≥ 56 px); la casella è solo l'indicatore. U19: icona casa per la dispensa. */
-    const riga = (id, nome, dettaglio, { dispensa = false, elimina = null } = {}) => {
+    const riga = (id, nome, dettaglio, { dispensa = false, elimina = null, modifica = null } = {}) => {
       const fatta = spuntati.has(id);
       const corpoRiga = [
         h('span', { class: 'sp__casella', 'aria-hidden': 'true' }, icona('spunta')),
@@ -327,101 +328,219 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
             class: 'sp__tocco', type: 'button', role: 'checkbox', 'aria-checked': String(fatta), 'aria-label': `${nome}: acquistato`,
             onClick: () => alternaSpunta(id),
           }, ...corpoRiga),
+        modifica && h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Modifica ${nome}`, onClick: modifica }, icona('modifica')),
         elimina && h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Elimina ${nome}`, onClick: elimina }, icona('elimina')));
     };
+    const eliminaVoce = (m) => () => {
+      ctx.annullabile(['spesa'], () => aggiornaSpesa((s) => ({ ...s, vociManuali: s.vociManuali.filter((x) => x.id !== m.id), spuntati: s.spuntati.filter((x) => x !== m.id) })), `${m.testo} tolto dalla lista`);
+      disegnaCorpo();
+    };
+    const rigaProdotto = (m) => riga(m.id, m.testo, descrizioneProdotto(m, cat().alimenti.get(m.alimentoId)), { elimina: eliminaVoce(m), modifica: () => apriQuantita({ alimento: cat().alimenti.get(m.alimentoId), voce: m }) });
 
-    const vediManuali = () => manuali.length
+    const vediManuali = () => testi.length
       ? h('section', { class: 'sp__reparto' }, h('h2', { class: 'sp__reparto-titolo' }, 'Da aggiungere'),
-        h('ul', { class: 'md-lista' }, manuali.map((m) => riga(m.id, m.testo, '', {
-          elimina: () => { aggiornaSpesa((s) => ({ ...s, vociManuali: s.vociManuali.filter((x) => x.id !== m.id), spuntati: s.spuntati.filter((x) => x !== m.id) })); disegnaCorpo(); },
-        }))))
+        h('ul', { class: 'md-lista' }, testi.map((m) => riga(m.id, m.testo, '', { elimina: eliminaVoce(m) }))))
       : null;
 
     const azioni = h('div', { class: 'sp__azioni' },
-      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: aggiungiManuale }, icona('aggiungi'), ' Voce a mano'),
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => apriAggiungi() }, icona('aggiungi'), ' Aggiungi alla lista'),
       h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: ordineCorsie }, icona('filtro'), ' Ordine corsie'));
 
     let lista = null;
     if (r.pasti.length || r.dolci.length) {
       try { lista = generaSpesa(cat(), r); } catch (e) { console.error(e); }
     }
-    if (!lista || !lista.totaleVoci) {
+    if ((!lista || !lista.totaleVoci) && !manuali.length) {
       return h('div', { class: 'sp__sezione' },
-        vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista.', azione: { etichetta: 'Vai a Seleziona', onClick: () => vaiA('seleziona') } }),
-        vediManuali(), azioni);
+        vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista, oppure aggiungi un prodotto.', azione: { etichetta: 'Vai a Seleziona', onClick: () => vaiA('seleziona') } }),
+        azioni);
     }
+    // Prodotti del database: stanno nel reparto del loro alimento, insieme alle voci della lista; le voci di solo testo in "Da aggiungere".
+    const { reparti, testi } = repartiConProdotti(lista, manuali, cat(), ordineReparti);
     const chiudiSpesa = h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => chiudiLaSpesa(lista, r) }, 'Chiudi spesa');
-    const daComprare = lista.reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa);
-    const fatti = daComprare.filter((v) => spuntati.has(v.alimentoId)).length;
+    const daComprare = [...reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa).map((v) => v.alimentoId), ...reparti.flatMap((x) => x.prodotti.map((m) => m.id))];
+    const fatti = daComprare.filter((id) => spuntati.has(id)).length;
     const testata = h('div', { class: 'md-vetro sp__testata' },
       h('div', { class: 'sp__testata-testo' },
         h('strong', { class: 'sp__avanzamento', 'aria-live': 'polite' }, `${fatti}/${daComprare.length} acquistati`),
-        h('span', { class: 'sp__riepilogo' }, titoloLista(r))),
+        h('span', { class: 'sp__riepilogo' }, titoloLista(r) || 'Voci aggiunte a mano')),
       h('button', { class: 'md-btn md-btn--primario md-btn--icona', type: 'button', 'aria-label': 'Condividi su WhatsApp', onClick: condividi }, icona('condividi')));
     return h('div', { class: 'sp__sezione' },
       testata,
-      lista.reparti.map((rep) => {
-        const ordinate = [
-          ...rep.voci.filter((v) => !v.inDispensa && !spuntati.has(v.alimentoId)),
-          ...rep.voci.filter((v) => !v.inDispensa && spuntati.has(v.alimentoId)),
-          ...rep.voci.filter((v) => v.inDispensa)];
+      reparti.map((rep) => {
+        const righe = [
+          ...rep.voci.filter((v) => !v.inDispensa && !spuntati.has(v.alimentoId)).map((v) => ({ v })),
+          ...rep.prodotti.filter((m) => !spuntati.has(m.id)).map((m) => ({ m })),
+          ...rep.voci.filter((v) => !v.inDispensa && spuntati.has(v.alimentoId)).map((v) => ({ v })),
+          ...rep.prodotti.filter((m) => spuntati.has(m.id)).map((m) => ({ m })),
+          ...rep.voci.filter((v) => v.inDispensa).map((v) => ({ v }))];
         return h('section', { class: 'sp__reparto' },
           h('h2', { class: 'sp__reparto-titolo' }, rep.nome),
-          h('ul', { class: 'md-lista' }, ordinate.map((v) => v.inDispensa
+          h('ul', { class: 'md-lista' }, righe.map(({ v, m }) => (m ? rigaProdotto(m) : v.inDispensa
             ? riga(v.alimentoId, v.nome, 'già in dispensa', { dispensa: true })
-            : riga(v.alimentoId, v.nome, dettaglioVoce(v)))));
+            : riga(v.alimentoId, v.nome, dettaglioVoce(v))))));
       }),
       vediManuali(), azioni, chiudiSpesa);
   }
 
-  /** F14: archivia la lista (id e grammi, totale facoltativo) e riparte da una lista vuota. Annullabile. */
+  /**
+   * F14: archivia la lista (id e grammi, totale facoltativo) e riparte da una lista vuota. Le voci spuntate che hanno un alimento
+   * si possono mettere in dispensa (interruttore e grammi per ciascuna): i grammi si sommano a quelli già presenti. Un solo Annulla.
+   */
   function chiudiLaSpesa(lista, r) {
     const spesa = leggiSpesa(store);
     const voci = vociDaArchiviare(lista, spesa.vociManuali, spesa.spuntati);
+    const righe = vociPerDispensa(lista, spesa.vociManuali, spesa.spuntati, cat());
     const campo = h('input', { class: 'md-campo', type: 'text', inputmode: 'decimal', placeholder: 'Totale dello scontrino (facoltativo)', 'aria-label': 'Totale in euro' });
     const conferma = () => {
       f.chiudi();
       const totale = leggiImporto(campo.value);
-      ctx.annullabile(['storicoSpese', 'spesa'], () => {
+      const { dispensa: nuova, aggiunti } = sommaInDispensa(leggiDispensa(store), righe);
+      ctx.annullabile(['storicoSpese', 'spesa', 'dispensa'], () => {
         store.scrivi('storicoSpese', archiviaSpesa(store.leggi('storicoSpese', []), { data: ctx.oggiISO(), voci, totale, selezione: spesa.selezione }));
+        if (aggiunti.length) store.scrivi('dispensa', nuova);
         aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], selezione: { ...x.selezione, pasti: [], dolci: [] } }));
-      }, 'Spesa archiviata nello storico');
+      }, aggiunti.length ? `Spesa archiviata, ${aggiunti.length} ${aggiunti.length === 1 ? 'alimento' : 'alimenti'} in dispensa` : 'Spesa archiviata nello storico');
       disegnaCorpo();
     };
     campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') conferma(); });
     const fatte = voci.filter((v) => v.acquistato).length;
+    const inDispensa = leggiDispensa(store);
+    const righeDispensa = righe.map((x) => {
+      const a = cat().alimenti.get(x.alimentoId);
+      const ml = !!a?.ml;
+      const c = inDispensa.find((d) => d.alimentoId === x.alimentoId);
+      return h('li', { class: 'md-voce sp__voce sp__voce--disp', 'data-alimento': x.alimentoId },
+        h('div', { class: 'md-voce__corpo sp__disp-nome' }, h('div', { class: 'md-voce__titolo' }, a?.nome ?? x.alimentoId),
+          c ? h('div', { class: 'md-voce__dettaglio' }, `Già in dispensa: ${formattaQuantita(c.grammi, { ml })}`) : null),
+        interruttore({ acceso: x.metti, etichetta: `Metti in dispensa: ${a?.nome ?? x.alimentoId}`, onCambio: (v) => { x.metti = v; } }),
+        h('div', { class: 'sp__disp-controlli' }, campoGrammi({ valore: x.grammi, passo: 50, min: 0, ml, onCambio: (g) => { x.grammi = g; } })));
+    });
     const f = apriFoglio({
       titolo: 'Chiudi spesa',
       contenuto: h('div', { class: 'sp__foglio' },
-        h('p', { class: 'sp__nota' }, `${titoloLista(r)}: ${fatte} voci su ${voci.length} acquistate. La lista viene archiviata e svuotata.`),
+        h('p', { class: 'sp__nota' }, `${titoloLista(r) || 'Voci aggiunte a mano'}: ${fatte} voci su ${voci.length} acquistate. La lista viene archiviata e svuotata.`),
+        righe.length
+          ? h('section', { class: 'sp__reparto' }, h('h2', { class: 'sp__reparto-titolo' }, 'Metti in dispensa'),
+            h('p', { class: 'sp__nota' }, 'Le voci che hai spuntato: i grammi si sommano a quelli già in dispensa. Togli quelle che non vuoi.'),
+            h('ul', { class: 'md-lista' }, righeDispensa))
+          : h('p', { class: 'sp__nota' }, 'Nessuna voce spuntata con un alimento: la dispensa resta com\'è.'),
         campo,
         h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Chiudi e archivia'))),
     });
   }
 
-  function aggiungiManuale() {
-    const campo = h('input', { class: 'md-campo', type: 'text', placeholder: 'Es. Detersivo piatti', 'aria-label': 'Voce a mano', autofocus: true, maxlength: '80' });
+  /**
+   * Aggiungi alla lista: una voce a mano di solo testo oppure un prodotto del database (anche fuori dalla dieta).
+   * `ricorrente: true` (dalla sezione "Sempre nella lista") la salva solo tra le ricorrenti; altrimenti l'interruttore
+   * "Sempre nella lista" la rende ricorrente.
+   */
+  function apriAggiungi({ ricorrente = false } = {}) {
+    const campo = h('input', { class: 'md-campo', type: 'text', placeholder: ricorrente ? 'Es. Latte' : 'Es. Detersivo piatti', 'aria-label': ricorrente ? 'Voce ricorrente' : 'Voce a mano', autofocus: true, maxlength: '80' });
+    let sempre = false;
     const salva = () => {
       const testo = campo.value.trim();
       if (!testo) return;
-      const id = 'm-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      aggiornaSpesa((s) => ({ ...s, vociManuali: [...s.vociManuali, { id, testo, reparto: 'altro' }] }));
+      const id = (ricorrente || sempre ? 'r-' : 'm-') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
       f.chiudi();
-      disegnaCorpo();
+      aggiungiVoce({ id, testo, reparto: 'altro' }, { ricorrente, sempre });
     };
     campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') salva(); });
+    const scegli = () => {
+      f.chiudi();
+      const g = apriFoglio({
+        titolo: 'Prodotto dal database',
+        contenuto: selettoreAlimento({ catalogo: cat(), onScelta: (a) => { g.chiudi(); apriQuantita({ alimento: a, ricorrente }); } }),
+      });
+    };
     const f = apriFoglio({
-      titolo: 'Voce a mano',
+      titolo: ricorrente ? 'Voce ricorrente' : 'Aggiungi alla lista',
       contenuto: h('div', { class: 'sp__foglio' }, campo,
-        h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: salva }, 'Aggiungi'))),
+        !ricorrente && h('div', { class: 'sp__check' }, h('span', { class: 'sp__check-etichetta' }, 'Sempre nella lista'),
+          interruttore({ acceso: false, etichetta: 'Sempre nella lista', onCambio: (v) => { sempre = v; } })),
+        h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: salva }, 'Aggiungi')),
+        h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: scegli }, icona('cerca'), ' Scegli dal database')),
+    });
+  }
+
+  /** Salva una voce a mano nuova: nella lista, tra le ricorrenti o in entrambe (`sempre`). */
+  function aggiungiVoce(voce, { ricorrente = false, sempre = false } = {}) {
+    aggiornaSpesa((s) => ({
+      ...s,
+      vociManuali: ricorrente ? s.vociManuali : [...s.vociManuali, sempre ? { ...voce, ricorrente: true } : voce],
+      ricorrenti: ricorrente || sempre ? [...(s.ricorrenti ?? []), voce] : (s.ricorrenti ?? []),
+    }));
+    disegnaCorpo();
+  }
+
+  /**
+   * Quantità di un prodotto del database: grammi (o millilitri) o, se l'alimento ha un'unità, pezzi. Con `voce` si modifica
+   * quella già in lista (e la sua ricorrente); altrimenti si aggiunge.
+   */
+  function apriQuantita({ alimento, voce = null, ricorrente = false }) {
+    if (!alimento) { toast('Questo alimento non è più nel database.', { tipo: 'attenzione' }); return; }
+    const ml = !!alimento.ml;
+    const unita = alimento.unita?.grammi > 0 ? alimento.unita : null;
+    let grammi = voce?.grammi ?? unita?.grammi ?? 100;
+    let modo = unita ? 'pezzi' : 'g';
+    let sempre = false;
+    const area = h('div', { class: 'sp__quantita-prodotto' });
+    const risultato = h('p', { class: 'sp__nota', 'aria-live': 'polite' });
+    const aggiornaRisultato = () => { risultato.textContent = descrizioneProdotto({ grammi }, alimento); };
+    const disegna = () => {
+      let controllo;
+      if (modo === 'pezzi' && unita) {
+        const n0 = Math.max(1, Math.round(grammi / unita.grammi));
+        grammi = n0 * unita.grammi;
+        const campoPezzi = h('input', { class: 'md-campo md-grammi__campo', type: 'text', inputmode: 'numeric', 'aria-label': 'Pezzi', value: String(n0) });
+        const imposta = (n) => { const k = Math.min(Math.floor(MAX_GRAMMI_PRODOTTO / unita.grammi), Math.max(1, Math.round(n))); campoPezzi.value = String(k); grammi = k * unita.grammi; aggiornaRisultato(); };
+        campoPezzi.addEventListener('change', () => { const n = parseFloat(campoPezzi.value.replace(',', '.')); imposta(Number.isFinite(n) ? n : n0); });
+        campoPezzi.addEventListener('focus', () => campoPezzi.select());
+        const bottone = (t, d, et) => h('button', { class: 'md-grammi__bottone', type: 'button', 'aria-label': et, onClick: () => imposta((parseFloat(campoPezzi.value.replace(',', '.')) || 0) + d) }, t);
+        controllo = h('div', { class: 'md-grammi' }, bottone('−', -1, 'Meno 1 pezzo'), campoPezzi, h('span', { class: 'md-grammi__unita' }, unita.plurale ?? unita.nome), bottone('+', 1, 'Più 1 pezzo'));
+      } else {
+        controllo = campoGrammi({ valore: grammi, passo: unita && unita.grammi >= 10 ? 10 : 50, min: 1, max: MAX_GRAMMI_PRODOTTO, ml, onCambio: (g) => { grammi = g; aggiornaRisultato(); } });
+      }
+      area.replaceChildren(controllo);
+      aggiornaRisultato();
+    };
+    disegna();
+    const salva = ({ chiudi }) => {
+      if (!(grammi > 0)) return;
+      chiudi();
+      if (voce) {
+        const g = nuovoProdotto(alimento, grammi, { id: voce.id }).grammi;
+        aggiornaSpesa((s) => ({
+          ...s,
+          vociManuali: s.vociManuali.map((m) => (m.id === voce.id ? { ...m, grammi: g } : m)),
+          ricorrenti: (s.ricorrenti ?? []).map((m) => (m.id === voce.id ? { ...m, grammi: g } : m)),
+        }));
+        disegnaCorpo();
+        return;
+      }
+      const id = (ricorrente || sempre ? 'r-' : 'm-') + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      aggiungiVoce(nuovoProdotto(alimento, grammi, { id }), { ricorrente, sempre });
+    };
+    apriFoglio({
+      titolo: alimento.nome ?? alimento.id,
+      azione: { etichetta: voce ? 'Salva' : 'Aggiungi', onClick: salva },
+      contenuto: h('div', { class: 'sp__foglio' },
+        unita && h('div', {}, segmentato({
+          opzioni: [{ valore: 'pezzi', etichetta: 'Pezzi' }, { valore: 'g', etichetta: ml ? 'Millilitri' : 'Grammi' }], valore: modo, blocco: true, etichetta: 'Unità di misura',
+          onCambio: (v) => { modo = v; disegna(); },
+        })),
+        area, risultato,
+        !voce && !ricorrente && h('div', { class: 'sp__check' }, h('span', { class: 'sp__check-etichetta' }, 'Sempre nella lista'),
+          interruttore({ acceso: false, etichetta: 'Sempre nella lista', onCambio: (v) => { sempre = v; } }))),
     });
   }
 
   async function condividi() {
     const r = richiestaCorrente();
-    if (!r.pasti.length && !r.dolci.length) { toast('Genera prima una lista.', { tipo: 'attenzione' }); return; }
-    const lista = generaSpesa(cat(), r);
-    const testo = testoWhatsApp(lista, { titolo: titoloLista(r), vociManuali: leggiSpesa(store).vociManuali, alimenti: cat().alimenti });
+    const manuali = leggiSpesa(store).vociManuali;
+    if (!r.pasti.length && !r.dolci.length && !manuali.length) { toast('Genera prima una lista.', { tipo: 'attenzione' }); return; }
+    const lista = r.pasti.length || r.dolci.length ? generaSpesa(cat(), r) : { reparti: [], totaleVoci: 0 };
+    const testo = testoWhatsApp(lista, { titolo: titoloLista(r) || 'voci aggiunte a mano', vociManuali: manuali, alimenti: cat().alimenti, reparti: cat().reparti, ordineReparti: r.ordineReparti });
     if (typeof navigator !== 'undefined' && navigator.share) {
       try { await navigator.share({ text: testo }); return; } catch (e) { if (e?.name === 'AbortError') return; }
     }
@@ -735,27 +854,13 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   /** F13d: voci sempre presenti in ogni nuova lista (latte, caffè…). */
   function sezioneRicorrenti() {
     const ric = leggiSpesa(store).ricorrenti ?? [];
-    const aggiungi = () => {
-      const campo = h('input', { class: 'md-campo', type: 'text', placeholder: 'Es. Latte', 'aria-label': 'Voce ricorrente', maxlength: '80' });
-      const salva = () => {
-        const testo = campo.value.trim();
-        if (!testo) return;
-        f.chiudi();
-        aggiornaSpesa((s) => ({ ...s, ricorrenti: [...(s.ricorrenti ?? []), { id: 'r-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), testo }] }));
-        disegnaCorpo();
-      };
-      campo.addEventListener('keydown', (e) => { if (e.key === 'Enter') salva(); });
-      const f = apriFoglio({
-        titolo: 'Voce ricorrente',
-        contenuto: h('div', { class: 'sp__foglio' }, campo,
-          h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: salva }, 'Aggiungi'))),
-      });
-    };
+    const aggiungi = () => apriAggiungi({ ricorrente: true });
     return h('section', { class: 'md-card sp__opzioni' },
       h('h2', { class: 'sp__reparto-titolo' }, 'Sempre nella lista'),
       h('p', { class: 'sp__nota' }, 'Queste voci entrano da sole in "Da aggiungere" a ogni nuova lista.'),
       ric.length ? h('ul', { class: 'md-lista' }, ric.map((x) => h('li', { class: 'md-voce sp__voce' },
-        h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, x.testo)),
+        h('div', { class: 'md-voce__corpo' }, h('div', { class: 'md-voce__titolo' }, x.testo),
+          eProdotto(x) ? h('div', { class: 'md-voce__dettaglio' }, descrizioneProdotto(x, cat().alimenti.get(x.alimentoId))) : null),
         h('button', {
           class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': `Rimuovi ${x.testo}`,
           onClick: () => { aggiornaSpesa((s) => ({ ...s, ricorrenti: (s.ricorrenti ?? []).filter((y) => y.id !== x.id) })); disegnaCorpo(); },
@@ -765,11 +870,13 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
   radice.append(disegnaSchede(), corpo);
   disegnaCorpo();
+  // "Annulla" ripristina lo store senza passare da qui: la schermata si ridisegna da sola quando spesa o dispensa cambiano.
+  const scollega = ['spesa', 'dispensa'].map((k) => store.ascolta(k, () => { if (radice.isConnected) disegnaCorpo(); }));
   // Link ricevuto: #/spesa/importa/<codice>. Si toglie il codice dall'indirizzo per non reimportare a ogni ricarica.
   if (rotta?.parametri?.[0] === 'importa' && rotta.parametri[1]) {
     const codice = rotta.parametri[1];
     try { history.replaceState(null, '', '#/spesa'); } catch { /* ignora */ }
     leggiTestoPacchetto(codice).then(anteprimaPacchetto).catch((e) => toast(e.message, { tipo: 'errore' }));
   }
-  return () => { pulsanteAltro.remove(); sottoAperta?.foglio.chiudi(); };
+  return () => { scollega.forEach((f) => f()); pulsanteAltro.remove(); sottoAperta?.foglio.chiudi(); };
 }
