@@ -120,7 +120,7 @@ export function validaSezione(chiave, valore) {
       const buoni = valore.map(alimentoUtenteValido).filter(Boolean);
       return si(buoni, valore.length - buoni.length);
     }
-    case 'persone': case 'dispensa': case 'salute-log': case 'storicoSpese':
+    case 'persone': case 'dispensa': case 'salute-log': case 'storicoSpese': case 'piatti-miei':
       return Array.isArray(valore) ? si(valore) : no('deve essere un elenco');
     case 'giorniOnAbituali':
       return Array.isArray(valore) && valore.length === 7 && valore.every((x) => typeof x === 'boolean') ? si(valore) : no('deve essere un elenco di 7 sì/no');
