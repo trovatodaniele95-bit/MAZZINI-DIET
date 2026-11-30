@@ -55,3 +55,9 @@ test('A11: nessun font-size o font-weight letterale in Oggi e Settimana', () => 
   }
   assert.match(css, /\.oggi-riepilogo__numero\s*\{[^}]*--md-font-mono/);
 });
+
+test('A6.4: Da fare oggi si riassume in una riga con aria-expanded e bersaglio da 44 px', () => {
+  assert.match(oggi, /oggi-dafare__testa[^)]*aria-expanded.: String\(aperto\)/);
+  assert.match(oggi, /promemoria`\)/);
+  assert.match(css, /\.oggi-dafare__testa\s*\{[^}]*min-height: 44px/);
+});
