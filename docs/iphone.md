@@ -180,6 +180,12 @@ Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì al
 
 **Alimenti miei.** **Impostazioni** → scorri fino a **I miei alimenti** → aggiungi, modifica o elimina. Dopo un'eliminazione puoi annullare dal messaggio che compare.
 
+**Oggi è solo del giorno.** Per programmare i giorni dopo usa **Programma i prossimi giorni** (porta alla Settimana). Restano **Fuori casa** e, nei giorni ON, **Cena ON**. Un pasto segnato fuori casa nella Settimana si vede come **Fuori casa**: tocca **Cosa hai mangiato** per aggiungere le kcal; **Mangio a casa** lo rimette come ricetta.
+
+**Ospiti dell'ultimo momento.** Su pranzo e cena di oggi tocca **+** nella riga **Ospiti**. Se in dispensa non c'è abbastanza per tutti compare "Per 3 persone mancano: …": **Lista per questo pasto** mostra solo ciò che manca, con **Condividi** e **Aggiungi alla lista della spesa**.
+
+**Scarico automatico.** Quando tocchi **Mangiato** la dispensa scala gli ingredienti. Con ospiti ti chiede "Hai cucinato per N persone?" (contatore già impostato, poi **Conferma**); senza ospiti, nel messaggio **Segnato come mangiato** puoi toccare **Ho cucinato per più persone**. **Annulla** rimette tutto in dispensa. Il pulsante "Scarica quanto ho mangiato" della Dispensa non scala due volte ciò che è già stato scaricato.
+
 **Acqua.** In **Oggi** tocca **+250 ml** o **+500 ml** ogni volta che bevi. Il **−250** serve a correggere un errore.
 
 **Caffè.** In **Oggi** la card **Caffè** è la prima dei pasti, subito sotto il riepilogo. Tocca **+1 caffè** ogni volta che ne bevi uno (l'ora si segna da sola): vedi "1 di 3 bevuti" e i pallini che si riempiono; gli altri restano da bere. Il **−** toglie l'ultimo (oppure **Annulla** dal messaggio). Dopo il terzo il pasto risulta mangiato; se ne bevi altri puoi continuare a toccare **+1 caffè**: i caffè oltre i 3 contano come eccesso e, se serve, compare l'avviso per ricalcolare i pasti successivi o precedenti. **Non ne bevo altri** segna come saltati i caffè rimasti.

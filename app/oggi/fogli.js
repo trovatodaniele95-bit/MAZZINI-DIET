@@ -1,17 +1,17 @@
-// Fogli (finestre dal basso) della schermata Oggi: grammi, ricetta, extra, frutto, fuori casa, copia giorno, settimana.
-import { conVociPasto, conExtra, conStatoPasto, copiaGiorno, giornoHaDati } from './diario.js';
+// Fogli (finestre dal basso) della schermata Oggi: grammi, ricetta, extra, frutto, fuori casa, ricalcolo, cena ON.
+// La programmazione dei giorni (copia, frequenze, ospiti noti in anticipo, fuori casa) sta nella scheda Settimana (S2: Oggi mostra solo il giorno).
+import { conVociPasto, conExtra, conStatoPasto } from './diario.js';
 import { campoPorzione, passoPer } from './campo-porzione.js';
 import { calcolaVoci, sommaNutrienti, arrotonda } from '../nutrizione/calcolo.js';
 import { vociPasto } from '../nutrizione/pasti.js';
 import { applicaRicalcolo, applicaRecupero, proposteRecupero, residuoSignificativo } from './ricalcolo.js';
 import { opzioniVista } from './opzioni.js';
 import { fasciaPiatto } from '../nutrizione/qualita.js';
-import { frequenzeRicetta, contaSettimana, valutaSettimana, avvisiSettimana, ETICHETTE_FREQUENZE } from '../nutrizione/settimana.js';
+import { frequenzeRicetta, contaSettimana, valutaSettimana, ETICHETTE_FREQUENZE } from '../nutrizione/settimana.js';
 import { PRESET_FUORI_CASA, extraFuoriCasa } from '../nutrizione/fuoricasa.js';
 import { effettoCenaON } from '../nutrizione/cena-on.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
-import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
-import { COLORE_STATO } from '../nucleo/ui.js';
+import { formattaData } from '../nucleo/date.js';
 import { normalizzaTesto } from '../nucleo/ui.js';
 import { extraFuoriPiano, vociRicettaFuoriPiano } from '../nutrizione/fuoripiano.js';
 import { elencoFiltrato } from '../ricette/filtri.js';
@@ -191,10 +191,13 @@ export function creaFogli(api) {
   }
 
   /* ---------- Fuori casa (F10) ---------- */
-  function fuoriCasa() {
+  /** `slot` (facoltativo): pranzo o cena programmato fuori casa; le voci aggiunte restano legate a quel pasto e niente "al posto della cena". */
+  function fuoriCasa(slot = null) {
     let foglio;
     const contenuto = h('div', { class: 'md-pila' });
-    const aggiungi = (extraFC, sostituisce) => {
+    const aggiungi = (extraFC0, sost) => {
+      const sostituisce = slot ? null : sost;
+      const extraFC = slot ? { ...extraFC0, slot } : extraFC0;
       api.applica((d) => {
         let nd = conExtra(d, data, [...(d[data]?.extra ?? []), extraFC]);
         if (sostituisce) nd = conStatoPasto(nd, data, sostituisce, 'saltato');
@@ -415,59 +418,17 @@ export function creaFogli(api) {
     foglio = apriFoglio({ titolo: soloFuturi ? 'Recupera nei prossimi giorni' : `Ricalcola ${proposta.direzione === 'precedente' ? 'il pasto precedente' : 'il pasto successivo'}`, contenuto, fine: false });
   }
 
-  /* ---------- Copia da un altro giorno (F9) ---------- */
-  function copia() {
-    let foglio;
-    const prova = async (da) => {
-      const diario = ctx.store.leggi('diario', {});
-      if (!diario[da] || !Object.keys(diario[da]).length) { ctx.ui.toast(`${formattaData(da)}: nessun dato da copiare`, { tipo: 'attenzione' }); return; }
-      if (giornoHaDati(diario, data) && !(await conferma(`${formattaData(data)} ha già dei dati: li sostituisco con quelli di ${formattaData(da)}?`, { ok: 'Sostituisci' }))) return;
-      api.applica((d) => copiaGiorno(d, da, data), `Copiato da ${formattaData(da)}`);
-      foglio.chiudi();
-    };
-    const voce = (testo, da) => h('li', {}, h('button', { class: 'md-voce', type: 'button', onClick: () => prova(da) }, h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, testo), h('span', { class: 'md-voce__dettaglio' }, formattaData(da, 'lungo')))));
-    const scelta = h('input', { class: 'md-campo', type: 'date', 'aria-label': 'Altra data', max: aggiungiGiorni(data, -1) });
-    scelta.addEventListener('change', () => { if (scelta.value) prova(scelta.value); });
-    foglio = apriFoglio({ titolo: 'Copia da…', contenuto: h('div', { class: 'md-pila' },
-      h('p', { class: 'md-secondario' }, 'Copia tipo ON/OFF, scelte, grammi modificati ed extra. I pasti tornano "previsto".'),
-      h('ul', { class: 'md-lista' }, voce('Ieri', aggiungiGiorni(data, -1)), voce('7 giorni fa', aggiungiGiorni(data, -7))),
-      h('label', { class: 'oggi-campo' }, h('span', {}, 'Un altro giorno'), scelta)) });
-  }
-
-  /* ---------- Settimana: frequenze, limiti, cena ON (F1, F3) ---------- */
-  function settimana() {
-    const viste = api.vistaSettimana();
-    const cons = contaSettimana(ctx.catalogo, viste);
-    const righe = valutaSettimana(cons, ctx.catalogo.piano);
-    const avvisi = avvisiSettimana(cons, ctx.catalogo);
-    const lun = lunediDi(data);
+  /* ---------- Cena nei giorni ON (F3): opzione che resta in Oggi perché cambia le porzioni di oggi ---------- */
+  function cenaON() {
     let foglio;
     const effetto = effettoCenaON(ctx.catalogo);
     const scalata = api.opzioni().cenaON === 'scalata';
     const imposta = (v) => ctx.annullabile(['impostazioni'], () => ctx.store.scrivi('impostazioni', { ...ctx.store.leggi('impostazioni', {}), cenaON: v }), v === 'scalata' ? 'Cena ON: carboidrato scalato' : 'Cena ON: 30 g di pane (piano)');
     const contenuto = h('div', { class: 'md-pila' },
-      h('p', { class: 'md-secondario' }, `Settimana dal ${formattaData(lun)}: pasti previsti o mangiati (i saltati non contano). Gli indicatori non sono blocchi.`),
-      h('ul', { class: 'oggi-freq' }, righe.map((r) => h('li', { class: 'oggi-freq__riga' },
-        h('span', {}, r.etichetta),
-        h('span', { class: 'md-num', style: `color:${COLORE_STATO[r.stato]}` }, `${r.n}/${r.min === r.max ? r.max : `${r.min}–${r.max}`}`),
-        h('span', { class: 'md-secondario' }, r.stato === 'sopra' ? 'oltre il piano' : r.stato === 'ok' ? 'nel piano' : 'da fare')))),
-      avvisi.map((a) => h('div', { class: 'md-avviso md-avviso--attenzione' }, icona('info'), h('div', {}, a.testo))),
-      h('a', { class: 'md-btn md-btn--secondario md-btn--blocco', href: '#/oggi/settimana', onClick: () => foglio.chiudi() }, 'Pianifica la settimana'),
-      h('details', { class: 'oggi-cenaon' }, h('summary', {}, 'Cena nei giorni ON (opzione)'),
-        h('p', { class: 'md-secondario' }, `Nel piano la cena ON aggiunge solo 30 g di pane. Con l'opzione "scalata" il carboidrato della cena segue la tabella A come a pranzo. Effetto sulla settimana ON (menù di base, crema proteica): da ${formattaNumero(effetto.piano.kcalMedie)} a circa ${formattaNumero(effetto.scalata.kcalMedie)} kcal; combinazioni sotto il minimo da ${effetto.piano.sotto} a ${effetto.scalata.sotto} su ${effetto.piano.combinazioni}. È una personalizzazione fuori dal piano e cambia le quantità della spesa.`),
-        h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', 'aria-pressed': String(scalata), onClick: () => { imposta(scalata ? 'piano' : 'scalata'); foglio.chiudi(); } }, scalata ? 'Torna al piano (30 g di pane)' : 'Usa la cena ON scalata')));
-    foglio = apriFoglio({ titolo: 'Frequenze della settimana', contenuto });
+      h('p', { class: 'md-secondario' }, `Nel piano la cena ON aggiunge solo 30 g di pane. Con l'opzione "scalata" il carboidrato della cena segue la tabella A come a pranzo. Effetto sulla settimana ON (menù di base, crema proteica): da ${formattaNumero(effetto.piano.kcalMedie)} a circa ${formattaNumero(effetto.scalata.kcalMedie)} kcal; combinazioni sotto il minimo da ${effetto.piano.sotto} a ${effetto.scalata.sotto} su ${effetto.piano.combinazioni}. È una personalizzazione fuori dal piano e cambia le quantità della spesa.`),
+      h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', 'aria-pressed': String(scalata), onClick: () => { imposta(scalata ? 'piano' : 'scalata'); foglio.chiudi(); } }, scalata ? 'Torna al piano (30 g di pane)' : 'Usa la cena ON scalata'));
+    foglio = apriFoglio({ titolo: 'Cena nei giorni ON', contenuto });
   }
 
-  /* ---------- Altro: azioni secondarie del giorno (A6) ---------- */
-  function altro() {
-    let foglio;
-    const voce = (testo, dettaglio, apri) => h('li', {}, h('button', { class: 'md-voce', type: 'button', onClick: () => { foglio.chiudi(); apri(); } },
-      h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, testo), h('span', { class: 'md-voce__dettaglio' }, dettaglio))));
-    foglio = apriFoglio({ titolo: 'Altro', contenuto: h('ul', { class: 'md-lista' },
-      voce('Copia da…', 'Riprendi i pasti di un altro giorno', copia),
-      voce('Fuori casa', 'Aggiungi un pasto o una bevanda fuori casa', fuoriCasa)) });
-  }
-
-  return { grammi, ricetta, frutto, extra, fuoriCasa, fuoriPiano, ricalcolo, copia, settimana, altro };
+  return { grammi, ricetta, frutto, extra, fuoriCasa, fuoriPiano, ricalcolo, cenaON };
 }
