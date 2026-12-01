@@ -21,6 +21,8 @@ const RE_IMPORTO_PAGATO = new RegExp(String.raw`^\s*importo\s+(?:pagato|da\s+pag
 const PREZZO_KG = String.raw`\s*(?:€|eur|euro)?\s*(?:\/\s*(?:kg|hg)|al\s*kg)?`;
 const RE_PESO = new RegExp(String.raw`(\d{1,3}(?:[.,]\d{1,3})?)\s*(kg|hg|gr|g)\b\s*[xX*]\s*(${IMPORTO})${PREZZO_KG}`, 'i');
 const RE_PESO_INV = new RegExp(String.raw`\b(kg|hg|gr|g)\s*(\d{1,3}[.,]\d{1,3})\s*[xX*]\s*(${IMPORTO})${PREZZO_KG}`, 'i');
+// Peso decimale in kg/hg senza prezzo al kg: "0,450 KG".
+const RE_PESO_SOLO = /(?:^|\s)(\d{1,3}[.,]\d{1,3})\s*(kg|hg)\b/i;
 // Quantità: "2 x 1,29" (con prezzo a due decimali, così "6X125G" non conta).
 const RE_QUANTITA = new RegExp(String.raw`(?:^|\s)(\d{1,3})\s*[xX*]\s*(${IMPORTO})`);
 const RE_SCONTO = /^\W*(sconto|scont\.|promo|promozione|offerta|riduzione|risparmio|abbuono|coupon|buono\s+sconto|ribasso|sc\.|sconti)\b/i;
@@ -42,6 +44,10 @@ const senzaAccenti = (s) => String(s ?? '').toLowerCase().normalize('NFD').repla
  */
 export function chiaveRiga(descrizione) {
   return senzaAccenti(descrizione)
+    // Pesi letti ("0,450 kg", "1,2 kg"), prezzi ("5,40", "2,99 €/kg") e quantità ("2 x") non fanno parte del prodotto.
+    .replace(/\d+\s?[.,]\s?\d+\s*(?:kg|hg|gr|g|ml|cl|lt|l)?\b\s*(?:€|eur|euro)?(?:\s*\/\s*(?:kg|hg))?/g, ' ')
+    .replace(/(?:^|\s)\d{1,3}\s*[x*](?=\s|$)/g, ' ')
+    .replace(/(?:€|eur|euro)\s*\/\s*(?:kg|hg)|\/\s*(?:kg|hg)/g, ' ')
     .replace(/(\d)\s+(kg|gr|g|ml|cl|lt|l)\b/g, '$1$2')
     .replace(/[^a-z0-9% ]+/g, ' ')
     .split(' ').filter((t) => t && !/^\d{5,}$/.test(t)).join(' ');
@@ -105,6 +111,8 @@ export function analizzaScontrino(testo) {
     let m = resto.match(RE_PESO);
     if (m) { pesoGrammi = pesoInGrammi(m[1], m[2]); prezzoKg = leggiEuro(m[3]); resto = resto.replace(m[0], ' '); }
     else if ((m = resto.match(RE_PESO_INV))) { pesoGrammi = pesoInGrammi(m[2], m[1]); prezzoKg = leggiEuro(m[3]); resto = resto.replace(m[0], ' '); }
+    // Peso sulla stessa riga della descrizione ("PETTO POLLO 0,450 KG 5,40"): è la quantità letta, non un formato di confezione.
+    if (pesoGrammi === null && (m = resto.match(RE_PESO_SOLO))) { pesoGrammi = pesoInGrammi(m[1], m[2]); resto = resto.replace(m[0], ' '); }
     if (pesoGrammi === null && (m = resto.match(RE_QUANTITA))) { quantita = Number(m[1]); prezzoUnita = leggiEuro(m[2]); resto = resto.replace(m[0], ' '); }
 
     // Prezzo di riga: l'ultimo importo.
@@ -267,11 +275,14 @@ export function leggiMemoria(valore) {
   const buone = righe.filter((x) => x && typeof x.chiave === 'string' && x.chiave
     && (x.ignora === true || typeof x.alimentoId === 'string'))
     .map((x) => ({
-      chiave: x.chiave, testo: typeof x.testo === 'string' ? x.testo : x.chiave, alimentoId: x.ignora === true ? null : x.alimentoId, ignora: x.ignora === true,
+      // Le chiavi salvate prima (con pesi e prezzi dentro) si ricalcolano dal testo con la regola nuova.
+      chiave: (typeof x.testo === 'string' && chiaveRiga(x.testo)) || x.chiave, testo: typeof x.testo === 'string' ? x.testo : x.chiave, alimentoId: x.ignora === true ? null : x.alimentoId, ignora: x.ignora === true,
       grammiPezzo: Number.isFinite(x.grammiPezzo) && x.grammiPezzo > 0 ? x.grammiPezzo : null,
       data: typeof x.data === 'string' ? x.data : '', volte: Number.isFinite(x.volte) && x.volte > 0 ? Math.floor(x.volte) : 1,
     }));
-  return { versione: 1, righe: buone.slice(0, MAX_MEMORIA) };
+  const viste = new Set();
+  const uniche = buone.filter((x) => !viste.has(x.chiave) && viste.add(x.chiave));
+  return { versione: 1, righe: uniche.slice(0, MAX_MEMORIA) };
 }
 
 export function cercaInMemoria(memoria, chiave) {
@@ -331,7 +342,7 @@ export function applicaScontrino({ righe, spesa, lista = null, dispensa = [], me
   const daMettere = attive.filter((r) => r.metti && grammiRiga(r) > 0).map((r) => ({ alimentoId: r.alimentoId, grammi: grammiRiga(r), metti: true }));
   const { dispensa: nuovaDispensa, aggiunti } = sommaInDispensa(dispensa, daMettere);
   const nuovaMemoria = registraInMemoria(memoria, righe.map((r) => ({
-    chiave: r.chiave, testo: r.testo, alimentoId: r.alimentoId, ignora: r.ignora, grammiPezzo: r.peso > 0 && !(r.grammiPezzo > 0) ? null : r.grammiPezzo,
+    chiave: r.chiave, testo: r.testo, alimentoId: r.alimentoId, ignora: r.ignora, grammiPezzo: r.peso > 0 ? null : r.grammiPezzo, // un peso letto è la quantità acquistata: i grammi per pezzo si ricordano solo per gli acquisti a pezzi
   })), oggi);
   const messi = new Set(daMettere.map((x) => x.alimentoId));
   const nuovaSpesa = {

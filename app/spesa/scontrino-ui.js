@@ -6,6 +6,8 @@ import { leggiImporto } from './storico.js';
 import { eProdotto } from './genera.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
 
+/** Come replaceChildren, ma salta null/undefined/false (che altrimenti diventano il testo "null" o "false"). */
+const riempi = (el, ...figli) => el.replaceChildren(...figli.flat(Infinity).filter((f) => f !== null && f !== undefined && f !== false));
 const euro = (x) => `${formattaNumero(x, 2)} €`;
 const comeTesto = (x) => (Number.isFinite(x) ? String(Math.round(x * 100) / 100).replace('.', ',') : '');
 const comeNumero = (s) => { const n = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? n : 0; };
@@ -161,7 +163,7 @@ export function creaScontrino({ ctx, cat, leggiSpesa, listaAttuale, leggiDispens
           h('span', { class: 'sc__testo' }, r.testo),
           netto !== null && h('span', { class: 'sc__prezzo sp__quantita' }, euro(netto)));
         if (r.ignora) {
-          li.replaceChildren(testa,
+          riempi(li, testa,
             h('div', { class: 'sc__azioni' }, badge && h('span', { class: 'md-badge sc__badge' }, badge),
               h('span', { class: 'sp__nota' }, 'Non finisce in dispensa.')),
             h('button', { class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', onClick: () => { r.ignora = false; disegna(); } }, 'Includi di nuovo'));
@@ -173,7 +175,7 @@ export function creaScontrino({ ctx, cat, leggiSpesa, listaAttuale, leggiDispens
           h('span', { class: 'sc__per', 'aria-hidden': 'true' }, '×'),
           campoNumero({ valore: r.grammiPezzo, etichetta: a.ml ? 'ml per pezzo' : 'g per pezzo', onCambio: (n) => { r.grammiPezzo = n; aggiorna(); } }),
           r.peso > 0 && campoNumero({ valore: r.peso, etichetta: a.ml ? 'ml letti' : 'Peso letto (g)', onCambio: (n) => { r.peso = n; aggiorna(); } }));
-        li.replaceChildren(testa,
+        riempi(li, testa,
           h('div', { class: 'sc__azioni' }, badge && h('span', { class: 'md-badge sc__badge' }, badge), totale),
           h('button', {
             class: 'md-btn md-btn--secondario md-btn--blocco sc__alimento', type: 'button', 'aria-label': `Alimento di ${r.testo}: ${a ? a.nome : 'da scegliere'}`,
@@ -237,7 +239,7 @@ export function creaScontrino({ ctx, cat, leggiSpesa, listaAttuale, leggiDispens
     const contenuto = h('div', { class: 'sp__foglio' });
     const disegna = () => {
       const voci = leggiMem().righe.slice().sort((a, b) => a.testo.localeCompare(b.testo, 'it'));
-      contenuto.replaceChildren(
+      riempi(contenuto, 
         h('p', { class: 'sp__nota' }, 'Quando confermi uno scontrino ricordo cosa hai risposto per ogni riga: la prossima volta la riconosco da sola. Qui puoi correggere o far dimenticare una riga.'),
         voci.length
           ? h('ul', { class: 'md-lista' }, voci.map((v) => h('li', { class: 'md-voce sp__voce sc__memoria' },
@@ -258,7 +260,7 @@ export function creaScontrino({ ctx, cat, leggiSpesa, listaAttuale, leggiDispens
       const cuore = h('div', { class: 'sp__foglio' });
       const ridisegna = () => {
         const a = alimentoId ? cat().alimenti.get(alimentoId) : null;
-        cuore.replaceChildren(
+        riempi(cuore, 
           h('p', { class: 'sc__testo' }, v.testo),
           h('div', { class: 'sp__check' }, h('span', { class: 'sp__check-etichetta' }, 'Non è cibo: ignora'),
             interruttore({ acceso: ignora, etichetta: 'Non è cibo: ignora', onCambio: (x) => { ignora = x; ridisegna(); } })),
