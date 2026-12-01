@@ -201,7 +201,7 @@ async function statoPagina(page) {
     });
 
     /* ===== Audit schermate (contrasti, bersagli, a11y) ===== */
-    const SCHERMATE = [['oggi', '#/oggi'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'], ['ricetta', '#/ricette/primi-pasta-zucchine-gamberi'], ['ricetta-nuova', '#/ricette/nuova'],
+    const SCHERMATE = [['oggi', '#/oggi'], ['settimana', '#/settimana'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'], ['ricetta', '#/ricette/primi-pasta-zucchine-gamberi'], ['ricetta-nuova', '#/ricette/nuova'],
       ['spesa-seleziona', '#/spesa'], ['progressi', '#/progressi'], ['impostazioni', '#/impostazioni'], ['importa', '#/importa']];
     await page.goto(base); await semina(page, dati);
     for (const [nome, hash] of SCHERMATE) {
@@ -335,7 +335,7 @@ async function statoPagina(page) {
       await page.goto(base); await semina(page, dati); await page.goto(base + '#/spesa'); await page.waitForSelector('.md-seg');
       const f = flusso(page, 'spesa-3-giorni-2-persone');
       await f.foto('0-seleziona'); await f.foto_intera('0-seleziona');
-      for (const g of ['Lunedì', 'Martedì', 'Mercoledì']) await f.tap(page.locator('button', { hasText: 'Giorno intero' }).nth(['Lunedì', 'Martedì', 'Mercoledì'].indexOf(g)), `Giorno intero ${g}`);
+      for (const g of ['Lunedì', 'Martedì', 'Mercoledì']) await f.tap(page.locator('.sp__giorno-chip').nth(['Lunedì', 'Martedì', 'Mercoledì'].indexOf(g)), `Giorno ${g}`);
       await f.foto('1-selezionati');
       const testoSel = await page.locator('#md-vista').innerText();
       f.m.note = [`persone preselezionate: ${(testoSel.match(/Papà/g) ?? []).length ? 'Papà compare' : 'no'}`];
@@ -531,7 +531,7 @@ async function statoPagina(page) {
       await page.locator('.md-foglio button', { hasText: 'Fine' }).tap(); await page.waitForTimeout(200);
       // g) Spesa: lista, dove si trova la condivisione rispetto alla lunghezza
       await page.locator('.md-seg__opt', { hasText: 'Pasti' }).tap();
-      await page.locator('button', { hasText: 'Giorno intero' }).first().tap(); await page.locator('button:has-text("Genera lista")').tap(); await page.waitForTimeout(500);
+      await page.locator('.sp__giorno-chip').first().tap(); await page.locator('button:has-text("Genera lista")').tap(); await page.waitForTimeout(500);
       ex.condividiY = await page.locator('button[aria-label="Condividi su WhatsApp"]').evaluate((e) => Math.round(e.getBoundingClientRect().top + scrollY));
       ex.spuntaHitArea = await page.locator('.sp__voce .sp__tocco').first().evaluate((e) => { const r = e.getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}`; });
       ex.rigaSpuntaTappabile = await page.evaluate(() => { const li = document.querySelector('.sp__voce'); const r = li.getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width - 60, r.y + r.height / 2); return el?.closest('button') ? 'si' : 'no (solo la casella da 28 px)'; });

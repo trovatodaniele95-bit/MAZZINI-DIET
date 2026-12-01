@@ -1,23 +1,23 @@
 // Spesa (SPEC §6.4): seleziona i pasti (con gli ospiti di ciascuno), genera la lista per reparto, dispensa, condivisione.
-import { generaSpesa, pastiDiGiorniInteri, PERSONE_PREDEFINITE, ordinaReparti, eProdotto, nuovoProdotto, repartiConProdotti, MAX_GRAMMI_PRODOTTO } from './genera.js';
-import { dolciDaDate, dolciDellaSelezione, impostaDolce, impostaPersoneDolce, limitaPersone, testoPersone, MAX_PERSONE_DOLCE } from './dolci.js';
-import { vistaGiorno, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
-import { MAX_OSPITI, ospitiDi, ospitiMassimi, testoOspiti, totaleOspiti, impostaOspiti, conservaOspiti, selezioneConOspiti } from './ospiti.js';
+import { generaSpesa, PERSONE_PREDEFINITE, ordinaReparti, eProdotto, nuovoProdotto, repartiConProdotti, MAX_GRAMMI_PRODOTTO } from './genera.js';
+import { dolciDellaSelezione, testoPersone } from './dolci.js';
+import { testoOspiti, selezioneConOspiti } from './ospiti.js';
+import { giorniOrdinati, chiaveEsclusione, eSelezioneDalPiano, convertiSelezioneVecchia, riepilogoDalPiano, richiestaDalPiano, totaleOspitiRiepilogo } from './dalpiano.js';
 import { creaPacchetto, validaPacchetto, codifica, leggiTestoPacchetto, linkPacchetto, differenze, applicaPacchetto, cosaSiMangia } from './condivisione.js';
 import { vociDaArchiviare, leggiImporto, archiviaSpesa, totaliPerMese, vociFrequenti, selezioneDaSpesa } from './storico.js';
 import { intervalloScarico, consumiDaDiario, scaricaDispensa, vociPerDispensa, sommaInDispensa } from './dispensa.js';
 import { testoWhatsApp, linkWhatsApp, descrizioneVoce, descrizioneProdotto } from './testo.js';
-import { GIORNI, NOMI_GIORNI, formattaData, giornoSettimana } from '../nucleo/date.js';
+import { GIORNI, NOMI_GIORNI, formattaData, giornoSettimana, aggiungiGiorni } from '../nucleo/date.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { kcalMantenimento } from '../salute/mantenimento.js';
 import { iconaCasa, iconaAltro } from './icone.js';
-import { SCORCIATOIE, dateScorciatoia, tipoPrevisto, selezioneDaDate, pastiDaSettimana } from './selezione.js';
+import { SCORCIATOIE, dateScorciatoia } from './selezione.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
 
 export const titolo = 'Spesa';
 
 const SELEZIONE_PREDEFINITA = {
-  pasti: [], tipi: {}, persone: ['daniele'], includiFissi: true, dolci: [],
+  giorni: [], esclusi: [], persone: ['daniele'], includiFissi: true,
 };
 const SPESA_PREDEFINITA = { selezione: SELEZIONE_PREDEFINITA, spuntati: [], vociManuali: [], ricorrenti: [], ultimoScarico: null };
 
@@ -25,17 +25,27 @@ const leggiPersone = (store) => {
   const p = store.leggi('persone', PERSONE_PREDEFINITE);
   return Array.isArray(p) && p.length ? p : PERSONE_PREDEFINITE;
 };
-/** La spesa salvata; una selezione ancora con le "persone scelte" (dati non migrati) diventa subito ospiti per pasto. */
+/** La spesa salvata, con i valori predefiniti per ciò che manca. */
 const leggiSpesa = (store) => {
   const s = store.leggi('spesa', SPESA_PREDEFINITA);
-  const grezza = { ...SELEZIONE_PREDEFINITA, ...(s?.selezione ?? {}) };
-  const conOspiti = Array.isArray(grezza.persone) && grezza.persone.length <= 1 ? grezza : selezioneConOspiti(grezza, leggiPersone(store));
-  // Una selezione vecchia con un solo dolce per tutti i giorni (includiDolce, dolceId) diventa un dolce per ciascun giorno scelto.
-  const { includiDolce, dolceId, ...resto } = conOspiti;
-  void includiDolce; void dolceId;
-  const selezione = { ...resto, dolci: dolciDellaSelezione(conOspiti) };
-  return { ...SPESA_PREDEFINITA, ...s, selezione };
+  return { ...SPESA_PREDEFINITA, ...s, selezione: { ...SELEZIONE_PREDEFINITA, ...(s?.selezione ?? {}) } };
 };
+/**
+ * Una selezione salvata col modo di prima (pasti scelti per nome del giorno) diventa una scelta di giorni: le ricette, il tipo, il dolce e
+ * gli ospiti che aveva scelto passano nel piano della settimana delle prossime date con quei nomi. Si fa una volta, all'apertura.
+ * Restituisce true se ha convertito qualcosa.
+ */
+function convertiSpesaVecchia(store, oggi) {
+  const s = store.leggi('spesa', null);
+  if (!s?.selezione || eSelezioneDalPiano(s.selezione)) return false;
+  let sel = s.selezione;
+  const persone = store.leggi('persone', PERSONE_PREDEFINITE);
+  if (Array.isArray(sel.persone) && sel.persone.length > 1) sel = selezioneConOspiti(sel, Array.isArray(persone) && persone.length ? persone : PERSONE_PREDEFINITE);
+  const r = convertiSelezioneVecchia({ ...sel, dolci: dolciDellaSelezione(sel) }, store.leggi('pianoSettimana', {}), oggi);
+  store.scrivi('spesa', { ...s, selezione: r.selezione });
+  if (r.selezione.giorni.length) store.scrivi('pianoSettimana', r.piano);
+  return true;
+}
 const leggiDispensa = (store) => {
   const d = store.leggi('dispensa', []);
   return Array.isArray(d) ? d : [];
@@ -48,7 +58,8 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   const { store } = ctx;
   const cat = () => ctx.catalogo;
 
-  let scheda = leggiSpesa(store).selezione.pasti.length || leggiSpesa(store).selezione.dolci.length ? 'lista' : 'seleziona';
+  convertiSpesaVecchia(store, ctx.oggiISO());
+  let scheda = leggiSpesa(store).selezione.giorni.length ? 'lista' : 'seleziona';
   const radice = h('div', { class: 'sp' });
   const corpo = h('div', { class: 'sp__corpo' });
   contenitore.append(radice);
@@ -87,11 +98,10 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const voce = (titolo, dettaglio, onClick) => h('li', {}, h('button', { class: 'md-voce sp__menu-voce', type: 'button', onClick },
       h('span', { class: 'md-voce__corpo' }, h('span', { class: 'sp__menu-titolo' }, titolo), h('span', { class: 'md-voce__dettaglio' }, dettaglio)), icona('avanti')));
     const menu = h('div', { class: 'sp__foglio' }, h('ul', { class: 'md-lista' },
-      voce('Ospiti su più pasti', 'Aggiungi persone a una serie di pasti', () => { f.chiudi(); apriOspitiMultipli(); }),
       voce('Condivisione e storico', 'Invia la settimana, spese passate, voci ricorrenti', () => { f.chiudi(); apriSotto('Condivisione e storico', schedaAltro); })));
     const f = apriFoglio({ titolo: 'Spesa', contenuto: menu, fine: 'Chiudi' });
   }
-  const pulsanteAltro = h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', id: 'sp-altro', 'aria-label': 'Altro: ospiti, condivisione e storico', onClick: apriMenuAltro }, iconaAltro());
+  const pulsanteAltro = h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', id: 'sp-altro', 'aria-label': 'Altro: condivisione e storico', onClick: apriMenuAltro }, iconaAltro());
   document.getElementById('md-header-azioni')?.prepend(pulsanteAltro);
   /** Passa a un'altra scheda aggiornando anche il controllo segmentato. */
   function vaiA(nuova) {
@@ -101,175 +111,114 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     disegnaCorpo(true);
   }
 
-  /* ---------- Seleziona ---------- */
-  const trovaRiga = (g) => cat().menu?.giorni?.find((x) => x.giorno === g);
-  const ricettaDi = (g, pasto, opz) => trovaRiga(g)?.[pasto]?.[opz];
-  const opzioniPasto = (g, pasto) => (trovaRiga(g)?.[pasto] ?? []).length;
+  /* ---------- Seleziona (Spesa dal piano, S1) ---------- */
+  // Qui si scelgono solo i giorni: pasti, dolci, tipo e ospiti arrivano dalla Settimana (stessa precedenza di Oggi).
+  const dati = () => ({
+    catalogo: cat(), diario: store.leggi('diario', {}), pianoSettimana: store.leggi('pianoSettimana', {}),
+    opzioniDi: (iso) => opzioniVista(store, iso),
+  });
+  const GIORNI_VISIBILI = 14;
+  const dateFinestra = () => Array.from({ length: GIORNI_VISIBILI }, (_, i) => aggiungiGiorni(ctx.oggiISO(), i));
+  const nomeGiorno = (iso) => `${NOMI_GIORNI[GIORNI.indexOf(giornoSettimana(iso))]} ${formattaData(iso, 'giorno-mese')}`;
 
   function schedaSeleziona() {
     const spesa = leggiSpesa(store);
     const sel = spesa.selezione;
     if (!cat().menu?.giorni?.length) return vuoto({ icona: 'info', testo: 'Il menù non è disponibile.' });
-    const scelto = (g, pasto) => sel.pasti.find((p) => p.giorno === g && p.pasto === pasto);
+    const oggi = ctx.oggiISO();
+    const scelti = new Set(giorniOrdinati(sel.giorni).filter((d) => d >= oggi));
+    const esclusi = new Set(sel.esclusi ?? []);
+    const riepilogo = riepilogoDalPiano(dati(), [...scelti], [...esclusi]);
+    const perData = new Map(riepilogo.map((g) => [g.data, g]));
 
-    const impostaPasto = (g, pasto, ricettaId) => aggiornaSel((s) => {
-      const altri = s.pasti.filter((p) => !(p.giorno === g && p.pasto === pasto));
-      const attuale = s.pasti.find((p) => p.giorno === g && p.pasto === pasto);
-      s.pasti = ricettaId && attuale?.ricettaId !== ricettaId ? [...altri, { giorno: g, pasto, ricettaId, ...(ospitiDi(attuale) ? { ospiti: ospitiDi(attuale) } : {}) }] : altri;
-      return s;
-    });
-
-    /** Ospiti di un pasto scelto: "Aggiungi persona", poi − N ospiti + (0–12). Ogni ospite mangia una porzione come la tua. */
-    const rigaOspiti = (g, pasto, i, scelta) => h('div', { class: 'sp__ospiti-riga' },
-      controlloOspiti({
-        n: ospitiDi(scelta), focus: `ospiti-${g}-${pasto}`, nome: `${pasto} di ${NOMI_GIORNI[i].toLowerCase()}`,
-        onCambio: (n) => { aggiornaSel((x) => ({ ...x, pasti: impostaOspiti(x.pasti, [{ giorno: g, pasto }], n) })); disegnaCorpo(); },
-      }));
-
-    /** Dolce del giorno: interruttore, scelta tra tutti i dolci con le kcal e quante persone lo mangiano (1 = solo tu). */
-    const dolceDi = (g) => sel.dolci.find((d) => d.giorno === g);
-    // Dolce di una data: diario > piano della settimana > predefinito; null = "Nessun dolce" quel giorno.
-    const dolceDellaData = (iso) => vistaGiorno(cat(), store.leggi('diario', {}), iso, opzioniVista(store, iso)).scelte.dolce ?? null;
-    const dolcePrevisto = (g) => {
-      const iso = dateScorciatoia(ctx.oggiISO(), 'settimana').find((d) => giornoSettimana(d) === g);
-      return (iso ? dolceDellaData(iso) : null) ?? (cat().piano.dolci.find((d) => d.predefinito) ?? cat().piano.dolci[0])?.id ?? null;
-    };
-    const rigaDolce = (g, i) => {
-      const d = dolceDi(g);
-      const nome = NOMI_GIORNI[i].toLowerCase();
-      const interruttore = h('button', {
-        class: 'md-chip sp__dolce-chip' + (d ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(!!d), 'aria-label': `Dolce di ${nome}`,
-        onClick: () => { aggiornaSel((s) => ({ ...s, dolci: impostaDolce(dolciDellaSelezione(s), g, d ? null : dolcePrevisto(g)) })); disegnaCorpo(); },
-      }, 'Dolce');
-      if (!d) return h('div', { class: 'sp__dolce-riga' }, interruttore);
-      const scelta = h('select', {
-        class: 'md-campo sp__dolce', 'aria-label': `Dolce di ${nome}`,
-        onChange: (e) => { aggiornaSel((s) => ({ ...s, dolci: impostaDolce(dolciDellaSelezione(s), g, e.target.value) })); disegnaCorpo(); },
-      }, dolciSceglibili(cat()).map((x) => h('option', { value: x.id, selected: x.id === d.dolceId }, etichettaDolce(x))));
-      const cambiaPersone = (n) => { aggiornaSel((s) => ({ ...s, dolci: impostaPersoneDolce(dolciDellaSelezione(s), g, n) })); disegnaCorpo(); };
-      return h('div', { class: 'sp__dolce-riga' }, interruttore, scelta,
-        h('div', { class: 'sp__ospiti sp__dolce-persone', role: 'group', 'aria-label': `Persone per il dolce di ${nome}` },
-          h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'aria-label': 'Una persona in meno', disabled: d.persone <= 1, onClick: () => cambiaPersone(d.persone - 1) }, '−'),
-          h('span', { class: 'sp__ospiti-valore', 'aria-live': 'polite' }, testoPersone(d.persone)),
-          h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'aria-label': 'Una persona in più', disabled: d.persone >= MAX_PERSONE_DOLCE, onClick: () => cambiaPersone(d.persone + 1) }, '+')));
-    };
-
-    const righe = GIORNI.map((g, i) => {
-      const pr = scelto(g, 'pranzo');
-      const ce = scelto(g, 'cena');
-      const intero = !!pr && !!ce;
-      const bottoniAB = (pasto) => [0, 1].filter((o) => o < opzioniPasto(g, pasto)).map((o) => {
-        const attivo = scelto(g, pasto)?.ricettaId === ricettaDi(g, pasto, o);
-        return h('button', {
-          class: 'md-chip sp__ab' + (attivo ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(attivo),
-          'aria-label': `${NOMI_GIORNI[i]}, ${pasto}, opzione ${o ? 'B' : 'A'}`,
-          onClick: () => { impostaPasto(g, pasto, ricettaDi(g, pasto, o)); disegnaCorpo(); },
-        }, o ? 'B' : 'A');
-      });
-      return h('div', { class: 'md-card sp__giorno' },
-        h('div', { class: 'sp__giorno-testa' },
-          h('strong', {}, NOMI_GIORNI[i]),
-          segmentato({
-            opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }],
-            valore: sel.tipi[g] ?? 'OFF', etichetta: `Tipo di giorno, ${NOMI_GIORNI[i]}`,
-            onCambio: (v) => aggiornaSel((s) => ({ ...s, tipi: { ...s.tipi, [g]: v } })),
-          }),
-          h('button', {
-            class: 'md-chip' + (intero ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(intero),
-            onClick: () => {
-              aggiornaSel((s) => {
-                const resto = s.pasti.filter((p) => p.giorno !== g);
-                s.pasti = intero ? resto : [...resto, ...conservaOspiti(pastiDiGiorniInteri(cat(), [g], 0), s.pasti)];
-                return s;
-              });
-              disegnaCorpo();
-            },
-          }, 'Giorno intero')),
-        h('div', { class: 'sp__pasti' },
-          h('span', { class: 'sp__etichetta' }, 'Pranzo'), h('div', { class: 'sp__ab-gruppo' }, bottoniAB('pranzo')),
-          pr && rigaOspiti(g, 'pranzo', i, pr),
-          h('span', { class: 'sp__etichetta' }, 'Cena'), h('div', { class: 'sp__ab-gruppo' }, bottoniAB('cena')),
-          ce && rigaOspiti(g, 'cena', i, ce)),
-        rigaDolce(g, i),
-        (pr || ce) && h('p', { class: 'sp__nomi' },
-          [pr, ce].filter(Boolean).map((p) => cat().ricette.get(p.ricettaId)?.nome ?? p.ricettaId).join(' · ')));
-    });
-
-    const principale = leggiPersone(store).find((p) => p.principale);
-    const check = (testo, attivo, onCambio, extra) => h('div', { class: 'sp__check' },
-      h('span', { class: 'sp__check-etichetta' }, testo, extra), ui.interruttore({ acceso: attivo, etichetta: testo, onCambio }));
-    const datiGiorni = () => ({
-      diario: store.leggi('diario', {}), pianoSettimana: store.leggi('pianoSettimana', {}), giorniOnAbituali: store.leggi('giorniOnAbituali', null),
-    });
-    const applicaScorciatoia = (date, opzione = 0) => {
-      const dati = datiGiorni();
-      const { pasti, tipi } = selezioneDaDate(cat(), date, (d) => tipoPrevisto(d, dati), opzione);
-      const dolci = dolciDaDate(date, pasti.map((p) => p.giorno), dolceDellaData);
-      aggiornaSel((s) => ({ ...s, pasti: conservaOspiti(pasti, s.pasti), tipi: { ...s.tipi, ...tipi }, dolci }));
+    const imposta = (giorni) => { aggiornaSel((s) => ({ ...s, giorni: giorniOrdinati(giorni) })); disegnaCorpo(); };
+    const alterna = (d) => imposta(scelti.has(d) ? [...scelti].filter((x) => x !== d) : [...scelti, d]);
+    const escludi = (d, slot, escludiOra) => {
+      const k = chiaveEsclusione(d, slot);
+      aggiornaSel((s) => ({ ...s, esclusi: [...(s.esclusi ?? []).filter((x) => x !== k), ...(escludiOra ? [k] : [])] }));
       disegnaCorpo();
     };
-    const dallaSettimana = pastiDaSettimana({ catalogo: cat(), pianoSettimana: store.leggi('pianoSettimana', {}), giorniOnAbituali: store.leggi('giorniOnAbituali', null), date: dateScorciatoia(ctx.oggiISO(), 'settimana') });
-    const scorciatoie = h('div', { class: 'sp__scorciatoie', role: 'group', 'aria-label': 'Scelta rapida dei giorni' },
-      SCORCIATOIE.map((c) => h('button', {
-        class: 'md-chip sp__scorc', type: 'button', onClick: () => applicaScorciatoia(dateScorciatoia(ctx.oggiISO(), c.id)),
-      }, c.etichetta)),
-      dallaSettimana && h('button', {
-        class: 'md-chip sp__scorc', type: 'button',
-        onClick: () => {
-          const dolci = dolciDaDate(dateScorciatoia(ctx.oggiISO(), 'settimana'), dallaSettimana.pasti.map((p) => p.giorno), dolceDellaData);
-          aggiornaSel((s) => ({ ...s, pasti: conservaOspiti(dallaSettimana.pasti, s.pasti), tipi: { ...s.tipi, ...dallaSettimana.tipi }, dolci })); disegnaCorpo();
-        },
-      }, 'Dalla settimana'),
-      sel.pasti.length > 0 && h('button', { class: 'md-chip sp__scorc', type: 'button', onClick: apriOspitiMultipli }, 'Ospiti su più pasti'),
-      (sel.pasti.length > 0 || sel.dolci.length > 0) && h('button', {
-        class: 'md-chip sp__scorc sp__scorc--azzera', type: 'button',
-        onClick: () => { aggiornaSel((s) => ({ ...s, pasti: [], dolci: [] })); disegnaCorpo(); },
-      }, 'Azzera'));
 
-    const giorniScelti = new Set([...sel.pasti.map((p) => p.giorno), ...sel.dolci.map((d) => d.giorno)]).size;
-    const conOspiti = totaleOspiti(sel.pasti) > 0;
-    const etichettaGenera = giorniScelti
-      ? `Genera lista (${giorniScelti} ${giorniScelti === 1 ? 'giorno' : 'giorni'}${conOspiti ? ', con ospiti' : ''})`
-      : 'Genera lista';
+    const scorciatoie = h('div', { class: 'sp__scorciatoie', role: 'group', 'aria-label': 'Scelta rapida dei giorni' },
+      SCORCIATOIE.map((c) => h('button', { class: 'md-chip sp__scorc', type: 'button', onClick: () => imposta(dateScorciatoia(oggi, c.id)) }, c.etichetta)),
+      scelti.size > 0 && h('button', { class: 'md-chip sp__scorc sp__scorc--azzera', type: 'button', onClick: () => imposta([]) }, 'Azzera'));
+
+    const rigaInclusione = (d, slot, titolo, nome, dettaglio, fuori, incluso) => h('div', { class: 'sp__incl' },
+      h('div', { class: 'sp__incl-testo' },
+        h('span', { class: 'sp__etichetta' }, titolo),
+        h('span', { class: 'sp__incl-nome' }, nome),
+        dettaglio && h('span', { class: 'sp__nota' }, dettaglio)),
+      fuori
+        ? h('span', { class: 'md-badge sp__fuori' }, 'Fuori casa')
+        : interruttore({ acceso: incluso, etichetta: `${titolo} di ${nomeGiorno(d)} nella lista`, onCambio: (v) => escludi(d, slot, !v) }));
+
+    const giorno = (d) => {
+      const attivo = scelti.has(d);
+      const g = perData.get(d);
+      const testa = h('button', {
+        class: 'md-chip sp__giorno-chip' + (attivo ? ' md-chip--attivo' : ''), type: 'button', 'aria-pressed': String(attivo),
+        'aria-label': `${nomeGiorno(d)}${d === oggi ? ', oggi' : ''}`, onClick: () => alterna(d),
+      }, d === oggi ? `Oggi · ${formattaData(d, 'giorno-mese')}` : nomeGiorno(d));
+      if (!attivo || !g) return h('div', { class: 'md-card sp__giorno sp__giorno--spento', dataset: { data: d } }, h('div', { class: 'sp__giorno-testa' }, testa));
+      return h('div', { class: 'md-card sp__giorno', dataset: { data: d } },
+        h('div', { class: 'sp__giorno-testa' }, testa, h('span', { class: `md-badge md-badge--${g.tipo === 'ON' ? 'on' : 'off'}` }, g.tipo)),
+        ...g.pasti.map((p) => rigaInclusione(d, p.slot, p.slot === 'pranzo' ? 'Pranzo' : 'Cena', p.nome,
+          p.ospiti > 0 ? `${testoOspiti(p.ospiti)} (dal piano)` : null, p.fuori, !p.escluso)),
+        g.dolce && rigaInclusione(d, 'dolce', 'Dolce', g.dolce.nome,
+          g.dolce.ospiti > 0 ? `${testoPersone(g.dolce.persone)} (dal piano)` : null, false, !g.dolce.escluso),
+        !g.pasti.length && !g.dolce && h('p', { class: 'sp__nota' }, 'Nessun pasto previsto in questo giorno.'));
+    };
+
+    const totOspiti = totaleOspitiRiepilogo(riepilogo);
+    const nGiorni = scelti.size;
+    const etichettaGenera = nGiorni ? `Genera lista (${nGiorni} ${nGiorni === 1 ? 'giorno' : 'giorni'}${totOspiti ? ', con ospiti' : ''})` : 'Genera lista';
+    const principale = leggiPersone(store).find((p) => p.principale);
+    const check = (testo, attivo, onCambio) => h('div', { class: 'sp__check' }, h('span', { class: 'sp__check-etichetta' }, testo), ui.interruttore({ acceso: attivo, etichetta: testo, onCambio }));
 
     return h('div', { class: 'sp__sezione' },
-      h('h2', { class: 'sp__reparto-titolo' }, 'Giorni e pasti'),
+      h('h2', { class: 'sp__reparto-titolo' }, 'Giorni'),
+      h('p', { class: 'sp__nota' }, 'Scegli i giorni: pasti, dolci e ospiti arrivano dalla Settimana. Con l\'interruttore togli un pasto dalla lista.'),
       scorciatoie,
-      ...righe,
+      riepilogo.length > 0 && h('div', { class: 'md-card sp__ospiti-riepilogo', 'aria-live': 'polite' },
+        h('span', {}, totOspiti > 0 ? `Ospiti: ${totOspiti} ${totOspiti === 1 ? 'porzione in più' : 'porzioni in più'} sui pasti scelti` : 'Nessun ospite programmato sui giorni scelti'),
+        h('a', { class: 'md-btn md-btn--fantasma sp__modifica-sett', href: '#/settimana' }, 'Modifica nella Settimana')),
+      ...dateFinestra().map(giorno),
       h('h2', { class: 'sp__reparto-titolo' }, 'Opzioni della lista'),
       h('div', { class: 'md-card sp__opzioni' },
         check(`Pasti fissi di ${principale?.nome ?? 'chi segue il piano'} (colazione, shake, caffè)`, sel.includiFissi,
-          (v) => aggiornaSel((s) => ({ ...s, includiFissi: v })))),
+          (v) => aggiornaSel((x) => ({ ...x, includiFissi: v })))),
       h('div', { class: 'md-vetro sp__barra-fissa' },
         h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: genera }, etichettaGenera)));
   }
 
-  /** Mantenimento per giorno della settimana (lun…dom) nei prossimi 7 giorni: entra nelle porzioni come in Oggi (W2). */
-  function kcalExtraSettimana() {
+  /** Mantenimento per data (kcal che entrano nelle porzioni come in Oggi, W2). */
+  function kcalExtraGiorni(giorni) {
     const mant = store.leggi('mantenimento', null);
-    const out = {};
-    for (const d of dateScorciatoia(ctx.oggiISO(), 'settimana')) out[giornoSettimana(d)] = kcalMantenimento(mant, d);
-    return out;
+    return Object.fromEntries(giorni.map((d) => [d, kcalMantenimento(mant, d)]));
   }
 
   function richiestaCorrente() {
     const sel = leggiSpesa(store).selezione;
-    // Chi mangia è sempre la persona principale; gli altri sono gli ospiti di ogni pasto (`ospiti` in `sel.pasti`).
+    // Chi mangia è sempre la persona principale; gli altri sono gli ospiti di ogni pasto (programmati nella Settimana).
     const tutte = leggiPersone(store);
     const persone = [tutte.find((p) => p.principale) ?? tutte[0]];
+    const giorni = giorniOrdinati(sel.giorni).filter((d) => d >= ctx.oggiISO());
+    const riepilogo = riepilogoDalPiano(dati(), giorni, sel.esclusi ?? []);
+    const dalPiano = richiestaDalPiano(riepilogo);
+    const imp = store.leggi('impostazioni', {});
     return {
-      pasti: sel.pasti.filter((p) => cat().ricette.has(p.ricettaId)), tipi: sel.tipi, persone,
-      includiFissi: sel.includiFissi, dolci: sel.dolci.filter((d) => cat().piano.dolci.some((x) => x.id === d.dolceId)),
-      dispensa: leggiDispensa(store), ordineReparti: store.leggi('impostazioni', {})?.ordineReparti ?? null,
-      aggiustamentoKcal: Number(store.leggi('impostazioni', {})?.aggiustamentoKcal) || 0,
-      kcalExtra: kcalExtraSettimana(),
-      cenaON: store.leggi('impostazioni', {})?.cenaON === 'scalata' ? 'scalata' : 'piano',
+      pasti: dalPiano.pasti.filter((p) => cat().ricette.has(p.ricettaId)), tipi: dalPiano.tipi, persone, giorni: dalPiano.giorni,
+      includiFissi: sel.includiFissi, dolci: dalPiano.dolci.filter((d) => cat().piano.dolci.some((x) => x.id === d.dolceId)),
+      dispensa: leggiDispensa(store), ordineReparti: imp?.ordineReparti ?? null,
+      aggiustamentoKcal: Number(imp?.aggiustamentoKcal) || 0,
+      kcalExtra: kcalExtraGiorni(giorni),
+      cenaON: imp?.cenaON === 'scalata' ? 'scalata' : 'piano',
     };
   }
 
   function genera() {
     const r = richiestaCorrente();
-    if (!r.pasti.length && !r.dolci.length) { toast('Scegli almeno un pasto o un dolce.', { tipo: 'attenzione' }); return; }
+    if (!r.pasti.length && !r.dolci.length) { toast('Scegli almeno un giorno con un pasto o un dolce.', { tipo: 'attenzione' }); return; }
     const lista = generaSpesa(cat(), r);
     const ids = new Set(lista.reparti.flatMap((x) => x.voci.map((v) => v.alimentoId)));
     aggiornaSpesa((s) => {
@@ -284,9 +233,10 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
   /* ---------- Lista ---------- */
   function titoloLista(r) {
-    const giorni = GIORNI.filter((g) => r.pasti.some((p) => p.giorno === g) || r.dolci.some((d) => d.giorno === g));
-    const nomi = giorni.map((g) => g.charAt(0).toUpperCase() + g.slice(1)).join(', ');
-    const n = totaleOspiti(r.pasti);
+    const giorni = r.giorni ?? [];
+    const nomi = giorni.length > 3 ? `${giorni.length} giorni (${formattaData(giorni[0], 'giorno-mese')} – ${formattaData(giorni[giorni.length - 1], 'giorno-mese')})`
+      : giorni.map((d) => formattaData(d, 'breve')).join(', ');
+    const n = r.pasti.reduce((t, p) => t + (p.ospiti ?? 0), 0);
     return n > 0 ? `${nomi} · ${n} ${n === 1 ? 'porzione' : 'porzioni'} per ospiti` : nomi;
   }
 
@@ -399,7 +349,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       ctx.annullabile(['storicoSpese', 'spesa', 'dispensa'], () => {
         store.scrivi('storicoSpese', archiviaSpesa(store.leggi('storicoSpese', []), { data: ctx.oggiISO(), voci, totale, selezione: spesa.selezione }));
         if (aggiunti.length) store.scrivi('dispensa', nuova);
-        aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], selezione: { ...x.selezione, pasti: [], dolci: [] } }));
+        aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], selezione: { ...x.selezione, giorni: [], esclusi: [] } }));
       }, aggiunti.length ? `Spesa archiviata, ${aggiunti.length} ${aggiunti.length === 1 ? 'alimento' : 'alimenti'} in dispensa` : 'Spesa archiviata nello storico');
       disegnaCorpo();
     };
@@ -640,93 +590,6 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     });
   }
 
-  /* ---------- Ospiti ---------- */
-  /**
-   * Controllo degli ospiti di un pasto: "Aggiungi persona" a 0, poi − N ospiti + (0–12). Pulsanti da 44 px.
-   * `soloContatore`: sempre il contatore (anche a 0), per il foglio degli ospiti su più pasti.
-   */
-  function controlloOspiti({ n, onCambio, focus, nome, soloContatore = false }) {
-    const cambia = (d) => onCambio(Math.min(MAX_OSPITI, Math.max(0, n + d)));
-    if (n === 0 && !soloContatore) {
-      return h('button', {
-        class: 'md-btn md-btn--secondario sp__ospiti-aggiungi', type: 'button', 'data-focus': focus,
-        'aria-label': `Aggiungi persona, ${nome}`, onClick: () => cambia(1),
-      }, icona('aggiungi'), ' Aggiungi persona');
-    }
-    return h('div', { class: 'sp__ospiti', role: 'group', 'aria-label': `Ospiti, ${nome}` },
-      h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'data-focus': focus + '-meno', 'aria-label': 'Togli un ospite', disabled: n <= 0, onClick: () => cambia(-1) }, '−'),
-      h('span', { class: 'sp__ospiti-valore', 'aria-live': 'polite' }, testoOspiti(n)),
-      h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'data-focus': focus, 'aria-label': 'Aggiungi un ospite', disabled: n >= MAX_OSPITI, onClick: () => cambia(1) }, '+'));
-  }
-
-  /** Foglio "Ospiti su più pasti": caselle sui pasti scelti, un contatore, "Applica" (il numero sostituisce quello di ciascun pasto). */
-  function apriOspitiMultipli() {
-    const pasti = leggiSpesa(store).selezione.pasti;
-    const chiave = (p) => `${p.giorno}-${p.pasto}`;
-    const ordinati = GIORNI.flatMap((g) => ['pranzo', 'cena'].map((pasto) => pasti.find((p) => p.giorno === g && p.pasto === pasto)).filter(Boolean));
-    if (!ordinati.length) { toast('Scegli prima i pasti: gli ospiti si aggiungono ai pasti scelti.', { tipo: 'info' }); return; }
-    const scelti = new Set();
-    let n = Math.max(1, ospitiMassimi(ordinati));
-    let toccato = false;
-    const contatore = h('div', { class: 'sp__ospiti-multi' });
-    const disegnaContatore = (conFocus = false) => {
-      contatore.replaceChildren(controlloOspiti({
-        n, soloContatore: true, focus: 'ospiti-multi', nome: 'pasti spuntati',
-        onCambio: (x) => { n = x; toccato = true; disegnaContatore(true); },
-      }));
-      if (conFocus) contatore.querySelector('[data-focus="ospiti-multi"]')?.focus();
-    };
-    disegnaContatore();
-    const stato = h('p', { class: 'sp__nota', 'aria-live': 'polite' });
-    const tutti = h('input', { type: 'checkbox', 'aria-label': 'Tutti i pasti' });
-    const aggiornaStato = () => {
-      stato.textContent = scelti.size ? `${scelti.size} ${scelti.size === 1 ? 'pasto spuntato' : 'pasti spuntati'}` : 'Spunta i pasti a cui aggiungere gli ospiti.';
-    };
-    aggiornaStato();
-    const caselle = ordinati.map((p) => {
-      const input = h('input', {
-        type: 'checkbox',
-        onChange: (e) => {
-          toccato = true;
-          if (e.target.checked) scelti.add(chiave(p)); else scelti.delete(chiave(p));
-          tutti.checked = scelti.size === ordinati.length;
-          aggiornaStato();
-        },
-      });
-      const attuali = ospitiDi(p);
-      return h('label', { class: 'sp__check sp__check--pasto' }, input,
-        h('span', { class: 'sp__check-testo' },
-          h('strong', {}, `${NOMI_GIORNI[GIORNI.indexOf(p.giorno)]} · ${p.pasto === 'pranzo' ? 'pranzo' : 'cena'}`),
-          h('span', { class: 'sp__nota' }, (cat().ricette.get(p.ricettaId)?.nome ?? p.ricettaId) + (attuali ? ` · ora ${testoOspiti(attuali)}` : ''))));
-    });
-    tutti.addEventListener('change', () => {
-      toccato = true;
-      scelti.clear();
-      if (tutti.checked) for (const p of ordinati) scelti.add(chiave(p));
-      for (const [i, c] of caselle.entries()) c.querySelector('input').checked = scelti.has(chiave(ordinati[i]));
-      aggiornaStato();
-    });
-    const applica = ({ chiudi }) => {
-      if (!scelti.size) { toast('Spunta almeno un pasto.', { tipo: 'attenzione' }); return; }
-      const chiavi = ordinati.filter((p) => scelti.has(chiave(p))).map((p) => ({ giorno: p.giorno, pasto: p.pasto }));
-      aggiornaSel((x) => ({ ...x, pasti: impostaOspiti(x.pasti, chiavi, n) }));
-      chiudi();
-      disegnaCorpo();
-      const su = `${chiavi.length} ${chiavi.length === 1 ? 'pasto' : 'pasti'}`;
-      toast(n > 0 ? `${testoOspiti(n)} su ${su}` : `Ospiti tolti da ${su}`, { tipo: 'ok' });
-    };
-    apriFoglio({
-      titolo: 'Ospiti su più pasti',
-      azione: { etichetta: 'Applica', onClick: applica },
-      daSalvare: () => toccato,
-      contenuto: h('div', { class: 'sp__foglio' },
-        h('p', { class: 'sp__nota' }, 'Ogni ospite mangia una porzione come la tua. Il numero scelto sostituisce quello già presente sui pasti spuntati (0 li toglie).'),
-        contatore, stato,
-        h('label', { class: 'sp__check' }, tutti, h('span', {}, 'Tutti i pasti')),
-        h('div', { class: 'sp__pasti-elenco' }, caselle)),
-    });
-  }
-
   /* ---------- Altro: voci ricorrenti, storico, condivisione ---------- */
   function schedaAltro() {
     return h('div', { class: 'sp__sezione' }, sezioneCondivisione(), sezioneStorico(), sezioneRicorrenti());
@@ -737,20 +600,20 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
   async function inviaPacchetto(comeFile = false) {
     const p = creaPacchetto(datiLocali(), { oggi: ctx.oggiISO() });
-    if (!p.selezione.pasti.length && !p.vociManuali.length && !Object.keys(p.pianoSettimana).length) {
-      toast('Scegli prima i pasti della settimana.', { tipo: 'attenzione' }); return;
+    if (!p.selezione.pasti.length && !p.selezione.giorni?.length && !p.vociManuali.length && !Object.keys(p.pianoSettimana).length) {
+      toast('Scegli prima i giorni della spesa.', { tipo: 'attenzione' }); return;
     }
     try {
       if (comeFile) {
-        const file = new File([JSON.stringify(p)], 'settimana-mazzini.json', { type: 'application/json' });
-        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Settimana Mazzini Diet' }); return; }
+        const file = new File([JSON.stringify(p)], 'settimana-diet.json', { type: 'application/json' });
+        if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], title: 'Settimana Diet' }); return; }
         const url = URL.createObjectURL(file);
-        const a = h('a', { href: url, download: 'settimana-mazzini.json' });
+        const a = h('a', { href: url, download: 'settimana-diet.json' });
         document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
         return;
       }
       const link = linkPacchetto(location.origin + location.pathname, await codifica(p));
-      const testo = `La settimana di Mazzini Diet: apri il link dall'app per importarla.\n${link}`;
+      const testo = `La settimana di Diet: apri il link dall'app per importarla.\n${link}`;
       if (navigator.share) { await navigator.share({ text: testo }); return; }
       await navigator.clipboard.writeText(testo);
       toast('Link copiato: incollalo in un messaggio.', { tipo: 'ok' });
@@ -786,8 +649,9 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
               store.scrivi('persone', nuovi.persone);
               store.scrivi('spesa', nuovi.spesa);
               if (Object.keys(pacchetto.pianoSettimana).length) store.scrivi('pianoSettimana', nuovi.pianoSettimana);
+              convertiSpesaVecchia(store, ctx.oggiISO()); // pacchetto di una versione precedente: i pasti passano nel piano
             }, 'Settimana importata');
-            vaiA(pacchetto.selezione.pasti.length ? 'lista' : 'altro');
+            vaiA(pacchetto.selezione.pasti.length || pacchetto.selezione.giorni?.length ? 'lista' : 'altro');
           },
         }, 'Importa'))),
     });
@@ -834,7 +698,12 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const ricompra = (voce) => {
       const sel = selezioneDaSpesa(voce);
       if (!sel) { toast('Questa spesa non ha una selezione da riusare.', { tipo: 'info' }); return; }
-      ctx.annullabile(['spesa'], () => aggiornaSpesa((x) => ({ ...x, spuntati: [], selezione: { ...SELEZIONE_PREDEFINITA, ...sel } })), 'Selezione ripresa dalla spesa del ' + formattaData(voce.data, 'giorno-mese'));
+      const oggi = ctx.oggiISO();
+      if (eSelezioneDalPiano(sel) && !sel.giorni.some((d) => d >= oggi)) { toast('I giorni di quella spesa sono passati: scegli i giorni nella scheda Pasti.', { tipo: 'info' }); return; }
+      ctx.annullabile(['spesa', 'pianoSettimana'], () => {
+        aggiornaSpesa((x) => ({ ...x, spuntati: [], selezione: { ...SELEZIONE_PREDEFINITA, ...sel, ...(eSelezioneDalPiano(sel) ? { giorni: sel.giorni.filter((d) => d >= oggi) } : {}) } }));
+        convertiSpesaVecchia(store, oggi); // una selezione di prima (pasti per nome del giorno) passa nel piano della settimana
+      }, 'Selezione ripresa dalla spesa del ' + formattaData(voce.data, 'giorno-mese'));
       vaiA('lista');
     };
     return h('section', { class: 'md-card sp__opzioni' },

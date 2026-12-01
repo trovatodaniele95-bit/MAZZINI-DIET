@@ -53,7 +53,7 @@ test('testoWhatsApp sul risultato di C4', () => {
   const lista = generaSpesa(cat, A.C4_spesa3giorni2persone.input);
   const t = testoWhatsApp(lista, { titolo: 'lun–mer, 2 persone', vociManuali: [{ id: 'm-1', testo: 'Detersivo piatti', reparto: 'altro' }] });
   const righe = t.split('\n');
-  assert.equal(righe[0], '*Spesa Mazzini Diet* – lun–mer, 2 persone');
+  assert.equal(righe[0], '*Spesa Diet* – lun–mer, 2 persone');
   assert.equal(righe[1], '');
   assert.equal(righe[2], '*Frutta e verdura*');
   for (const r of [

@@ -15,12 +15,12 @@ import { elencoFiltrato } from '../ricette/filtri.js';
  * Monta la modalità libera in `radice`. `barra` è la barra fissa del Costruttore (il totale resta in vista).
  * → { mostra() } da chiamare quando si passa a questa modalità.
  */
-export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
+export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF', contesto = null } = {}) {
   const { h, icona, toast, segmentato, campoGrammi, avviso, conferma, apriFoglio, selettoreAlimento } = ctx.ui;
   const cat = ctx.catalogo;
   const oggi = ctx.oggiISO();
   const nome = (id) => cat.alimenti.get(id)?.nome ?? id;
-  const stato = { pasto: 'pranzo', tipo: tipoIniziale, voci: [], piattoId: null, piattoNome: '' };
+  const stato = { pasto: contesto?.slot ?? 'pranzo', tipo: tipoIniziale, voci: [], piattoId: null, piattoNome: '' };
 
   const zonaComandi = h('div', {});
   const zonaPartenza = h('div', {});
@@ -220,7 +220,7 @@ export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
   function aggiungiAUnPasto() {
     const voci = vociValide();
     if (!voci.length) return;
-    let giorno = oggi;
+    let giorno = contesto?.data ?? oggi;
     let slot = SLOT_DIARIO.includes(stato.pasto) ? stato.pasto : 'pranzo';
     let foglio;
     const nota = h('p', { class: 'md-secondario', 'aria-live': 'polite' });
@@ -229,9 +229,10 @@ export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
       const p = v.pasti.find((x) => x.slot === slot);
       nota.textContent = p ? `Sostituisce ${p.modificato ? 'il pasto già modificato' : 'il pasto del piano'}: ${p.nome}.` : '';
     };
-    const selGiorno = h('select', { class: 'md-campo', 'aria-label': 'Giorno' }, giorniSettimana().map((g, i) =>
-      h('option', { value: g, selected: g === oggi }, `${g === oggi ? 'Oggi' : NOMI_GIORNI[i]} · ${formattaData(g, 'breve')}`)));
-    selGiorno.value = oggi;
+    const giorniScelta = contesto ? [...new Set([...giorniSettimana(), contesto.data])].sort() : giorniSettimana();
+    const selGiorno = h('select', { class: 'md-campo', 'aria-label': 'Giorno' }, giorniScelta.map((g) =>
+      h('option', { value: g, selected: g === giorno }, `${g === oggi ? 'Oggi' : NOMI_GIORNI[(new Date(g + 'T12:00:00Z').getUTCDay() + 6) % 7]} · ${formattaData(g, 'breve')}`)));
+    selGiorno.value = giorno;
     selGiorno.addEventListener('change', () => { giorno = selGiorno.value; aggiornaNota(); });
     const selSlot = h('select', { class: 'md-campo', 'aria-label': 'Pasto' }, SLOT_DIARIO.map((s) => h('option', { value: s, selected: s === slot }, NOMI_SLOT[s])));
     selSlot.value = slot;
@@ -245,6 +246,7 @@ export function montaLibero(radice, barra, ctx, { tipoIniziale = 'OFF' } = {}) {
         if (prima?.modificato && !(await conferma(`${NOMI_SLOT[slot]} ha già grammi modificati: sostituirli con questo piatto?`, { ok: 'Sostituisci' }))) return;
         ctx.annullabile(['diario'], () => ctx.store.scrivi('diario', nuovo), `Piatto aggiunto a ${NOMI_SLOT[slot].toLowerCase()}${giorno === oggi ? ' di oggi' : ` del ${formattaData(giorno, 'breve')}`}`);
         foglio.chiudi();
+        if (contesto) ctx.naviga('settimana');
       } catch (e) { toast(e.message, { tipo: 'errore' }); }
     };
     aggiornaNota();

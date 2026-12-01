@@ -51,10 +51,10 @@ const esiti = [];
       await foto('spesa-34px');
     });
 
-    await prova('Spesa a 34 px: foglio "Altro" con Persone e Condivisione, sfumatura sopra "Genera lista"', async () => {
+    await prova('Spesa a 34 px: foglio "Altro" con Condivisione e storico, sfumatura sopra "Genera lista"', async () => {
       await page.locator('#sp-altro').tap();
       await page.waitForSelector('.md-foglio .sp__menu-voce');
-      assert.equal(await page.locator('.md-foglio .sp__menu-voce').count(), 2);
+      assert.equal(await page.locator('.md-foglio .sp__menu-voce').count(), 1);
       await foto('spesa-34px-altro');
       await page.locator('.md-foglio button', { hasText: 'Chiudi' }).tap();
       // La barra fissa è una capsula di vetro (D4): sfocatura dichiarata nel CSS della Spesa.

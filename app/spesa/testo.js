@@ -46,7 +46,7 @@ export function testoWhatsApp(lista, { titolo = '', vociManuali = [], alimenti =
   if (manuali.length) {
     blocchi.push(['*Da aggiungere*', ...manuali.map((m) => (eProdotto(m) ? `- ${m.testo} ${descrizioneProdotto(m, alimenti?.get?.(m.alimentoId))}` : `- ${m.testo}`))].join('\n'));
   }
-  return `*Spesa Mazzini Diet* – ${titolo}\n\n` + blocchi.join('\n\n');
+  return `*Spesa Diet* – ${titolo}\n\n` + blocchi.join('\n\n');
 }
 
 export function linkWhatsApp(testo) {

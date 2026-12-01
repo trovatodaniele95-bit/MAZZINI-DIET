@@ -20,3 +20,31 @@
 .piano .oggi-pasto__titolo, .piano__freq > .md-secondario:first-child { font-size: var(--md-t-nota); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
 .piano__freq .piano__freq-testo { font-size: var(--md-t-sottotitolo); }
 .piano__etichetta { font-weight: var(--md-w-semibold); }
+
+/* Settimana (S1): scelta del piatto come riga a tutta larghezza, ospiti, fuori casa */
+.piano__pasto { display: flex; flex-direction: column; gap: var(--md-s1); }
+.piano__scelta-riga {
+  display: flex; align-items: center; gap: var(--md-s3); width: 100%; min-height: 48px; padding: var(--md-s2) var(--md-s3);
+  border: 1px solid var(--md-bordo); border-radius: var(--md-r-md, 12px); background: var(--md-superficie-2); color: var(--md-testo);
+  font: inherit; text-align: left; cursor: pointer;
+}
+.piano__scelta-riga:active { background: var(--md-premuto); }
+.piano__scelta-riga--ferma { cursor: default; }
+.piano__scelta-riga svg { width: 18px; height: 18px; flex: none; color: var(--md-testo-2); }
+.piano__nome-piatto { flex: 1; min-width: 0; font-weight: var(--md-w-semibold); overflow-wrap: anywhere; }
+.piano__kcal-piatto { flex: none; color: var(--md-testo-2); font-size: var(--md-t-nota); }
+.piano__etichetta--larga { width: 84px; }
+.piano__pasto-azioni { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--md-s2); padding-left: var(--md-s1); }
+.piano__componi { min-height: 44px; padding: 0 var(--md-s2); color: var(--md-accento-testo); }
+.piano__ospiti { display: inline-flex; align-items: center; gap: var(--md-s1); }
+.piano__ospiti-et { color: var(--md-testo-2); font-size: var(--md-t-nota); margin-right: var(--md-s1); }
+.piano__ospiti .md-btn--icona { border-radius: 50%; padding: 0; min-width: 44px; min-height: 44px; font-size: var(--md-t-titolo-2); line-height: 1; color: var(--md-accento-testo); }
+.piano__ospiti-valore { min-width: 4.8em; text-align: center; font-weight: var(--md-w-semibold); }
+.piano__fuori { display: flex; align-items: center; gap: var(--md-s3); flex-wrap: wrap; }
+.piano__fuori .md-chip { min-height: 44px; }
+.piano__voce-scelta { width: 100%; }
+.piano__azioni { flex-wrap: wrap; }
+.piano__azioni .md-btn { min-height: 44px; }
+/* Testo grande: le azioni veloci vanno una sotto l'altra e i pulsanti crescono con il testo */
+.md-testo-grande .piano__azioni { flex-direction: column; }
+.md-testo-grande .piano__azioni .md-btn { height: auto; min-height: 44px; padding-block: var(--md-s2); border-radius: var(--md-r-lg, 24px); }

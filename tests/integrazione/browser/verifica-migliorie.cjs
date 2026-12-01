@@ -149,7 +149,7 @@ const sicuro = async (nome, fn) => { try { await fn(); } catch (e) { risultati.p
     await semina(page, base, datiDiProva());
 
     /* Schermate principali */
-    const schermate = [['oggi', '#/oggi'], ['settimana', '#/oggi/settimana'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'],
+    const schermate = [['oggi', '#/oggi'], ['settimana', '#/settimana'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'],
       ['ricetta', '#/ricette/menu-lun-pranzo-a'], ['ricetta-nuova', '#/ricette/nuova'], ['spesa', '#/spesa'], ['progressi', '#/progressi'],
       ['impostazioni', '#/impostazioni'], ['importa', '#/importa'], ['oggi-ieri', `#/oggi/${giorniFa(1)}`]];
     for (const [nome, hash] of schermate) {

@@ -3,7 +3,7 @@
 //   MD_PORTA=8032 node tests/spesa/browser/spesa.cjs [cartella-screenshot]
 // Contro il sito pubblicato: MD_BASE=https://…/app/ node tests/spesa/browser/spesa.cjs (i moduli si importano relativi alla pagina).
 // Controlla: scorciatoie e barra fissa (U18), riga toccabile e contrasto della casella (U8), Condividi in testata e icona casa (U19),
-// dispensa su due righe (U20), ospiti per pasto con contatore e "Ospiti su più pasti", ordine corsie / scarico dispensa / ricorrenti (F13), storico (F14),
+// dispensa su due righe (U20), ospiti programmati nella Settimana e riepilogo nella Spesa, pasto escluso con interruttore, ordine corsie / scarico dispensa / ricorrenti (F13), storico (F14),
 // pacchetto settimana con link e anteprima (F19), bersagli ≥ 44 px, nessun errore di console. Conta i tocchi dei flussi.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
@@ -86,8 +86,10 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
         assert.match(await barra.innerText(), /^Genera lista \(3 giorni\)$/);
         const b = await barra.boundingBox();
         assert.ok(b.y + b.height <= 844 - 58 && b.y > 600, `barra a y=${b.y}`); // fissa, sopra la tab bar, senza scorrere
-        const tipi = await page.evaluate(() => JSON.parse(localStorage.getItem('md1:spesa')).selezione.tipi);
-        assert.equal(Object.values(tipi).filter((t) => t === 'ON').length >= 1, true); // oggi è ON, preso dal diario
+        const sel = await page.evaluate(() => JSON.parse(localStorage.getItem('md1:spesa')).selezione);
+        assert.equal(sel.giorni.length, 3); // si scelgono i giorni; pasti, dolci e ospiti arrivano dal piano
+        assert.ok(await page.locator('.sp__giorno [role=switch]').count() >= 6, 'ogni pasto ha il suo interruttore');
+        assert.match(await page.locator('.sp__giorno').first().innerText(), /\bON\b/); // oggi è ON, preso dal diario
         await foto(page, `${schema}-2-scorciatoia`);
         await tocca(barra);
       });
@@ -129,7 +131,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       assert.ok(dopo.y < 250, 'la testata resta fissa durante lo scorrimento');
       await tocca(cond);
       const testo = await page.evaluate(() => window.__condivisi.at(-1)?.text ?? '');
-      assert.match(testo, /Spesa Mazzini Diet/);
+      assert.match(testo, /Spesa Diet/);
       const icone = await page.evaluate(() => [...document.querySelectorAll('.sp__casa svg path')].map((p) => p.getAttribute('d')).filter((d) => d?.startsWith('M4 11l8-6.5')).length);
       assert.ok(icone >= 0);
       await page.evaluate(() => window.scrollTo(0, 0));
@@ -171,34 +173,24 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       assert.deepEqual((await leggi(page, 'dispensa')).map((d) => d.grammi), prima);
     });
 
-    await prova('Ospiti: "Aggiungi persona" → contatore → torna a 0; bersagli ≥ 44 px; le quantità della lista crescono', async () => {
-      // Somma dei grammi delle righe della lista (non delle righe "di cui per ospiti"): sul pasto con l'ospite cresce.
-      // Non si confrontano le prime righe: sono di reparti (frutta, pane…) che il pasto scelto può non toccare.
+    await prova('Ospiti dal piano: programmati nella Settimana, la Spesa li mostra e la lista cresce; un pasto si toglie con l\'interruttore', async () => {
       const quantita = async () => page.evaluate(() => (document.body.innerText.match(/^\d+ g/gm) ?? []).reduce((t, x) => t + parseInt(x, 10), 0));
       await tocca(page.getByRole('radio', { name: 'Lista' }));
       const prima = await quantita();
       assert.equal(await page.getByText('di cui per ospiti').count(), 0);
-      await tocca(page.getByRole('radio', { name: 'Pasti' }));
-      const primo = page.getByRole('button', { name: /^Aggiungi persona/ }).first();
-      const b0 = await primo.boundingBox();
-      assert.ok(b0.height >= 44, `Aggiungi persona alto ${b0.height}`);
-      await tocca(primo);
-      const gruppo = page.getByRole('group', { name: /^Ospiti, / }).first();
-      assert.match(await gruppo.innerText(), /1 ospite/);
-      const piu = gruppo.getByRole('button', { name: 'Aggiungi un ospite' });
-      const meno = gruppo.getByRole('button', { name: 'Togli un ospite' });
-      for (const x of [piu, meno]) { const bb = await x.boundingBox(); assert.ok(bb.width >= 44 && bb.height >= 44, `${bb.width}×${bb.height}`); }
+      // Un ospite al pranzo di oggi, scelto nella Settimana.
+      await page.goto(base + '#/settimana');
+      await page.waitForSelector('.piano__giorno');
+      const piu = page.locator('.piano__giorno').first().getByRole('button', { name: /^Aggiungi un ospite, pranzo/ });
+      const bb = await piu.boundingBox(); assert.ok(bb.width >= 44 && bb.height >= 44, `${bb.width}×${bb.height}`);
       await tocca(piu);
-      assert.match(await page.getByRole('group', { name: /^Ospiti, / }).first().innerText(), /2 ospiti/);
+      assert.equal((await leggi(page, 'pianoSettimana'))[(await page.evaluate(() => new Date().toLocaleDateString('sv-SE')))].ospiti.pranzo, 1);
+      await page.goto(base + '#/spesa');
+      await page.waitForSelector('.sp');
+      await tocca(page.getByRole('radio', { name: 'Pasti' }));
+      assert.match(await page.locator('.sp__ospiti-riepilogo').innerText(), /1 porzione in più/);
+      assert.equal(await page.getByRole('link', { name: 'Modifica nella Settimana' }).getAttribute('href'), '#/settimana');
       await foto(page, `${schema}-7-ospiti`);
-      assert.equal((await leggi(page, 'spesa')).selezione.pasti.filter((p) => p.ospiti === 2).length, 1);
-      // −, −: torna "Aggiungi persona" e il campo sparisce dai dati
-      await tocca(page.getByRole('group', { name: /^Ospiti, / }).first().getByRole('button', { name: 'Togli un ospite' }));
-      await tocca(page.getByRole('group', { name: /^Ospiti, / }).first().getByRole('button', { name: 'Togli un ospite' }));
-      assert.equal(await page.getByRole('group', { name: /^Ospiti, / }).count(), 0);
-      assert.ok((await leggi(page, 'spesa')).selezione.pasti.every((p) => !('ospiti' in p)));
-      // 1 ospite sul primo pasto: la lista mostra "di cui per ospiti" e le quantità aumentano
-      await tocca(page.getByRole('button', { name: /^Aggiungi persona/ }).first());
       await tocca(page.getByRole('radio', { name: 'Lista' }));
       assert.ok(await page.getByText(/di cui per ospiti: \d+ g/).count() > 0);
       assert.ok(await quantita() > prima, `somma dei grammi ${prima} → ${await quantita()}`);
@@ -206,25 +198,21 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       await foto(page, `${schema}-7b-lista-ospiti`);
     });
 
-    await prova('Ospiti su più pasti: foglio dal menu "…", caselle, contatore e Applica', async () => {
-      await tocca(page.locator('#sp-altro'));
-      await tocca(page.locator('.md-foglio').getByRole('button', { name: /^Ospiti su più pasti/ }));
-      const foglio = page.locator('.md-foglio');
-      assert.ok(await foglio.getByRole('checkbox').count() >= 7, 'una casella per pasto scelto, più "Tutti"');
-      await foto(page, `${schema}-7c-ospiti-multi`);
-      await tocca(foglio.getByRole('button', { name: 'Applica' }));
-      assert.match(await page.locator('.md-toast').last().innerText(), /Spunta almeno un pasto/);
-      await page.getByRole('checkbox', { name: 'Tutti i pasti' }).check();
-      await tocca(foglio.getByRole('button', { name: 'Aggiungi un ospite' })); // da 1 a 2
-      assert.match(await foglio.innerText(), /2 ospiti/);
-      for (const x of [foglio.getByRole('button', { name: 'Aggiungi un ospite' }), foglio.getByRole('button', { name: 'Togli un ospite' })]) {
-        const bb = await x.boundingBox(); assert.ok(bb.width >= 44 && bb.height >= 44, `${bb.width}×${bb.height}`);
-      }
-      await tocca(foglio.getByRole('button', { name: 'Applica' }));
-      await page.waitForTimeout(200);
-      const pasti = (await leggi(page, 'spesa')).selezione.pasti;
-      assert.ok(pasti.length >= 6 && pasti.every((p) => p.ospiti === 2), JSON.stringify(pasti.map((p) => p.ospiti)));
-      assert.ok(await page.getByText(/di cui per ospiti: \d+ g/).count() > 0);
+    await prova('Un pasto escluso con l\'interruttore esce dalla lista (resta nel piano)', async () => {
+      await tocca(page.getByRole('radio', { name: 'Pasti' }));
+      const prima = (await leggi(page, 'pianoSettimana'));
+      const sw = page.locator('.sp__giorno').first().getByRole('switch', { name: /^Pranzo di/ });
+      assert.equal(await sw.getAttribute('aria-checked'), 'true');
+      await tocca(sw);
+      const esclusi = (await leggi(page, 'spesa')).selezione.esclusi;
+      assert.equal(esclusi.length, 1);
+      assert.match(esclusi[0], /^\d{4}-\d{2}-\d{2}\|pranzo$/);
+      assert.deepEqual(await leggi(page, 'pianoSettimana'), prima, 'il piano non cambia');
+      await tocca(page.getByRole('radio', { name: 'Lista' }));
+      assert.equal(await page.getByText(/di cui per ospiti/).count(), 0, 'senza il pranzo di oggi non ci sono ospiti');
+      await tocca(page.getByRole('radio', { name: 'Pasti' }));
+      await tocca(page.locator('.sp__giorno').first().getByRole('switch', { name: /^Pranzo di/ }));
+      assert.equal((await leggi(page, 'spesa')).selezione.esclusi.length, 0);
     });
 
     await prova('F13d + F14: voce ricorrente, chiudi spesa e storico', async () => {
@@ -249,7 +237,7 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
       assert.match(await page.locator('.md-foglio').innerText(), /37,40 €/);
       await foto(page, `${schema}-9-storico`);
       await tocca(page.getByRole('button', { name: /^Ricompra/ }));
-      assert.ok((await leggi(page, 'spesa')).selezione.pasti.length > 0);
+      assert.ok((await leggi(page, 'spesa')).selezione.giorni.length > 0);
     });
 
     await flusso('invio e import della settimana', async () => {
@@ -273,11 +261,11 @@ const contrasto = (a, b) => { const [x, y] = [luminanza(a), luminanza(b)].sort((
         await tocca(page.locator('.md-foglio').getByRole('button', { name: 'Importa', exact: true }));
         await page.waitForSelector('.sp__avanzamento');
         const spesa = await leggi(page, 'spesa');
-        assert.ok(spesa.selezione.pasti.length >= 6);
+        assert.ok(spesa.selezione.giorni.length >= 1);
         assert.equal((await leggi(page, 'persone')).find((p) => p.id === 'papa').fattore, 1.2); // le persone viaggiano ancora nel pacchetto
-        assert.ok(spesa.selezione.pasti.every((p) => p.ospiti === 2), 'gli ospiti per pasto arrivano nel pacchetto');
+        assert.ok(Object.values(await leggi(page, 'pianoSettimana')).some((g) => g.ospiti?.pranzo === 1), 'gli ospiti programmati arrivano nel pacchetto (dentro il piano)');
         await tocca(page.locator('.md-toast button', { hasText: 'Annulla' }));
-        assert.equal((await leggi(page, 'spesa'))?.selezione?.pasti?.length ?? 0, 0);
+        assert.equal((await leggi(page, 'spesa'))?.selezione?.giorni?.length ?? 0, 0);
       });
     });
 

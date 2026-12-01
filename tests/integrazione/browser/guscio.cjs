@@ -44,11 +44,11 @@ const RICETTA = 'primi-pasta-zucchine-gamberi';
     verifica(attiva.id === 'oggi' && attiva.peso === '700' && !attiva.linea && attiva.piena, `${schema} C2: scheda attiva ${JSON.stringify(attiva)}`);
     verifica(attiva.altre.every((a) => a.peso === '600' && !a.piena), `${schema} C2: schede inattive ${JSON.stringify(attiva.altre)}`);
     const etichette = await page.$$eval('.md-tabbar__voce span', (els) => els.map((e) => e.textContent));
-    verifica(etichette.join() === 'Oggi,Piatto,Ricette,Spesa,Progressi', `${schema} A3: etichette ${etichette}`);
+    verifica(etichette.join() === 'Oggi,Settimana,Ricette,Spesa,Progressi', `${schema} A3: etichette ${etichette}`);
     await foto('oggi-normale');
 
     /* C1: testo a 34 px (200 %): etichette a 13 px, nessuna sovrapposizione, nessuno scorrimento orizzontale */
-    for (const hash of ['#/oggi', '#/costruttore', '#/ricette', '#/progressi']) {
+    for (const hash of ['#/oggi', '#/settimana', '#/ricette', '#/progressi']) {
       await apri(hash);
       await page.evaluate(() => { document.documentElement.style.fontSize = '34px'; });
       await page.waitForTimeout(250);
@@ -62,7 +62,7 @@ const RICETTA = 'primi-pasta-zucchine-gamberi';
       verifica(r.testi.every((t) => t.px === '13px' && t.dentro), `${schema} C1 ${hash}: etichette ${JSON.stringify(r.testi)}`);
       verifica(!r.sovr, `${schema} C1 ${hash}: schede sovrapposte`);
       verifica(r.largo <= 0, `${schema} C1 ${hash}: scorrimento orizzontale +${r.largo}px (la Spesa resta a P4)`);
-      if (hash === '#/oggi' || hash === '#/costruttore') await foto(`testo-grande-${hash.slice(2)}`);
+      if (hash === '#/oggi' || hash === '#/settimana') await foto(`testo-grande-${hash.slice(2)}`);
       await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
     }
 

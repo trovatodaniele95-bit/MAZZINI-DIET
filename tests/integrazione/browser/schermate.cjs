@@ -13,7 +13,7 @@ const CARTELLA = process.argv[2] ?? null;
 if (CARTELLA) fs.mkdirSync(CARTELLA, { recursive: true });
 
 const SCHERMATE = [
-  ['oggi', '#/oggi'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'],
+  ['oggi', '#/oggi'], ['settimana', '#/settimana'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'],
   ['ricetta', '#/ricette/primi-pasta-zucchine-gamberi'], ['ricetta-nuova', '#/ricette/nuova'],
   ['spesa', '#/spesa'], ['progressi', '#/progressi'], ['impostazioni', '#/impostazioni'], ['importa', '#/importa'],
 ];

@@ -2,7 +2,6 @@
 import { arrotonda } from '../nutrizione/calcolo.js';
 import { porzioniAggiustate, ripartisciKcalExtra } from '../nutrizione/aggiustamento-porzioni.js';
 import { vociPasto, vociFisso, vociDolce, SLOT_FISSI } from '../nutrizione/pasti.js';
-import { GIORNI } from '../nucleo/date.js';
 import { limitaOspiti } from '../nucleo/migrazioni.js';
 import { dolciDellaSelezione } from './dolci.js';
 
@@ -39,6 +38,7 @@ function grammiSpesa(x) {
 
 /**
  * generaSpesa(catalogo, richiesta) → {reparti: [{id, nome, voci}], totaleVoci}
+ * `giorno` è una chiave qualunque (nome del giorno 'lun'… nelle selezioni vecchie, data AAAA-MM-GG nella Spesa dal piano); `tipi` e `kcalExtra` usano la stessa chiave.
  * `richiesta.kcalExtra` = mappa giorno → kcal di mantenimento (entrano nelle porzioni come l'aggiustamento, W2).
  * Tutte le persone mangiano pranzi e cene; pasti fissi solo la persona principale.
  * Dolci (G3b): `richiesta.dolci` = [{ giorno, dolceId, persone }], un dolce per giorno con le persone che lo mangiano
@@ -50,7 +50,7 @@ function grammiSpesa(x) {
  * usata da testoWhatsApp; non fa parte del contratto dei dati e non altera i confronti in profondità.
  */
 export function generaSpesa(catalogo, richiesta) {
-  const { pasti = [], tipi = {}, persone = [], includiFissi = false, includiDolce = false, dolceId = null, dolci = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, kcalExtra = {}, cenaON = 'piano' } = richiesta;
+  const { pasti = [], tipi = {}, persone = [], giorni: giorniRichiesti = null, includiFissi = false, includiDolce = false, dolceId = null, dolci = null, dispensa = [], ordineReparti = null, aggiustamentoKcal = 0, kcalExtra = {}, cenaON = 'piano' } = richiesta;
   const acc = new Map();
   const aggiungi = (voce, molt, ospiti = 0) => {
     const e = acc.get(voce.alimentoId) ?? { lordo: 0, ospiti: 0, soloQb: true };
@@ -74,9 +74,11 @@ export function generaSpesa(catalogo, richiesta) {
     const pizza = giorniPizza.has(sel.giorno);
     const ospiti = limitaOspiti(sel.ospiti);
     const tipo = tipi[sel.giorno] ?? 'OFF';
-    const base = vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON, senzaPaneON: pizza });
+    // `sel.voci` (facoltativo): pasto con grammi già definiti (piatto composto o modificato in Oggi): si usano così, senza ricalcoli.
+    const base = Array.isArray(sel.voci) ? sel.voci.map((v) => ({ ruolo: 'extra', qb: false, aggiuntaON: false, ...v }))
+      : vociPasto(catalogo, sel.ricettaId, { tipo, pasto: sel.pasto, cenaON, senzaPaneON: pizza });
     // Come Oggi: aggiustamento + kcal del mantenimento di quel giorno (kcalExtra: { lun: 300, … }) → porzioni di pranzo e cena.
-    const extra = pizza ? 0 : ripartisciKcalExtra((Number(aggiustamentoKcal) || 0) + (Number(kcalExtra?.[sel.giorno]) || 0))[sel.pasto] ?? 0;
+    const extra = pizza || Array.isArray(sel.voci) ? 0 : ripartisciKcalExtra((Number(aggiustamentoKcal) || 0) + (Number(kcalExtra?.[sel.giorno]) || 0))[sel.pasto] ?? 0;
     if (!extra || !moltPrincipale) {
       for (const v of base) aggiungi(v, moltAltri + moltPrincipale, ospiti);
       continue;
@@ -86,7 +88,8 @@ export function generaSpesa(catalogo, richiesta) {
     for (const v of agg) aggiungi(v, moltPrincipale);
   }
   if (persone.some((p) => p.principale)) {
-    const giorni = GIORNI.filter((g) => pasti.some((s) => s.giorno === g));
+    // Con `giorni` (selezione dal piano) i pasti fissi valgono per ogni giorno scelto; altrimenti per i giorni con pasti.
+    const giorni = Array.isArray(giorniRichiesti) ? giorniRichiesti : [...new Set(pasti.map((s) => s.giorno))];
     for (const g of giorni) {
       const tipo = tipi[g] ?? 'OFF';
       if (includiFissi) for (const slot of SLOT_FISSI) for (const v of vociFisso(catalogo, slot, tipo)) aggiungi(v, 1);

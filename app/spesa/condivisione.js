@@ -4,7 +4,8 @@
 // (si copiano campi uno per uno) e anche l'import ignora tutto il resto.
 import { GIORNI } from '../nucleo/date.js';
 import { limitaOspiti, selezioneConOspiti } from './ospiti.js';
-import { dolciDellaSelezione } from './dolci.js';
+import { dolciDellaSelezione, chiaveGiorno } from './dolci.js';
+import { giorniOrdinati } from './dalpiano.js';
 import { MAX_GRAMMI_PRODOTTO } from './genera.js';
 
 export const VERSIONE_PACCHETTO = 1;
@@ -30,12 +31,17 @@ function puliscePersone(lista) {
 function pulisciSelezione(sel) {
   const s = èOggetto(sel) ? sel : {};
   const pasti = (Array.isArray(s.pasti) ? s.pasti : []).slice(0, 28)
-    .filter((p) => GIORNI.includes(p?.giorno) && ['pranzo', 'cena'].includes(p?.pasto) && typeof p?.ricettaId === 'string' && p.ricettaId.length <= 80)
+    .filter((p) => chiaveGiorno(p?.giorno) && ['pranzo', 'cena'].includes(p?.pasto) && typeof p?.ricettaId === 'string' && p.ricettaId.length <= 80)
     .map((p) => ({ giorno: p.giorno, pasto: p.pasto, ricettaId: p.ricettaId, ...(limitaOspiti(p.ospiti) > 0 ? { ospiti: limitaOspiti(p.ospiti) } : {}) }));
   const tipi = {};
   for (const g of GIORNI) if (s.tipi?.[g] === 'ON' || s.tipi?.[g] === 'OFF') tipi[g] = s.tipi[g];
+  // Spesa dal piano (S1): i giorni scelti e i pasti esclusi; pasti, dolci e ospiti stanno nel piano della settimana del pacchetto.
+  const dalPiano = Array.isArray(s.giorni) ? {
+    giorni: giorniOrdinati(s.giorni).slice(0, 14),
+    esclusi: (Array.isArray(s.esclusi) ? s.esclusi : []).filter((x) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}\|(pranzo|cena|dolce)$/.test(x)).slice(0, 42),
+  } : {};
   return {
-    pasti, tipi,
+    pasti, tipi, ...dalPiano,
     persone: (Array.isArray(s.persone) ? s.persone : []).filter((x) => ID.test(x)).slice(0, 8),
     includiFissi: s.includiFissi !== false,
     // Dolci giorno per giorno (G3b); un pacchetto vecchio con `includiDolce` e `dolceId` diventa un dolce per ogni giorno con pasti.
@@ -65,7 +71,10 @@ function puliscePiano(piano) {
   for (const [d, r] of Object.entries(piano).slice(0, 62)) {
     if (!ISO.test(d) || !èOggetto(r)) continue;
     const id = (x) => (typeof x === 'string' && x.length <= 80 ? x : null);
-    out[d] = { pranzo: id(r.pranzo), cena: id(r.cena), tipo: r.tipo === 'ON' ? 'ON' : 'OFF', pizza: r.pizza === true, ...(r.dolce === null || id(r.dolce) ? { dolce: id(r.dolce) } : {}) };
+    const ospiti = Object.fromEntries(['pranzo', 'cena', 'dolce'].map((k) => [k, limitaOspiti(r.ospiti?.[k])]).filter(([, n]) => n > 0));
+    const fuori = ['pranzo', 'cena'].filter((k) => Array.isArray(r.fuori) && r.fuori.includes(k));
+    out[d] = { pranzo: id(r.pranzo), cena: id(r.cena), tipo: r.tipo === 'ON' ? 'ON' : 'OFF', pizza: r.pizza === true, ...(r.dolce === null || id(r.dolce) ? { dolce: id(r.dolce) } : {}),
+      ...(Object.keys(ospiti).length ? { ospiti } : {}), ...(fuori.length ? { fuori } : {}) };
   }
   return out;
 }
@@ -89,14 +98,14 @@ export function creaPacchetto(dati, { oggi, daLocale = true } = {}) {
 
 /** Controlla e ripulisce un pacchetto ricevuto. → { ok: true, pacchetto } | { ok: false, errore } */
 export function validaPacchetto(grezzo) {
-  if (!èOggetto(grezzo) || grezzo.tipo !== TIPO_PACCHETTO) return { ok: false, errore: 'Non è un pacchetto settimana di Mazzini Diet.' };
+  if (!èOggetto(grezzo) || grezzo.tipo !== TIPO_PACCHETTO) return { ok: false, errore: 'Non è un pacchetto settimana di Diet.' };
   if (!Number.isInteger(grezzo.v) || grezzo.v > VERSIONE_PACCHETTO) return { ok: false, errore: 'Il pacchetto è di una versione più recente: aggiorna l\'app.' };
   const p = creaPacchetto({
     persone: grezzo.persone, pianoSettimana: grezzo.pianoSettimana,
     spesa: { selezione: grezzo.selezione, vociManuali: grezzo.vociManuali, ricorrenti: grezzo.ricorrenti },
   }, { oggi: null, daLocale: false });
   p.creato = typeof grezzo.creato === 'string' && ISO.test(grezzo.creato) ? grezzo.creato : null;
-  if (!p.selezione.pasti.length && !Object.keys(p.pianoSettimana).length && !p.vociManuali.length) {
+  if (!p.selezione.pasti.length && !p.selezione.giorni?.length && !Object.keys(p.pianoSettimana).length && !p.vociManuali.length) {
     return { ok: false, errore: 'Il pacchetto è vuoto: non contiene pasti né voci.' };
   }
   return { ok: true, pacchetto: p };
@@ -169,10 +178,13 @@ export function differenze(locale, pacchetto) {
   const sel = locale?.spesa?.selezione ?? {};
   const giorni = (pasti = []) => new Set(pasti.map((p) => p.giorno)).size;
   const nuovi = giorni(pacchetto.selezione.pasti);
-  if (pacchetto.selezione.pasti.length) {
+  if (pacchetto.selezione.giorni?.length) {
+    const n = pacchetto.selezione.giorni.length;
+    righe.push(`I giorni della spesa vengono sostituiti: ${n} ${n === 1 ? 'giorno' : 'giorni'}, con pasti, dolci e ospiti dal piano della settimana.`);
+  } else if (pacchetto.selezione.pasti.length) {
     righe.push(`La selezione dei pasti viene sostituita: ${nuovi} ${nuovi === 1 ? 'giorno' : 'giorni'} (ora ${giorni(sel.pasti)}).`);
   }
-  const ospiti = totaleOspitiPacchetto(pacchetto, locale?.persone);
+  const ospiti = pacchetto.selezione.giorni ? 0 : totaleOspitiPacchetto(pacchetto, locale?.persone);
   if (ospiti > 0) righe.push(`Ospiti sui pasti: ${ospiti} ${ospiti === 1 ? 'porzione in più' : 'porzioni in più'} in totale.`);
   const locali = new Map((Array.isArray(locale?.persone) ? locale.persone : []).map((p) => [p.id, p]));
   const nuove = pacchetto.persone.filter((p) => !locali.has(p.id));
@@ -209,10 +221,14 @@ export function applicaPacchetto(locale, pacchetto) {
   const { ospitiPerPasto, ...sel } = pacchetto.selezione;
   // Pacchetto nuovo: gli ospiti sono già nei pasti. Pacchetto vecchio: le persone scelte oltre alla principale diventano ospiti.
   const scelte = ospitiPerPasto ? [persone.find((p) => p.principale)?.id].filter(Boolean) : sel.persone;
-  const selezione = sel.pasti.length ? selezioneConOspiti({ ...(spesa0.selezione ?? {}), ...sel, persone: scelte }, persone) : spesa0.selezione;
+  const { pasti: _vecchi, tipi: _tipi, dolci: _dolci, ...senzaVecchi } = spesa0.selezione ?? {};
+  void _vecchi; void _tipi; void _dolci;
+  const selezione = sel.giorni?.length
+    ? { ...senzaVecchi, giorni: sel.giorni, esclusi: sel.esclusi ?? [], includiFissi: sel.includiFissi, persone: [persone.find((p) => p.principale)?.id].filter(Boolean) }
+    : sel.pasti.length ? selezioneConOspiti({ ...(spesa0.selezione ?? {}), ...sel, persone: scelte }, persone) : spesa0.selezione;
   const spesa = {
     ...spesa0, selezione,
-    spuntati: sel.pasti.length ? [] : (spesa0.spuntati ?? []),
+    spuntati: sel.pasti.length || sel.giorni?.length ? [] : (spesa0.spuntati ?? []),
     vociManuali: unisci(spesa0.vociManuali, pacchetto.vociManuali),
     ricorrenti: unisci(spesa0.ricorrenti, pacchetto.ricorrenti),
   };

@@ -98,13 +98,18 @@
 .sp__dolce-riga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); margin-top: var(--md-s2); }
 .sp__dolce-chip { min-height: 44px; }
 .sp__dolce-riga .sp__dolce { flex: 1 1 12em; min-width: 0; min-height: 44px; }
-.sp__dolce-persone { flex: 1 1 100
-/* Dolce di un giorno: interruttore, scelta e persone (G3b). Tutti i comandi da 44 px. */
-.sp__dolce-riga { display: flex; flex-wrap: wrap; align-items: center; gap: var(--md-s2); margin-top: var(--md-s2); }
-.sp__dolce-chip { min-height: 44px; }
-.sp__dolce-riga .sp__dolce { flex: 1 1 12em; min-width: 0; min-height: 44px; }
 .sp__dolce-persone { flex: 1 1 100%; justify-content: flex-end; }
 
 /* Righe dentro un <li> (menu «Altro», fogli): il filo sfumato sta sulla riga, non sull'ultimo figlio. */
 .md-lista > li > .md-voce { border-bottom: 1px solid color-mix(in srgb, var(--md-separatore) 40%, transparent); }
 .md-lista > li:last-child > .md-voce { border-bottom: 0; }
+
+/* Spesa dal piano (S1): giorni da scegliere, pasti con interruttore, riepilogo ospiti */
+.sp__giorno-chip { min-height: 44px; }
+.sp__giorno--spento { padding-block: var(--md-s2); }
+.sp__incl { display: flex; align-items: center; justify-content: space-between; gap: var(--md-s3); min-height: 48px; }
+.sp__incl-testo { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.sp__incl-nome { overflow-wrap: anywhere; }
+.sp__fuori { flex: none; }
+.sp__ospiti-riepilogo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--md-s2); }
+.sp__modifica-sett { min-height: 44px; color: var(--md-accento-testo); }

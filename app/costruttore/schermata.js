@@ -3,6 +3,7 @@ import { componiPiatto, nomePredefinito, TESTI_AVVISI } from './regole.js';
 import { montaLibero } from './libero.js';
 import { conVociPasto, vistaGiorno } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
+import { formattaData } from '../nucleo/date.js';
 import { arrotondaNutrienti } from '../nutrizione/calcolo.js';
 import { formattaNumero, formattaMacro, formattaQuantita } from '../nucleo/numeri.js';
 import { impostaBozza } from '../ricette/editor.js';
@@ -15,7 +16,13 @@ const NOMI_GRUPPO_B = {
   'pesce-scatola': 'Pesce in scatola', uova: 'Uova', latticini: 'Latticini', vegetale: 'Proteine vegetali', legumi: 'Legumi',
 };
 
-export async function monta(contenitore, ctx) {
+const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * `#/costruttore` (da Ricette): il piatto si usa oggi. `#/costruttore/AAAA-MM-GG/pranzo|cena` (da un pasto della Settimana, S1):
+ * il piatto si usa in quel giorno e pasto e, salvato, si torna alla Settimana.
+ */
+export async function monta(contenitore, ctx, rotta) {
   ctx.caricaStile(new URL('./costruttore.css', import.meta.url));
   const { h, icona, toast, segmentato, campoGrammi, avviso, conferma } = ctx.ui;
   const cat = ctx.catalogo;
@@ -23,7 +30,12 @@ export async function monta(contenitore, ctx) {
   const alimento = (id) => cat.alimenti.get(id);
   const nome = (id) => alimento(id)?.nome ?? id;
   const oggi = ctx.oggiISO();
-  const tipoOggi = ctx.store.leggi('diario', {})[oggi]?.tipo ?? 'OFF';
+  const [pData, pSlot] = rotta?.parametri ?? [];
+  const contesto = RE_DATA.test(pData ?? '') && pData >= oggi && ['pranzo', 'cena'].includes(pSlot) ? { data: pData, slot: pSlot } : null;
+  const giornoUso = contesto?.data ?? oggi;
+  const quando = contesto ? `del ${formattaData(giornoUso, 'giorno-mese')}` : 'oggi';
+  const tipoOggi = vistaGiorno(ctx.catalogo, ctx.store.leggi('diario', {}), giornoUso, opzioniVista(ctx.store, giornoUso)).tipo;
+  if (contesto) { ctx.impostaTitolo?.('Componi un piatto'); ctx.impostaIndietro?.('#/settimana', 'Settimana'); }
 
   if (!t) {
     contenitore.append(avviso('errore', 'Piano non disponibile.'));
@@ -33,7 +45,7 @@ export async function monta(contenitore, ctx) {
   const verdure = [...cat.alimenti.values()].filter((a) => a.categoria === 'C').sort((x, y) => x.nome.localeCompare(y.nome, 'it'));
   const primaVerdura = verdure.find((a) => a.id === 'zucchine') ?? verdure[0];
   const stato = {
-    pasto: 'pranzo', tipo: tipoOggi,
+    pasto: contesto?.slot ?? 'pranzo', tipo: tipoOggi,
     a: t.A[0]?.alimentoId ?? null,
     b: t.B[0]?.alimentoId ?? null,
     c: primaVerdura ? [{ alimentoId: primaVerdura.id, grammi: 250 }] : [],
@@ -191,7 +203,7 @@ export async function monta(contenitore, ctx) {
       ),
       ...r.avvisi.map((a) => avviso(a === 'senza-d' ? 'info' : 'attenzione', TESTI_AVVISI[a] ?? a)),
       h('div', { class: 'cos-azioni' },
-        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => usa(stato.pasto === 'pranzo' ? 'cena' : 'pranzo') }, `Usa a ${stato.pasto === 'pranzo' ? 'cena' : 'pranzo'} oggi`),
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => usa(stato.pasto === 'pranzo' ? 'cena' : 'pranzo') }, `Usa a ${stato.pasto === 'pranzo' ? 'cena' : 'pranzo'} ${quando}`),
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: salvaRicetta }, icona('aggiungi'), 'Salva come ricetta')),
     );
     // Barra fissa: il totale resta in vista mentre si cambiano le scelte.
@@ -199,7 +211,7 @@ export async function monta(contenitore, ctx) {
       h('div', { class: 'cos-barra__totale', role: 'status', 'aria-live': 'polite' },
         h('span', { class: 'cos-barra__kcal md-num', style: `color:${kcalOk ? 'var(--md-ok)' : 'var(--md-attenzione)'}` }, formattaNumero(T.kcal), h('small', {}, ' kcal')),
         h('span', { class: 'cos-barra__stato md-num' }, `P ${formattaMacro(T.proteine)} g · ${statoKcal}`)),
-      h('button', { class: 'md-btn md-btn--primario cos-barra__usa', type: 'button', onClick: () => usa(stato.pasto) }, `Usa a ${stato.pasto} oggi`)));
+      h('button', { class: 'md-btn md-btn--primario cos-barra__usa', type: 'button', onClick: () => usa(stato.pasto) }, `Usa a ${stato.pasto} ${quando}`)));
   }
 
   async function usa(slot) {
@@ -207,15 +219,16 @@ export async function monta(contenitore, ctx) {
       // Le voci dipendono dal pasto di destinazione (ON a pranzo ≠ ON a cena): si ricalcola per lo slot scelto.
       const r = componiPiatto(cat, { a: stato.a, b: stato.b, c: stato.c.filter((x) => x.grammi > 0), d: stato.d, tipo: stato.tipo, pasto: slot, parmigiano: stato.parmigiano });
       const diario = ctx.store.leggi('diario', {});
-      const op = opzioniVista(ctx.store, oggi);
-      const nuovo = conVociPasto(diario, oggi, slot, r.voci, 'costruttore');
+      const op = opzioniVista(ctx.store, giornoUso);
+      const nuovo = conVociPasto(diario, giornoUso, slot, r.voci, 'costruttore');
       // Come in Oggi (U6, U7): se il pasto aveva grammi modificati si chiede conferma, poi il toast ha "Annulla".
       // Si perdono grammi se il pasto di oggi era già stato modificato (a mano, da una ricetta o da un altro piatto) e le voci cambiano.
       const firma = (voci) => voci.map((x) => `${x.alimentoId}:${x.grammi}`).join('|');
-      const precedente = vistaGiorno(cat, diario, oggi, op).pasti.find((x) => x.slot === slot);
+      const precedente = vistaGiorno(cat, diario, giornoUso, op).pasti.find((x) => x.slot === slot);
       const perde = precedente?.modificato && firma(precedente.voci.filter((x) => !x.qb)) !== firma(r.voci.filter((x) => !x.qb));
-      if (perde && !(await conferma(`${slot === 'pranzo' ? 'Il pranzo' : 'La cena'} di oggi ha grammi modificati: sostituirli con questo piatto?`, { ok: 'Sostituisci' }))) return;
-      ctx.annullabile(['diario'], () => ctx.store.scrivi('diario', nuovo), `Piatto usato a ${slot} di oggi`);
+      if (perde && !(await conferma(`${slot === 'pranzo' ? 'Il pranzo' : 'La cena'} ${contesto ? quando : 'di oggi'} ha grammi modificati: sostituirli con questo piatto?`, { ok: 'Sostituisci' }))) return;
+      ctx.annullabile(['diario'], () => ctx.store.scrivi('diario', nuovo), `Piatto usato a ${slot} ${contesto ? quando : 'di oggi'}`);
+      if (contesto) ctx.naviga('settimana');
     } catch (e) { toast(e.message, { tipo: 'errore' }); }
   }
 
@@ -239,7 +252,7 @@ export async function monta(contenitore, ctx) {
     pianoBox.hidden = lib;
     liberoBox.hidden = !lib;
     if (lib) {
-      libero ??= montaLibero(liberoBox, zonaBarra, ctx, { tipoIniziale: tipoOggi });
+      libero ??= montaLibero(liberoBox, zonaBarra, ctx, { tipoIniziale: tipoOggi, contesto });
       libero.mostra();
     } else ricalcola();
   };

@@ -1,8 +1,7 @@
 // Prova nel browser dei dolci giorno per giorno (G3b/G3c): Oggi, Settimana, Spesa a 390×844, tema chiaro e scuro, anche con testo grande.
 // NON fa parte di `npm test`. Uso (dalla radice del repository): node tests/spesa/browser/dolci.cjs [cartella-screenshot]
 // Controlla: selettore del dolce in Oggi (Nessun dolce + 14 dolci con kcal, cambia solo il giorno corrente), due giorni con dolci diversi nella
-// Settimana, giorno pizza con i soli dolci ammessi, Spesa (interruttore "Dolce" per giorno, contatore persone ≥ 44 px, quantità "di cui per ospiti"),
-// "Dalla settimana" e scorciatoie che compilano anche i dolci, nessun errore di console, nessuno scorrimento orizzontale (anche con html.md-testo-grande).
+// Settimana (foglio del dolce), giorno pizza con i soli dolci ammessi, Spesa dal piano (dolci dal piano con interruttore, persone in più programmate nella Settimana, quantità "di cui per ospiti"), nessun errore di console, nessuno scorrimento orizzontale (anche con html.md-testo-grande).
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -79,69 +78,61 @@ const leggi = (page, k) => page.evaluate((x) => { const v = localStorage.getItem
       await testoGrande(true); await senzaScorrimentoOrizzontale(); await foto('oggi-dolce'); await testoGrande(false);
     });
 
-    await prova('Settimana: due giorni con dolci diversi, "Nessun dolce" e giorno pizza con i soli dolci ammessi', async () => {
-      await vai('#/oggi/settimana', '.piano__giorno');
+    await prova('Settimana: foglio del dolce (Nessun dolce + 14 con kcal), dolci diversi per giorno, giorno pizza con i soli dolci ammessi', async () => {
+      await vai('#/settimana', '.piano__giorno');
       const date = await page.locator('.piano__giorno').evaluateAll((els) => els.map((e) => e.dataset.data));
-      assert.ok(date.length >= 7);
-      const imposta = async (i, valore) => { await page.locator('.piano__giorno').nth(i).locator('select.piano__dolce').selectOption(valore); await page.waitForTimeout(250); };
-      await imposta(0, seme.dolci[1]); await imposta(1, seme.dolci[6]); await imposta(2, '');
+      assert.equal(date.length, 14);
+      const scegli = async (i, indice) => {
+        await page.locator('.piano__giorno').nth(i).getByRole('button', { name: /^Dolce di .*Cambia$/ }).tap();
+        const opzioni = page.locator('.md-foglio [role=radio]');
+        await opzioni.first().waitFor({ state: 'visible' });
+        const n = await opzioni.count();
+        await opzioni.nth(indice).tap();
+        await page.waitForTimeout(250);
+        return n;
+      };
+      assert.equal(await scegli(0, 2), 15, 'Nessun dolce + 14 dolci');
+      await scegli(1, 7); await scegli(2, 0);
       const piano = await leggi(page, 'pianoSettimana');
       assert.equal(piano[date[0]].dolce, seme.dolci[1]);
       assert.equal(piano[date[1]].dolce, seme.dolci[6]);
       assert.equal(piano[date[2]].dolce, null);
-      // Giorno pizza: solo i dolci ammessi (più "Nessun dolce").
       await page.locator('.piano__giorno').nth(3).locator('.oggi-pizza').tap();
       await page.waitForTimeout(300);
-      const valori = await page.locator('.piano__giorno').nth(3).locator('select.piano__dolce option').evaluateAll((os) => os.map((o) => o.value));
-      assert.deepEqual(valori.filter((v) => v !== ''), seme.pizza, `dolci nel giorno pizza: ${valori}`);
-      assert.equal(valori[0], '');
+      await page.locator('.piano__giorno').nth(3).getByRole('button', { name: /^Dolce di .*Cambia$/ }).tap();
+      const voci = await page.locator('.md-foglio [role=radio] .md-voce__titolo').allInnerTexts();
+      assert.equal(voci.length, seme.pizza.length + 1, `dolci nel giorno pizza: ${voci}`);
+      assert.equal(voci[0], 'Nessun dolce');
+      await foto('settimana-dolce');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(200);
       await testoGrande(true); await senzaScorrimentoOrizzontale(); await foto('settimana'); await testoGrande(false);
     });
 
-    await prova('Spesa: "Dalla settimana" compila pasti e dolci (nessun dolce lasciato fuori, 1 persona)', async () => {
+    await prova('Spesa: "Tutta la settimana" prende i dolci dal piano (nessun dolce lasciato fuori), interruttore per escluderli', async () => {
       await page.evaluate((piano) => { localStorage.setItem('md1:pianoSettimana', JSON.stringify(piano)); localStorage.removeItem('md1:spesa'); }, seme.piano);
       await vai('#/spesa', '.sp');
-      await page.getByRole('button', { name: 'Dalla settimana' }).tap();
+      await page.getByRole('button', { name: 'Tutta la settimana' }).tap();
       await page.waitForTimeout(250);
-      const selezione = (await leggi(page, 'spesa')).selezione;
-      const per = Object.fromEntries(selezione.dolci.map((d) => [d.giorno, d]));
-      assert.equal(per[seme.giorni[1]]?.dolceId, seme.dolci[2]);
-      assert.equal(per[seme.giorni[2]]?.dolceId, seme.dolci[5]);
-      assert.equal(per[seme.giorni[3]], undefined, 'giorno con "Nessun dolce": nessun dolce');
-      assert.equal(per[seme.giorni[4]]?.dolceId, seme.pizza[0]);
-      assert.ok(selezione.dolci.every((d) => d.persone === 1));
-      assert.ok(selezione.dolci.every((d) => selezione.pasti.some((p) => p.giorno === d.giorno)), 'solo giorni con pasti scelti');
-      assert.ok(await page.locator('.sp__dolce-chip[aria-pressed="true"]').count() >= 3);
+      assert.equal((await leggi(page, 'spesa')).selezione.giorni.length, 7);
+      const dolci = page.getByRole('switch', { name: /^Dolce di / });
+      assert.equal(await dolci.count(), 6, '7 giorni meno quello senza dolce');
+      assert.ok((await dolci.first().boundingBox()).height >= 28);
+      await dolci.first().tap();
+      assert.equal((await leggi(page, 'spesa')).selezione.esclusi.filter((x) => x.endsWith('|dolce')).length, 1);
+      await dolci.first().tap();
       await foto('spesa-dalla-settimana');
     });
 
-    await prova('Spesa: "Tutta la settimana" compila anche i dolci (predefinito dove il piano non dice nulla)', async () => {
-      await page.getByRole('button', { name: 'Tutta la settimana' }).tap();
-      await page.waitForTimeout(250);
-      const { dolci, pasti } = (await leggi(page, 'spesa')).selezione;
-      assert.equal(new Set(pasti.map((p) => p.giorno)).size, 7);
-      assert.equal(dolci.length, 6, `dolci: ${dolci.length} (7 giorni meno quello senza dolce)`);
-      assert.ok(dolci.every((d) => d.persone === 1));
-    });
-
-    await prova('Spesa: interruttore "Dolce" per giorno, contatore persone ≥ 44 px e quantità "di cui per ospiti"', async () => {
-      await page.getByRole('button', { name: 'Azzera' }).tap();
+    await prova('Dolce con persone in più: programmato nella Settimana, nella lista le quantità "di cui per ospiti"', async () => {
+      await vai('#/settimana', '.piano__giorno');
+      const piu = page.locator('.piano__giorno').first().getByRole('button', { name: /^Aggiungi un ospite, dolce/ });
+      const b = await piu.boundingBox();
+      assert.ok(b.width >= 44 && b.height >= 44, `${b.width}×${b.height}`);
+      await piu.tap(); await piu.tap();
+      await vai('#/spesa', '.sp');
+      await page.getByRole('radio', { name: 'Pasti' }).tap();
       await page.getByRole('button', { name: 'Prossimi 3 giorni' }).tap();
-      await page.waitForTimeout(250);
-      const chip = page.locator('.sp__dolce-chip').first();
-      const nomeChip = await chip.getAttribute('aria-label');
-      if ((await chip.getAttribute('aria-pressed')) === 'false') await chip.tap();
-      await page.waitForTimeout(200);
-      const riga = page.locator('.sp__dolce-riga', { has: page.locator(`[aria-label="${nomeChip}"][aria-pressed="true"]`) }).first();
-      await riga.locator('select.sp__dolce').waitFor({ state: 'visible' });
-      assert.equal(await riga.locator('select.sp__dolce option').count(), 14);
-      for (const nome of ['Una persona in meno', 'Una persona in più']) {
-        const b = await riga.getByRole('button', { name: nome }).boundingBox();
-        assert.ok(b.width >= 44 && b.height >= 44, `${nome}: ${b.width}×${b.height}`);
-      }
-      await riga.getByRole('button', { name: 'Una persona in più' }).tap();
-      await riga.getByRole('button', { name: 'Una persona in più' }).tap();
-      assert.match(await riga.locator('.sp__ospiti-valore').innerText(), /^3 persone$/);
+      assert.match(await page.locator('.sp__giorno').first().innerText(), /3 persone \(dal piano\)/);
       await testoGrande(true); await senzaScorrimentoOrizzontale(); await foto('spesa-dolci-testo-grande'); await testoGrande(false);
       await page.locator('.sp__barra-fissa button').tap();
       await page.waitForSelector('.sp__reparto');
