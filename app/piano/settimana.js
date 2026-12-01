@@ -95,7 +95,10 @@ export function conOspitiDalContatore(pianoSettimana, dataISO, slot, n) {
 export function conFuoriCasa(pianoSettimana, dataISO, slot, fuori) {
   if (!ISO.test(dataISO) || !['pranzo', 'cena'].includes(slot)) return pianoSettimana ?? {};
   const resto = (vocePiano(pianoSettimana, dataISO)?.fuori ?? []).filter((x) => x !== slot);
-  return conCampiFacoltativi(pianoSettimana, dataISO, { fuori: fuori ? [...resto, slot] : resto });
+  const v = vocePiano(pianoSettimana, dataISO);
+  // Cena fuori casa: gli ospiti del dolce che seguivano la cena non ci sono più.
+  const ospiti = fuori && slot === 'cena' && v && v.ospiti.dolce > 0 && v.ospiti.dolce === v.ospiti.cena ? { ...v.ospiti, dolce: 0 } : undefined;
+  return conCampiFacoltativi(pianoSettimana, dataISO, { fuori: fuori ? [...resto, slot] : resto, ospiti });
 }
 
 /**

@@ -5,7 +5,7 @@
 // I calcoli (fabbisogno, mancanti, scarico) stanno in app/spesa/consumi.js; qui solo DOM e scrittura nello store.
 import { conOspitiDalContatore } from '../piano/settimana.js';
 import { MAX_OSPITI } from '../nucleo/migrazioni.js';
-import { mancantiPasto } from '../spesa/consumi.js';
+import { mancantiPasto, fabbisognoPasto } from '../spesa/consumi.js';
 import { nuovoProdotto, ordinaReparti } from '../spesa/genera.js';
 import { descrizioneProdotto, testoWhatsApp, linkWhatsApp } from '../spesa/testo.js';
 import { formattaQuantita } from '../nucleo/numeri.js';
@@ -43,12 +43,12 @@ export function creaOspitiUI({ ctx, data, oggi }) {
     if (persone <= 1) return null;
     const mancanti = mancantiPasto(pasto, persone, leggiDispensa());
     if (!mancanti.length) return null;
-    const vuota = !leggiDispensa().some((x) => x?.grammi > 0);
-    if (vuota) {
-      // Con la dispensa vuota "mancano" tutti gli ingredienti: non serve elencarli, basta dirlo e offrire la lista.
+    // Se della dispensa non c'è niente di ciò che serve, elencare ogni ingrediente ("mancano: tutto") non aiuta: una riga lo dice e offre la lista.
+    const nulla = mancanti.every((x) => x.ce <= 0) && mancanti.length === fabbisognoPasto(pasto, persone).length;
+    if (nulla) {
       return h('div', { class: 'md-avviso md-avviso--attenzione oggi-mancano', role: 'status', dataset: { mancano: slot } }, icona('attenzione'),
         h('div', { class: 'oggi-eccesso__corpo' },
-          h('p', { class: 'oggi-eccesso__testo' }, 'La dispensa è vuota.'),
+          h('p', { class: 'oggi-eccesso__testo' }, `Per ${personeTesto(persone)}: in dispensa non c'è niente di questo pasto.`),
           h('div', { class: 'oggi-azioni' }, h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'data-lista-pasto': slot,
             onClick: () => foglioLista(pasto, slot, persone, mancanti) }, 'Lista per questo pasto'))));
     }

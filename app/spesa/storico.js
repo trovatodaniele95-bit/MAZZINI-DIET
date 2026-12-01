@@ -7,12 +7,12 @@ export const MAX_STORICO = 26;
 
 /**
  * Voci da archiviare a partire dalla lista generata, dalle voci a mano e dagli id spuntati.
- * → [{ alimentoId, grammi|null, acquistato }] e [{ testo, acquistato }]. Le voci già in dispensa non si archiviano.
+ * → [{ alimentoId, grammi|null, acquistato }] e [{ testo, acquistato }]. Le voci già in dispensa non si archiviano, salvo quelle spuntate (comprate con lo scontrino).
  */
 export function vociDaArchiviare(lista, vociManuali = [], spuntati = []) {
   const fatti = new Set(spuntati);
-  const dalla = (lista?.reparti ?? []).flatMap((r) => r.voci).filter((v) => !v.inDispensa)
-    .map((v) => ({ alimentoId: v.alimentoId, grammi: v.qb ? null : v.grammi, acquistato: fatti.has(v.alimentoId) }));
+  const dalla = (lista?.reparti ?? []).flatMap((r) => r.voci).filter((v) => !v.inDispensa || fatti.has(v.alimentoId))
+    .map((v) => ({ alimentoId: v.alimentoId, grammi: v.qb ? null : (v.inDispensa ? v.grammiLordi : v.grammi), acquistato: fatti.has(v.alimentoId) }));
   // I prodotti del database si archiviano come le voci della lista (id e grammi); lo stesso alimento in due voci si unisce.
   for (const m of vociManuali.filter(eProdotto)) {
     const gia = dalla.find((x) => x.alimentoId === m.alimentoId);

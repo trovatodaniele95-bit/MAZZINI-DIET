@@ -125,7 +125,8 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     await tap(page.locator('[data-ripristina]'));
     segna(`${tema}: Ripristina riporta al piano un solo pasto`, (await page.locator('.oggi-modificato').count()) === etichette.length - 1 && nRip === etichette.length, `${etichette.length} → ${await page.locator('.oggi-modificato').count()}`);
     await tapAnnulla();
-    await tapAnnulla();
+    // Un solo toast alla volta: l'Annulla dell'Applica non c'è più, i giorni futuri si tolgono direttamente dal diario.
+    await page.evaluate(([a, b]) => { const d = JSON.parse(localStorage.getItem('md1:diario') || '{}'); delete d[a]; delete d[b]; localStorage.setItem('md1:diario', JSON.stringify(d)); }, [domaniIso, dopoIso]);
     await page.goto(srv.base + 'app/#/oggi');
     await page.waitForSelector('.oggi .md-card');
     await page.waitForTimeout(300);
