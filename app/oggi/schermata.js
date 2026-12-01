@@ -486,6 +486,10 @@ export async function monta(contenitore, ctx, rotta) {
     const scheda = schedaPasto(v, pasto);
     if (scheda.classList.contains('oggi-pasto--compatto')) return scheda;
     scheda.querySelector('.oggi-pasto__testa').after(selettore);
+    // Ospiti del dolce: precompilati con quelli della cena, modificabili (stesso contatore di pranzo e cena).
+    if (data >= oggi && pasto.stato === 'previsto' && !v.pizza) {
+      selettore.after(h('div', { class: 'oggi-ospiti-blocco' }, ospitiUI.contatore('dolce', personePasto(store.leggi('pianoSettimana', {}), data, 'dolce') - 1)));
+    }
     return scheda;
   }
 

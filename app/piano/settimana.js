@@ -80,6 +80,17 @@ export function conOspitiProgrammati(pianoSettimana, dataISO, slot, n) {
   return conCampiFacoltativi(pianoSettimana, dataISO, { ospiti: { ...(v?.ospiti ?? {}), [slot]: limita(n) } });
 }
 
+/**
+ * Come `conOspitiProgrammati`, ma per i contatori dell'interfaccia: gli ospiti della cena precompilano anche il dolce del giorno,
+ * finché il dolce segue ancora la cena (se il contatore del dolce è stato cambiato a mano resta com'è). Per gli altri slot è identica.
+ */
+export function conOspitiDalContatore(pianoSettimana, dataISO, slot, n) {
+  const v = vocePiano(pianoSettimana, dataISO);
+  const nuovo = conOspitiProgrammati(pianoSettimana, dataISO, slot, n);
+  if (slot !== 'cena' || (v?.ospiti.dolce ?? 0) !== (v?.ospiti.cena ?? 0)) return nuovo;
+  return conOspitiProgrammati(nuovo, dataISO, 'dolce', n);
+}
+
 /** Nuovo pianoSettimana con il pasto `slot` ('pranzo' | 'cena') fuori casa o no. Non muta l'input. */
 export function conFuoriCasa(pianoSettimana, dataISO, slot, fuori) {
   if (!ISO.test(dataISO) || !['pranzo', 'cena'].includes(slot)) return pianoSettimana ?? {};

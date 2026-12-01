@@ -3,7 +3,7 @@
 // - avviso "Per N persone mancano: …" con il foglio "Lista per questo pasto" (Condividi, Aggiungi alla lista della spesa);
 // - foglio "Hai cucinato per N persone? (tu + K ospiti)" e il secondo pulsante del toast "Ho cucinato per più persone".
 // I calcoli (fabbisogno, mancanti, scarico) stanno in app/spesa/consumi.js; qui solo DOM e scrittura nello store.
-import { conOspitiProgrammati } from '../piano/settimana.js';
+import { conOspitiDalContatore } from '../piano/settimana.js';
 import { MAX_OSPITI } from '../nucleo/migrazioni.js';
 import { mancantiPasto } from '../spesa/consumi.js';
 import { nuovoProdotto, ordinaReparti } from '../spesa/genera.js';
@@ -26,7 +26,7 @@ export function creaOspitiUI({ ctx, data, oggi }) {
 
   /** Contatore − N + (0–12). Scrive gli ospiti del pasto nel piano della data. Pulsanti da 44 px. */
   function contatore(slot, n) {
-    const imposta = (x) => store.scrivi('pianoSettimana', conOspitiProgrammati(store.leggi('pianoSettimana', {}), data, slot, x));
+    const imposta = (x) => store.scrivi('pianoSettimana', conOspitiDalContatore(store.leggi('pianoSettimana', {}), data, slot, x));
     const nome = `${NOMI[slot].toLowerCase()} ${quando}`.trim();
     return h('div', { class: 'oggi-ospiti', role: 'group', 'aria-label': `Ospiti, ${nome}`, dataset: { ospiti: slot } },
       h('span', { class: 'oggi-ospiti__et' }, 'Ospiti'),
@@ -43,6 +43,15 @@ export function creaOspitiUI({ ctx, data, oggi }) {
     if (persone <= 1) return null;
     const mancanti = mancantiPasto(pasto, persone, leggiDispensa());
     if (!mancanti.length) return null;
+    const vuota = !leggiDispensa().some((x) => x?.grammi > 0);
+    if (vuota) {
+      // Con la dispensa vuota "mancano" tutti gli ingredienti: non serve elencarli, basta dirlo e offrire la lista.
+      return h('div', { class: 'md-avviso md-avviso--attenzione oggi-mancano', role: 'status', dataset: { mancano: slot } }, icona('attenzione'),
+        h('div', { class: 'oggi-eccesso__corpo' },
+          h('p', { class: 'oggi-eccesso__testo' }, 'La dispensa è vuota.'),
+          h('div', { class: 'oggi-azioni' }, h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'data-lista-pasto': slot,
+            onClick: () => foglioLista(pasto, slot, persone, mancanti) }, 'Lista per questo pasto'))));
+    }
     const mostrati = mancanti.slice(0, 3).map(quantita).join(', ');
     const altri = mancanti.length - 3;
     return h('div', { class: 'md-avviso md-avviso--attenzione oggi-mancano', role: 'status', dataset: { mancano: slot } }, icona('attenzione'),
