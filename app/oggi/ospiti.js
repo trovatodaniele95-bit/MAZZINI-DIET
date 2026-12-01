@@ -132,21 +132,5 @@ export function creaOspitiUI({ ctx, data, oggi }) {
     });
   }
 
-  /**
-   * Secondo pulsante del toast più recente (accanto ad "Annulla"): "Ho cucinato per più persone". Il toast di base non conosce due azioni,
-   * quindi il pulsante si aggiunge al suo elemento; chiude il toast e chiama `onClick`.
-   */
-  function aggiungiAzioneAlToast(etichetta, onClick) {
-    const el = document.querySelector('.md-toast-contenitore')?.lastElementChild;
-    if (!el) return;
-    const annulla = el.querySelector('.md-toast__azione');
-    const b = h('button', { class: 'md-toast__azione', type: 'button', 'data-toast-azione': 'piu-persone', onClick: () => { el.remove(); onClick(); } }, etichetta);
-    // Due azioni: il testo occupa la riga intera e i pulsanti vanno sotto, allineati a destra.
-    const riga = h('div', { class: 'md-toast__azioni' }, b);
-    if (annulla) riga.append(annulla);
-    el.classList.add('md-toast--doppia');
-    el.append(riga);
-  }
-
-  return { contatore, avvisoMancanti, chiediPersone, aggiungiAzioneAlToast, foglioLista };
+  return { contatore, avvisoMancanti, chiediPersone, foglioLista };
 }

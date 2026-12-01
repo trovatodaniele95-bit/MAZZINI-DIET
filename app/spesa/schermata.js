@@ -314,13 +314,15 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     }
     if ((!lista || !lista.totaleVoci) && !manuali.length) {
       return h('div', { class: 'sp__sezione' },
-        vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista, oppure aggiungi un prodotto.', azione: { etichetta: 'Vai a Seleziona', onClick: () => vaiA('seleziona') } }),
+        vuoto({ icona: 'spesa', testo: 'Nessuna lista. Scegli i pasti e genera la lista, oppure aggiungi un prodotto.', azione: { etichetta: 'Vai a Pasti', onClick: () => vaiA('seleziona') } }),
         azioni);
     }
     // Prodotti del database: stanno nel reparto del loro alimento, insieme alle voci della lista; le voci di solo testo in "Da aggiungere".
     const { reparti, testi } = repartiConProdotti(lista, manuali, cat(), ordineReparti);
     const chiudiSpesa = h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => chiudiLaSpesa(lista, r) }, 'Chiudi spesa');
-    const daComprare = [...reparti.flatMap((x) => x.voci).filter((v) => !v.inDispensa).map((v) => v.alimentoId), ...reparti.flatMap((x) => x.prodotti.map((m) => m.id))];
+    // Una voce comprata con lo scontrino è già in dispensa, ma finché la spesa non è chiusa conta come presa (resta spuntata nella lista).
+    const daPrendere = (v) => !v.inDispensa || spuntati.has(v.alimentoId);
+    const daComprare = [...reparti.flatMap((x) => x.voci).filter(daPrendere).map((v) => v.alimentoId), ...reparti.flatMap((x) => x.prodotti.map((m) => m.id))];
     const fatti = daComprare.filter((id) => spuntati.has(id)).length;
     const testata = h('div', { class: 'md-vetro sp__testata' },
       h('div', { class: 'sp__testata-testo' },
@@ -331,16 +333,16 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       testata,
       reparti.map((rep) => {
         const righe = [
-          ...rep.voci.filter((v) => !v.inDispensa && !spuntati.has(v.alimentoId)).map((v) => ({ v })),
+          ...rep.voci.filter((v) => daPrendere(v) && !spuntati.has(v.alimentoId)).map((v) => ({ v })),
           ...rep.prodotti.filter((m) => !spuntati.has(m.id)).map((m) => ({ m })),
-          ...rep.voci.filter((v) => !v.inDispensa && spuntati.has(v.alimentoId)).map((v) => ({ v })),
+          ...rep.voci.filter((v) => daPrendere(v) && spuntati.has(v.alimentoId)).map((v) => ({ v })),
           ...rep.prodotti.filter((m) => spuntati.has(m.id)).map((m) => ({ m })),
-          ...rep.voci.filter((v) => v.inDispensa).map((v) => ({ v }))];
+          ...rep.voci.filter((v) => !daPrendere(v)).map((v) => ({ v }))];
         return h('section', { class: 'sp__reparto' },
           h('h2', { class: 'sp__reparto-titolo' }, rep.nome),
-          h('ul', { class: 'md-lista' }, righe.map(({ v, m }) => (m ? rigaProdotto(m) : v.inDispensa
+          h('ul', { class: 'md-lista' }, righe.map(({ v, m }) => (m ? rigaProdotto(m) : !daPrendere(v)
             ? riga(v.alimentoId, v.nome, 'già in dispensa', { dispensa: true })
-            : riga(v.alimentoId, v.nome, dettaglioVoce(v))))));
+            : riga(v.alimentoId, v.nome, v.inDispensa ? 'preso, ora in dispensa' : dettaglioVoce(v))))));
       }),
       vediManuali(), azioni, chiudiSpesa);
   }
@@ -386,7 +388,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const f = apriFoglio({
       titolo: 'Chiudi spesa',
       contenuto: h('div', { class: 'sp__foglio' },
-        h('p', { class: 'sp__nota' }, `${titoloLista(r) || 'Voci aggiunte a mano'}: ${fatte} voci su ${voci.length} acquistate. La lista viene archiviata e svuotata.`),
+        h('p', { class: 'sp__nota' }, `${titoloLista(r) || 'Voci aggiunte a mano'}: ${fatte} ${fatte === 1 ? 'voce' : 'voci'} su ${voci.length} acquistate. La lista viene archiviata e svuotata.`),
         righe.length
           ? h('section', { class: 'sp__reparto' }, h('h2', { class: 'sp__reparto-titolo' }, 'Metti in dispensa'),
             h('p', { class: 'sp__nota' }, 'Le voci che hai spuntato: i grammi si sommano a quelli già in dispensa. Togli quelle che non vuoi.'),
@@ -737,7 +739,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       h('ul', { class: 'md-lista' }, storico.slice(0, 6).map((v) => h('li', { class: 'md-voce sp__voce sp__voce--storico' },
         h('div', { class: 'md-voce__corpo' },
           h('div', { class: 'md-voce__titolo' }, formattaData(v.data, 'breve')),
-          h('div', { class: 'md-voce__dettaglio' }, `${v.voci.filter((x) => x.acquistato).length} voci acquistate${Number.isFinite(v.totale) ? ' · ' + euro(v.totale) : ''}`)),
+          h('div', { class: 'md-voce__dettaglio' }, `${(() => { const n = v.voci.filter((x) => x.acquistato).length; return `${n} ${n === 1 ? 'voce acquistata' : 'voci acquistate'}`; })()}${Number.isFinite(v.totale) ? ' · ' + euro(v.totale) : ''}`)),
         h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => ricompra(v), 'aria-label': `Ricompra come il ${formattaData(v.data, 'giorno-mese')}` }, 'Ricompra')))),
       freq.length > 0 && h('p', { class: 'sp__nota' }, 'Più comprati: ' + freq.map((x) => `${nomeVoce(x)} (${x.volte})`).join(', ')));
   }

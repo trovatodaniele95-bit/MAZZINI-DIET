@@ -62,38 +62,44 @@ export const ICONA_STATO = Object.freeze({ sotto: null, ok: 'spunta', sopra: 'at
 
 /* ---------- Toast ---------- */
 let contenitoreToast = null;
-const TOAST_MASSIMI = 3;
+let toastCorrente = null;
 const TOAST_MINIMO = 5000; // ms: tempo minimo per leggere (A10)
 const TOAST_MINIMO_AZIONE = 10000; // ms: con "Annulla" serve più tempo per decidere
 const ICONA_TOAST = { ok: 'spunta', info: 'info', attenzione: 'attenzione', errore: 'errore' };
 
 /**
- * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}, chiudibile?: boolean}) → {chiudi()}.
+ * toast(messaggio, {tipo: 'info'|'ok'|'errore'|'attenzione', durata, azione?: {etichetta, onClick}, azioni?: [{etichetta, onClick, id?}], chiudibile?: boolean}) → {chiudi()}.
+ * `azioni`: pulsanti in più (prima di `azione`, di solito "Annulla"); con due o più pulsanti il testo occupa la riga e i pulsanti vanno sotto.
+ * `id` diventa l'attributo `data-toast-azione`.
  * Ogni tipo ha la sua icona prima del testo (non solo il colore). Superficie: scura nel tema scuro (token --md-toast-*).
  * chiudibile: true aggiunge il pulsante "Chiudi" (44×44 px), utile per i toast con durata 0.
  * Durata predefinita: 5 s, oppure 10 s se c'è un'azione. Una durata esplicita viene portata almeno a quei minimi; durata 0 = resta finché non si chiude.
  * Il conto alla rovescia si ferma mentre un dito o il puntatore è sul toast o ha il focus, poi riparte (almeno 3 s).
  * Sopra un foglio aperto il contenitore passa in alto (CSS) per non coprire i pulsanti del foglio.
- * Al massimo 3 toast insieme: i più vecchi spariscono. Per le azioni annullabili vedi `toastAnnulla` e `ctx.annullabile`.
+ * Un solo toast visibile alla volta: il nuovo sostituisce il precedente. Per le azioni annullabili vedi `toastAnnulla` e `ctx.annullabile`.
  */
-export function toast(messaggio, { tipo = 'info', durata, azione, chiudibile = false } = {}) {
+export function toast(messaggio, { tipo = 'info', durata, azione, azioni = [], chiudibile = false } = {}) {
   if (!contenitoreToast || !contenitoreToast.isConnected) {
     contenitoreToast = h('div', { class: 'md-toast-contenitore', 'aria-live': 'polite' });
     document.body.append(contenitoreToast);
   }
-  const minimo = azione ? TOAST_MINIMO_AZIONE : TOAST_MINIMO;
+  toastCorrente?.chiudi(); // un solo toast alla volta
+  const extra = (azioni ?? []).filter((x) => x?.etichetta && typeof x.onClick === 'function');
+  const minimo = azione || extra.length ? TOAST_MINIMO_AZIONE : TOAST_MINIMO;
   const tempo = durata === 0 ? 0 : Math.max(durata ?? minimo, minimo);
   let timer = null;
   let scadenza = 0;
   const avvia = (ms) => { clearTimeout(timer); scadenza = Date.now() + ms; timer = setTimeout(chiudi, ms); };
   const ferma = () => { clearTimeout(timer); timer = null; };
-  const chiudi = () => { clearTimeout(timer); el.remove(); };
+  const chiudi = () => { clearTimeout(timer); el.remove(); if (toastCorrente === esito) toastCorrente = null; };
   const simbolo = icona(ICONA_TOAST[tipo] ?? 'info');
   simbolo.classList.add('md-toast__icona');
-  const el = h('div', { class: `md-toast md-toast--${tipo}`, role: 'status' },
+  const pulsante = (x) => h('button', { class: 'md-toast__azione', type: 'button', 'data-toast-azione': x.id, onClick: () => { chiudi(); x.onClick(); } }, x.etichetta);
+  const tutte = [...extra, ...(azione ? [azione] : [])];
+  const el = h('div', { class: `md-toast md-toast--${tipo}${tutte.length > 1 ? ' md-toast--doppia' : ''}`, role: 'status' },
     simbolo,
     h('span', { class: 'md-toast__testo' }, messaggio),
-    azione && h('button', { class: 'md-toast__azione', type: 'button', onClick: () => { chiudi(); azione.onClick(); } }, azione.etichetta),
+    tutte.length > 1 ? h('div', { class: 'md-toast__azioni' }, tutte.map(pulsante)) : tutte.map(pulsante),
     chiudibile && h('button', { class: 'md-toast__chiudi', type: 'button', 'aria-label': 'Chiudi', onClick: chiudi }, icona('chiudi')),
   );
   if (tempo > 0) {
@@ -105,10 +111,11 @@ export function toast(messaggio, { tipo = 'info', durata, azione, chiudibile = f
     el.addEventListener('pointercancel', riprendi);
     el.addEventListener('focusout', riprendi);
   }
-  contenitoreToast.append(el);
-  while (contenitoreToast.children.length > TOAST_MASSIMI) contenitoreToast.firstElementChild.remove();
+  contenitoreToast.replaceChildren(el);
   if (tempo > 0) avvia(tempo);
-  return { chiudi };
+  const esito = { chiudi };
+  toastCorrente = esito;
+  return esito;
 }
 
 /** toastAnnulla(messaggio, onAnnulla, {tipo = 'ok', durata = 10000, etichetta = 'Annulla'}): toast con il pulsante "Annulla" (10 s). */
