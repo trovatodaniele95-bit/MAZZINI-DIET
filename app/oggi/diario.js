@@ -14,7 +14,7 @@ const conRuolo = (voci) => voci.map((v) => ({ ruolo: 'extra', qb: false, aggiunt
 export function nomePiattoComposto(voci, catalogo) {
   const nomi = [];
   for (const v of [...voci].filter((x) => !x.qb && x.grammi > 0).sort((a, b) => b.grammi - a.grammi)) {
-    const n = String(catalogo.alimenti.get(v.alimentoId)?.nome ?? '').replace(/\s*\(.*$/, '').trim().toLowerCase();
+    const n = String(catalogo.alimenti.get(v.alimentoId)?.nome ?? '').replace(/\s*[(,].*$/, '').trim().toLowerCase();
     if (n && !nomi.includes(n)) nomi.push(n);
     if (nomi.length === 3) break;
   }

@@ -106,6 +106,7 @@ const segna = (nome, ok, dettaglio = '') => { esiti.push({ nome, ok: !!ok }); co
     const m = await nome.evaluate((e) => ({ sw: e.scrollWidth, cw: e.clientWidth, t: e.innerText, h: e.getBoundingClientRect().height, lh: parseFloat(getComputedStyle(e).lineHeight) || 0, ov: getComputedStyle(e).textOverflow }));
     segna(`${tema}: a 34 px "${m.t}" non è troncato`, m.sw <= m.cw + 1 && m.ov !== 'ellipsis', JSON.stringify(m));
     segna(`${tema}: a 34 px nessuno scorrimento orizzontale`, await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    await page.evaluate(() => document.querySelectorAll('.md-toast').forEach((t) => t.remove()));
     await page.locator('[data-slot="colazione"]').scrollIntoViewIfNeeded(); await foto('colazione-34px');
     await page.evaluate(() => { document.documentElement.style.fontSize = ''; });
 
