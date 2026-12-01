@@ -48,3 +48,4 @@
 /* Testo grande: le azioni veloci vanno una sotto l'altra e i pulsanti crescono con il testo */
 .md-testo-grande .piano__azioni { flex-direction: column; }
 .md-testo-grande .piano__azioni .md-btn { height: auto; min-height: 44px; padding-block: var(--md-s2); border-radius: var(--md-r-lg, 24px); }
+.piano__modificato { color: var(--md-attenzione); font-weight: var(--md-w-normal, 400); white-space: nowrap; }

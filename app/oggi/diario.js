@@ -10,6 +10,17 @@ import { caffeDelPiano, caffeBevuti, scala } from './caffe.js';
 
 const conRuolo = (voci) => voci.map((v) => ({ ruolo: 'extra', qb: false, aggiuntaON: false, ...v }));
 
+/** "Piatto composto: pasta, tonno, ceci": i tre ingredienti principali per grammi (senza q.b.). */
+export function nomePiattoComposto(voci, catalogo) {
+  const nomi = [];
+  for (const v of [...voci].filter((x) => !x.qb && x.grammi > 0).sort((a, b) => b.grammi - a.grammi)) {
+    const n = String(catalogo.alimenti.get(v.alimentoId)?.nome ?? '').replace(/\s*\(.*$/, '').trim().toLowerCase();
+    if (n && !nomi.includes(n)) nomi.push(n);
+    if (nomi.length === 3) break;
+  }
+  return nomi.length ? `Piatto composto: ${nomi.join(', ')}` : 'Piatto composto';
+}
+
 /**
  * Vista di un giorno: pasti composti dal piano, grammi modificati, stati, extra, totali e confronto con gli obiettivi.
  * Opzioni (tutte facoltative; senza, il comportamento è quello di sempre):
@@ -58,8 +69,11 @@ export function vistaGiorno(catalogo, diario, dataISO, {
     const fuori = fuoriSlot.includes(p0.slot);
     const p = !o.voci && extraKcal[p0.slot] ? porzioniAggiustate(p0, extraKcal[p0.slot], catalogo, catalogo.piano) : p0;
     const voci = o.voci ? calcolaVoci(catalogo.alimenti, conRuolo(o.voci)) : p.voci;
+    // Piatto composto nel Costruttore (o libero): non è più la ricetta del piano, quindi non ne porta il nome.
+    const composto = !!o.voci && /^costruttore/.test(o.origine ?? '') && (p.slot === 'pranzo' || p.slot === 'cena');
+    const nome = composto ? (typeof o.nome === 'string' && o.nome.trim() ? o.nome.trim() : nomePiattoComposto(voci, catalogo)) : p.nome;
     return {
-      slot: p.slot, nome: p.nome, ricettaId: p.ricettaId ?? null, dolceId: p.dolceId ?? null,
+      slot: p.slot, nome, composto, ricettaId: p.ricettaId ?? null, dolceId: p.dolceId ?? null,
       fuori, stato: fuori ? 'saltato' : (o.stato ?? 'previsto'), modificato: !!o.voci, origine: o.voci ? (o.origine ?? 'manuale') : 'piano', motivo: o.voci ? (o.motivo ?? null) : null,
       voci, totali: sommaNutrienti(voci.map((v) => v.nutrienti)), totaliPiano: p.totali, adeguamento: o.voci ? null : (p.adeguamento ?? null),
     };

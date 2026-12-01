@@ -174,7 +174,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       return h('div', { class: 'md-card sp__giorno', dataset: { data: d } },
         h('div', { class: 'sp__giorno-testa' }, testa, h('span', { class: `md-badge md-badge--${g.tipo === 'ON' ? 'on' : 'off'}` }, g.tipo)),
         ...g.pasti.map((p) => rigaInclusione(d, p.slot, p.slot === 'pranzo' ? 'Pranzo' : 'Cena', p.nome,
-          p.ospiti > 0 ? `${testoOspiti(p.ospiti)} (dal piano)` : null, p.fuori, !p.escluso)),
+          [p.composto && '✎ modificato', p.ospiti > 0 && `${testoOspiti(p.ospiti)} (dal piano)`].filter(Boolean).join(' · ') || null, p.fuori, !p.escluso)),
         g.dolce && rigaInclusione(d, 'dolce', 'Dolce', g.dolce.nome,
           g.dolce.ospiti > 0 ? `${testoPersone(g.dolce.persone)} (dal piano)` : null, false, !g.dolce.escluso),
         !g.pasti.length && !g.dolce && h('p', { class: 'sp__nota' }, 'Nessun pasto previsto in questo giorno.'));

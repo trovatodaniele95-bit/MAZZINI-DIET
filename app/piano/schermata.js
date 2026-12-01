@@ -107,7 +107,7 @@ export async function monta(contenitore, ctx) {
       class: 'piano__scelta-riga', type: 'button', 'aria-label': `${nome} di ${nomeGiorno(d)}: ${p?.nome ?? 'nessuno'}. Cambia`,
       'data-focus': `scelta-${d}-${slot}`, onClick: () => scegliPiatto(d, slot, v),
     }, h('span', { class: 'piano__etichetta' }, nome),
-    h('span', { class: 'piano__nome-piatto' }, fuori ? 'Fuori casa' : (p?.nome ?? 'Scegli')),
+    h('span', { class: 'piano__nome-piatto' }, fuori ? 'Fuori casa' : (p?.nome ?? 'Scegli'), !fuori && p?.modificato && h('span', { class: 'piano__modificato' }, ' ✎ modificato')),
     !fuori && p && h('span', { class: 'piano__kcal-piatto md-num' }, `${formattaNumero(arrotonda(p.totali.kcal, 0))} kcal`),
     icona('avanti'));
     return h('div', { class: 'piano__pasto' }, scelta,
