@@ -40,6 +40,15 @@ Per tornare indietro usa la freccia in alto a sinistra, oppure scorri dal bordo 
 
 Dopo il primo avvio con connessione, l'app si salva sull'iPhone e si apre anche senza rete. Tutti i dati si registrano sul dispositivo, quindi funzionano senza connessione.
 
+## 3 bis. Scontrino in dispensa
+
+In **Spesa → Lista** tocca **Aggiungi scontrino** (si trova anche in **Chiudi spesa**). Hai due strade:
+
+- **Fotografa lo scontrino.** La prima volta l'app scarica il lettore di testo (circa 6 MB, serve la rete); poi resta sul telefono e funziona anche offline. La foto non viene salvata né inviata.
+- **Incolla il testo.** Apri la foto dello scontrino nell'app **Foto**, tieni premuto sul testo finché compare **Testo attivo**, scegli **Seleziona tutto** e **Copia**; poi in Diet tocca nel campo e scegli **Incolla**, quindi **Leggi il testo**. È la strada da usare se il lettore non si scarica o la foto non viene letta bene.
+
+Nel foglio **Controlla lo scontrino** ogni riga mostra l'alimento proposto e la quantità: cambia l'alimento toccandolo, correggi pezzi e grammi, spegni **Metti in dispensa** oppure scegli **Non è cibo: ignora**. Le righe evidenziate vanno completate prima di **Conferma**. L'app ricorda le tue risposte: la prossima volta che la stessa riga compare in uno scontrino è già pronta. Puoi rivederle in **… → Scontrini: cosa ho imparato**. Dopo la conferma un solo **Annulla** riporta tutto com'era.
+
 ## 4. Comando rapido "Diet Salute" (Salute → Diet)
 
 Il Comando legge da Salute peso, percentuale di grasso, passi, energia attiva e a riposo, sonno e allenamenti degli ultimi giorni, e li copia negli appunti in un formato che l'app capisce. Poi tu li incolli in Diet. Prerequisito: Fitbit sincronizzato con Salute (tramite Google Health), e le bilance che scrivono in Salute.

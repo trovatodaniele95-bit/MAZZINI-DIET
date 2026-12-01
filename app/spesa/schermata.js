@@ -13,6 +13,7 @@ import { kcalMantenimento } from '../salute/mantenimento.js';
 import { iconaCasa, iconaAltro } from './icone.js';
 import { SCORCIATOIE, dateScorciatoia } from './selezione.js';
 import { formattaNumero, formattaQuantita } from '../nucleo/numeri.js';
+import { creaScontrino } from './scontrino-ui.js';
 
 export const titolo = 'Spesa';
 
@@ -53,6 +54,7 @@ const leggiDispensa = (store) => {
 
 export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   ctx.caricaStile(new URL('./spesa.css', import.meta.url));
+  ctx.caricaStile(new URL('./scontrino.css', import.meta.url));
   const { ui } = ctx;
   const { h, icona, toast, conferma, segmentato, campoGrammi, apriFoglio, selettoreAlimento, vuoto, interruttore } = ui;
   const { store } = ctx;
@@ -67,6 +69,14 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   /* ---------- Salvataggi ---------- */
   const aggiornaSpesa = (fn) => store.scrivi('spesa', fn(leggiSpesa(store)));
   const aggiornaSel = (fn) => aggiornaSpesa((s) => ({ ...s, selezione: fn({ ...s.selezione }) }));
+
+  /* ---------- Scontrino → dispensa (pacchetto SC): foto o testo incollato, revisione, memoria delle righe ---------- */
+  function listaAttuale() {
+    const r = richiestaCorrente();
+    if (!r.pasti.length && !r.dolci.length) return null;
+    try { return generaSpesa(cat(), r); } catch { return null; }
+  }
+  const scontrino = creaScontrino({ ctx, cat, leggiSpesa: () => leggiSpesa(store), listaAttuale, leggiDispensa: () => leggiDispensa(store) });
 
   /* ---------- Schede ---------- */
   function disegnaSchede() {
@@ -98,7 +108,8 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
     const voce = (titolo, dettaglio, onClick) => h('li', {}, h('button', { class: 'md-voce sp__menu-voce', type: 'button', onClick },
       h('span', { class: 'md-voce__corpo' }, h('span', { class: 'sp__menu-titolo' }, titolo), h('span', { class: 'md-voce__dettaglio' }, dettaglio)), icona('avanti')));
     const menu = h('div', { class: 'sp__foglio' }, h('ul', { class: 'md-lista' },
-      voce('Condivisione e storico', 'Invia la settimana, spese passate, voci ricorrenti', () => { f.chiudi(); apriSotto('Condivisione e storico', schedaAltro); })));
+      voce('Condivisione e storico', 'Invia la settimana, spese passate, voci ricorrenti', () => { f.chiudi(); apriSotto('Condivisione e storico', schedaAltro); }),
+      voce('Scontrini: cosa ho imparato', 'Righe riconosciute da sole: correggi o dimentica', () => { f.chiudi(); scontrino.apriMemoria(); })));
     const f = apriFoglio({ titolo: 'Spesa', contenuto: menu, fine: 'Chiudi' });
   }
   const pulsanteAltro = h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', id: 'sp-altro', 'aria-label': 'Altro: condivisione e storico', onClick: apriMenuAltro }, iconaAltro());
@@ -294,7 +305,8 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
 
     const azioni = h('div', { class: 'sp__azioni' },
       h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => apriAggiungi() }, icona('aggiungi'), ' Aggiungi alla lista'),
-      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: ordineCorsie }, icona('filtro'), ' Ordine corsie'));
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: ordineCorsie }, icona('filtro'), ' Ordine corsie'),
+      h('button', { class: 'md-btn md-btn--secondario', type: 'button', id: 'sp-scontrino', onClick: () => scontrino.apriIngresso() }, icona('spesa'), ' Aggiungi scontrino'));
 
     let lista = null;
     if (r.pasti.length || r.dolci.length) {
@@ -340,8 +352,13 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
   function chiudiLaSpesa(lista, r) {
     const spesa = leggiSpesa(store);
     const voci = vociDaArchiviare(lista, spesa.vociManuali, spesa.spuntati);
-    const righe = vociPerDispensa(lista, spesa.vociManuali, spesa.spuntati, cat());
-    const campo = h('input', { class: 'md-campo', type: 'text', inputmode: 'decimal', placeholder: 'Totale dello scontrino (facoltativo)', 'aria-label': 'Totale in euro' });
+    // Gli alimenti già messi in dispensa da uno scontrino (SC) non si sommano una seconda volta.
+    const giaDaScontrino = new Set(spesa.daScontrino ?? []);
+    const righe = vociPerDispensa(lista, spesa.vociManuali, spesa.spuntati, cat()).filter((x) => !giaDaScontrino.has(x.alimentoId));
+    const campo = h('input', {
+      class: 'md-campo', type: 'text', inputmode: 'decimal', placeholder: 'Totale dello scontrino (facoltativo)', 'aria-label': 'Totale in euro',
+      value: spesa.totaleScontrini > 0 ? String(spesa.totaleScontrini).replace('.', ',') : '',
+    });
     const conferma = () => {
       f.chiudi();
       const totale = leggiImporto(campo.value);
@@ -349,7 +366,7 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
       ctx.annullabile(['storicoSpese', 'spesa', 'dispensa'], () => {
         store.scrivi('storicoSpese', archiviaSpesa(store.leggi('storicoSpese', []), { data: ctx.oggiISO(), voci, totale, selezione: spesa.selezione }));
         if (aggiunti.length) store.scrivi('dispensa', nuova);
-        aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], selezione: { ...x.selezione, giorni: [], esclusi: [] } }));
+        aggiornaSpesa((x) => ({ ...x, spuntati: [], vociManuali: [], daScontrino: [], totaleScontrini: 0, selezione: { ...x.selezione, giorni: [], esclusi: [] } }));
       }, aggiunti.length ? `Spesa archiviata, ${aggiunti.length} ${aggiunti.length === 1 ? 'alimento' : 'alimenti'} in dispensa` : 'Spesa archiviata nello storico');
       disegnaCorpo();
     };
@@ -375,6 +392,11 @@ export async function monta(contenitore, ctx, rotta = { parametri: [] }) {
             h('p', { class: 'sp__nota' }, 'Le voci che hai spuntato: i grammi si sommano a quelli già in dispensa. Togli quelle che non vuoi.'),
             h('ul', { class: 'md-lista' }, righeDispensa))
           : h('p', { class: 'sp__nota' }, 'Nessuna voce spuntata con un alimento: la dispensa resta com\'è.'),
+        giaDaScontrino.size > 0 && h('p', { class: 'sp__nota' }, `${giaDaScontrino.size} ${giaDaScontrino.size === 1 ? 'alimento è già in dispensa' : 'alimenti sono già in dispensa'} dallo scontrino.`),
+        h('button', {
+          class: 'md-btn md-btn--secondario md-btn--blocco', type: 'button', id: 'sp-scontrino-chiusura',
+          onClick: () => scontrino.apriIngresso({ dopo: () => { f.chiudi(); chiudiLaSpesa(lista, r); } }),
+        }, icona('spesa'), ' Aggiungi scontrino'),
         campo,
         h('div', { class: 'md-foglio__azioni' }, h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: conferma }, 'Chiudi e archivia'))),
     });
