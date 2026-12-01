@@ -74,7 +74,7 @@ Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **
    - aggiungi il filtro "Data di inizio" → "è negli ultimi" → `3` → "giorni";
    - "Ordina per": "Data di inizio", "Dal meno recente";
    - "Limite": disattivato.
-3. Aggiungi l'azione **Ripeti con ogni** sui campioni trovati (l'azione ha due marcatori: "Ripeti con ogni" e "Interrompi ripetizione"). Dentro il ciclo, aggiungi un'azione **Testo** con questo contenuto. I valori tra `[…]` si inseriscono toccando la variabile **Ripeti elemento** (la variabile speciale del ciclo) e scegliendo la proprietà corrispondente:
+3. Aggiungi l'azione **Ripeti con ogni** sui campioni trovati (l'azione ha due marcatori: "Ripeti con ogni" e "Interrompi ripetizione"). Dentro il ciclo, aggiungi un'azione **Testo** con questo contenuto. I valori tra `[…]` si inseriscono toccando la variabile **Elemento ripetizione** (la variabile speciale del ciclo) e scegliendo la proprietà corrispondente:
    ```
    {"tipo":"peso","valore":"[Valore]","unita":"[Unità]","inizio":"[Data di inizio]","fine":"[Data di fine]","fonte":"[Origine]"}
    ```
@@ -84,7 +84,7 @@ Apri l'app **Comandi** → scheda **Comandi** → tocca **+** → dai il nome **
    {"tipo":"allenamento","valore":"[Tipo di allenamento]","durata":"[Durata]","inizio":"[Data di inizio]","fine":"[Data di fine]","fonte":"[Origine]"}
    ```
    L'app riconosce i nomi di Salute (per esempio `Running`, `Traditional Strength Training`) e li traduce in italiano; i minuti dello stesso giorno si sommano (allenamenti sovrapposti contano una volta) e finiscono nella chiave `allenamenti` dell'app, da cui Oggi potrà suggerire il giorno ON. Se la voce "Allenamenti" non compare nell'azione **Trova campioni di Salute**, usa l'azione **Trova allenamenti** (se presente) con lo stesso filtro sulla data, oppure salta questo blocco: l'import resta valido senza allenamenti.
-   Nota: i nomi delle azioni **Ripeti con ogni**, **Aggiungi alla variabile**, **Combina testo**, **Formatta data**, "Formato data → ISO 8601" e della variabile "Ripeti elemento" sono controllati sulla guida Apple di Comandi Rapidi (iOS 26). I nomi di **Trova campioni di Salute** e delle sue proprietà (Tipo, Data di inizio, Valore, Unità, Origine) non compaiono nella guida e vanno verificati sull'iPhone: se differiscono, scegli la voce più simile.
+   Nota: i nomi delle azioni **Ripeti con ogni**, **Aggiungi alla variabile**, **Combina testo**, **Formatta data**, "Formato data → ISO 8601" e della variabile "Elemento ripetizione" sono controllati sulla guida Apple di Comandi Rapidi (iOS 26). I nomi di **Trova campioni di Salute** e delle sue proprietà (Tipo, Data di inizio, Valore, Unità, Origine) non compaiono nella guida e vanno verificati sull'iPhone: se differiscono, scegli la voce più simile.
 4. Sempre dentro il ciclo, aggiungi **Aggiungi alla variabile** con nome `Campioni`. Chiudi il ciclo.
 5. Dopo i sei blocchi, aggiungi **Combina testo**: elementi `Campioni`, separatore "Personalizzato" con una virgola `,`.
 6. Aggiungi un'azione **Testo** con questo contenuto, dove `[Testo combinato]` è il risultato del passo 5 e `[Data attuale]` è la variabile "Data attuale" in formato ISO 8601:
