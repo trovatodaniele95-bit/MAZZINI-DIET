@@ -226,7 +226,7 @@ async function statoPagina(page) {
       await f.tap(page.locator('.md-seg__opt', { hasText: 'ON' }).first(), 'giorno ON');
       const bottoni = page.locator('.oggi-pasto .oggi-azioni button:has-text("Mangiato")');
       const n = await bottoni.count();
-      for (let i = 0; i < n; i++) await f.tap(page.locator('.oggi-pasto').nth(i).locator('button:has-text("Mangiato")'), `Mangiato pasto ${i + 1}`);
+      for (let i = 0; i < n; i++) await f.tap(page.locator('.oggi-pasto:not(.oggi-caffe)').nth(i).locator('button:has-text("Mangiato")'), `Mangiato pasto ${i + 1}`);
       await f.foto('1-fine');
       const toastVisibile = await page.locator('.md-toast').count();
       f.m.note.push(`pasti segnati: ${n}; toast di conferma/annulla dopo il tocco: ${toastVisibile}`);
@@ -235,7 +235,7 @@ async function statoPagina(page) {
       // Seconda prova: segnare solo il pasto appena consumato (caso tipico) = 1 tocco, ma con scorrimento fino al pasto
       const g = flusso(page, 'segna-un-pasto-pomeriggio');
       await page.goto(base); await semina(page, dati); await page.goto(base + '#/oggi'); await page.waitForSelector('.oggi .md-card');
-      await g.tap(page.locator('.oggi-pasto', { hasText: 'Cena' }).locator('button:has-text("Mangiato")'), 'Mangiato cena');
+      await g.tap(page.locator('.oggi-pasto:not(.oggi-caffe)', { hasText: 'Cena' }).locator('button:has-text("Mangiato")'), 'Mangiato cena');
       g.chiudi();
     });
 
@@ -243,7 +243,7 @@ async function statoPagina(page) {
     await sicuro('grammi', async () => {
       await page.goto(base); await semina(page, dati); await page.goto(base + '#/oggi'); await page.waitForSelector('.oggi .md-card');
       const f = flusso(page, 'cambia-grammi');
-      await f.tap(page.locator('.oggi-pasto').nth(2).locator('button:has-text("Modifica grammi")'), 'Modifica grammi pranzo');
+      await f.tap(page.locator('.oggi-pasto:not(.oggi-caffe)').nth(2).locator('button:has-text("Modifica grammi")'), 'Modifica grammi pranzo');
       await page.waitForSelector('.md-foglio'); await f.foto('1-foglio');
       const campo = page.locator('.md-foglio .oggi-porzione__campo').first();
       const prima = await campo.inputValue();
@@ -257,7 +257,7 @@ async function statoPagina(page) {
       f.chiudi();
       // Annullare: ripristino
       const a = flusso(page, 'annulla-modifica-grammi');
-      await a.tap(page.locator('.oggi-pasto').nth(2).locator('button:has-text("Modifica grammi")'), 'Modifica grammi');
+      await a.tap(page.locator('.oggi-pasto:not(.oggi-caffe)').nth(2).locator('button:has-text("Modifica grammi")'), 'Modifica grammi');
       await a.tap(page.locator('.md-foglio button:has-text("Ripristina piano")'), 'Ripristina piano');
       a.chiudi();
     });
@@ -266,7 +266,7 @@ async function statoPagina(page) {
     await sicuro('sostituisci-pranzo', async () => {
       await page.goto(base); await semina(page, dati); await page.goto(base + '#/oggi'); await page.waitForSelector('.oggi .md-card');
       const f = flusso(page, 'pranzo-con-ricetta');
-      await f.tap(page.locator('.oggi-pasto').nth(2).locator('button:has-text("Altra")'), 'Altra… (pranzo)');
+      await f.tap(page.locator('.oggi-pasto:not(.oggi-caffe)').nth(2).locator('button:has-text("Altra")'), 'Altra… (pranzo)');
       await page.waitForSelector('.md-foglio'); await f.foto('1-foglio');
       await f.scrivi(page.locator('.md-foglio input[type=search]'), 'frittata', 'cerca');
       await page.waitForTimeout(200);
@@ -488,8 +488,8 @@ async function statoPagina(page) {
       const ex = {};
       await page.goto(base); await semina(page, dati); await page.goto(base + '#/oggi'); await page.waitForSelector('.oggi .md-card');
       // a) foglio aperto da 700 ms: è opaco? (lo screenshot a 120 ms cattura la dissolvenza di 180 ms)
-      await page.locator('.oggi-pasto').nth(2).locator('button:has-text("Modifica grammi")').scrollIntoViewIfNeeded();
-      await page.locator('.oggi-pasto').nth(2).locator('button:has-text("Modifica grammi")').tap(); await page.waitForTimeout(800);
+      await page.locator('.oggi-pasto:not(.oggi-caffe)').nth(2).locator('button:has-text("Modifica grammi")').scrollIntoViewIfNeeded();
+      await page.locator('.oggi-pasto:not(.oggi-caffe)').nth(2).locator('button:has-text("Modifica grammi")').tap(); await page.waitForTimeout(800);
       await page.screenshot({ path: path.join(OUT, 'light-extra-foglio-grammi-a-regime.png') });
       ex.rigaGrammi = await page.locator('.oggi-modifica__riga').first().evaluate((e) => { const k = [...e.children].map((c) => { const r = c.getBoundingClientRect(); return `${c.tagName.toLowerCase()}:${Math.round(r.x)},${Math.round(r.y - e.getBoundingClientRect().y)} ${Math.round(r.width)}x${Math.round(r.height)}`; }); return k; });
       // b) il tocco sullo sfondo chiude il foglio? la X è in alto a destra?
@@ -499,7 +499,7 @@ async function statoPagina(page) {
       ex.sfondoChiude = (await page.locator('.md-foglio').count()) === 0;
       if (!ex.sfondoChiude) { await page.locator('.md-foglio [aria-label="Chiudi"]').tap(); await page.locator('.md-foglio').waitFor({ state: 'detached' }); } // misura, poi prosegue
       // c) cambiare ON/OFF dopo aver modificato i grammi: le modifiche si perdono in silenzio?
-      await page.locator('.oggi-pasto').nth(2).locator('button:has-text("Modifica grammi")').tap(); await page.waitForTimeout(400);
+      await page.locator('.oggi-pasto:not(.oggi-caffe)').nth(2).locator('button:has-text("Modifica grammi")').tap(); await page.waitForTimeout(400);
       await page.locator('.md-foglio .oggi-porzione__campo').first().fill('130'); await page.locator('.md-foglio button:has-text("Salva")').tap(); await page.waitForTimeout(300);
       ex.modificatoPrima = await page.locator('.oggi-modificato').count();
       await page.evaluate(() => window.scrollTo(0, 0)); await page.locator('.md-seg__opt', { hasText: 'ON' }).first().tap(); await page.waitForTimeout(300);
@@ -554,9 +554,9 @@ async function statoPagina(page) {
       // k) dopo "Mangiato" la schermata viene ricostruita: focus e dettagli aperti si perdono?
       await page.keyboard.press('Escape');
       await page.goto(base + '#/oggi'); await page.waitForSelector('.oggi .md-card');
-      await page.locator('.oggi-pasto').first().locator('summary').tap(); await page.waitForTimeout(150);
+      await page.locator('.oggi-pasto:not(.oggi-caffe)').first().locator('summary').tap(); await page.waitForTimeout(150);
       const aperti0 = await page.locator('details[open]').count();
-      const bott = page.locator('.oggi-pasto').first().locator('button:has-text("Mangiato")'); await bott.focus(); await bott.tap(); await page.waitForTimeout(250);
+      const bott = page.locator('.oggi-pasto:not(.oggi-caffe)').first().locator('button:has-text("Mangiato")'); await bott.focus(); await bott.tap(); await page.waitForTimeout(250);
       ex.dopoMangiato = { dettagliApertiPrima: aperti0, dettagliApertiDopo: await page.locator('details[open]').count(), focusDopo: await page.evaluate(() => document.activeElement?.tagName), toast: await page.locator('.md-toast').count() };
       // m) tema scuro/chiaro: transizione di avvio (flash) e meta theme-color
       ex.themeColor = await page.evaluate(() => document.querySelector('meta[name=theme-color]').content);

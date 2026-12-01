@@ -1,5 +1,5 @@
 // Schermata Oggi (SPEC §6.1).
-import { statoKcalConSoglia, vistaGiorno, conVociPasto, conStatoPasto, conStatoTutti, conScelta, conExtra, prossimoPasto, vociPerse, dolciSceglibili, etichettaDolce } from './diario.js';
+import { statoKcalConSoglia, vistaGiorno, conVociPasto, conStatoPasto, conStatoTutti, conCaffe, conScelta, conExtra, prossimoPasto, vociPerse, dolciSceglibili, etichettaDolce } from './diario.js';
 import { opzioniVista } from './opzioni.js';
 import { pastoSupera, proposteRicalcolo, proponiSoloRecupero, proposteRecupero, vistaPianoPura } from './ricalcolo.js';
 import { creaFogli } from './fogli.js';
@@ -364,6 +364,45 @@ export async function monta(contenitore, ctx, rotta) {
         } }, `Cucina per ${quantePersone(ctx)}`)));
   }
 
+  /** Caffè uno alla volta (punto 54): prima voce dell'elenco dei pasti. "+1 caffè" segna un bevuto con l'ora, "−" toglie l'ultimo. */
+  function schedaCaffe(v, p) {
+    const c = p.caffe;
+    const saltato = p.stato === 'saltato';
+    const pallini = Array.from({ length: Math.max(c.piano, c.bevuti) }, (_, i) =>
+      h('span', { class: `oggi-caffe__tazza${i < c.bevuti ? ' oggi-caffe__tazza--bevuta' : ''}${i >= c.piano ? ' oggi-caffe__tazza--oltre' : ''}`, 'aria-hidden': 'true' }, i < c.bevuti ? (i >= c.piano ? '+' : '✓') : ''));
+    const ore = c.ore.filter(Boolean);
+    const kcalUnita = formattaKcal(c.unita.kcal);
+    const quantitaUnita = c.vociUnita.filter((x) => x.alimentoId).map((x) => `${formattaQuantita(x.grammi, { ml: !!ctx.catalogo.alimenti.get(x.alimentoId)?.ml })} di ${x.nome.toLowerCase()}`).join(' + ');
+    const adesso = () => (data === oggi ? new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit', hour12: false }) : null);
+    const piu = () => {
+      const k = c.bevuti + 1;
+      applica((d) => conCaffe(d, data, c.piano, { aggiungi: adesso() }),
+        k > c.piano ? `Caffè in più: ${k - c.piano} oltre il piano` : `Caffè ${k} di ${c.piano} bevuti`);
+    };
+    const meno = () => applica((d) => conCaffe(d, data, c.piano, { togli: true }), 'Caffè tolto');
+    return h('article', { class: `md-card oggi-pasto oggi-caffe${p.stato === 'mangiato' ? ' oggi-pasto--mangiato' : ''}${saltato ? ' oggi-pasto--saltato' : ''}`, dataset: { slot: 'caffe' } },
+      h('div', { class: 'oggi-pasto__testa' },
+        h('h2', { class: 'oggi-pasto__titolo' }, h('span', { class: 'oggi-pasto__nome' }, 'Caffè'), saltato && h('span', { class: 'oggi-pasto__etichetta' }, 'Saltato')),
+        h('span', { class: 'oggi-pasto__kcal md-num' }, formattaKcal(p.totaliReali.kcal))),
+      h('div', { class: 'oggi-caffe__stato' },
+        h('div', { class: 'oggi-caffe__tazze', role: 'img', 'aria-label': `${c.bevuti} di ${c.piano} caffè bevuti${c.extra ? `, ${c.extra} oltre il piano` : ''}` }, pallini),
+        h('strong', { class: 'oggi-caffe__conta md-num', 'data-caffe-conta': '' }, `${c.bevuti} di ${c.piano} bevuti`)),
+      h('div', { class: 'oggi-caffe__controlli' },
+        h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'data-caffe': 'meno', 'aria-label': "Togli l'ultimo caffè", disabled: c.bevuti === 0, onClick: meno }, '−'),
+        h('button', { class: 'md-btn md-btn--primario oggi-caffe__piu', type: 'button', 'data-caffe': 'piu', onClick: piu }, icona('aggiungi'), '+1 caffè')),
+      h('p', { class: 'md-secondario oggi-nota' },
+        `1 caffè = ${quantitaUnita || 'una dose'} · ${kcalUnita}.`,
+        ore.length > 0 && ` Ultimo alle ${ore[ore.length - 1]}.`,
+        c.extra > 0 && ` ${c.extra} oltre il piano.`,
+        c.bevuti < c.piano && !saltato && ` ${c.piano - c.bevuti} ancora da bere.`),
+      avvisoEccesso(v, p),
+      !saltato && c.bevuti < c.piano && h('div', { class: 'oggi-azioni' },
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'data-caffe': 'salta',
+          onClick: () => applica((d) => conStatoPasto(d, data, 'caffe', 'saltato'), 'Caffè rimasti saltati') }, 'Non ne bevo altri')),
+      saltato && h('div', { class: 'oggi-azioni' },
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => applica((d) => conStatoPasto(d, data, 'caffe', 'previsto'), 'Caffè rimessi tra i previsti') }, 'Rimetti da bere')));
+  }
+
   function schedaDolce(v) {
     const ammessi = dolciSceglibili(ctx.catalogo, { pizza: v.pizza, corrente: v.scelte.dolce });
     const pasto = v.pasti.find((p) => p.slot === 'dolce');
@@ -471,9 +510,11 @@ export async function monta(contenitore, ctx, rotta) {
       return;
     }
     vistaPianoCache = null;
-    const ordine = v.pasti.filter((p) => p.slot !== 'dolce');
+    const ordine = v.pasti.filter((p) => p.slot !== 'dolce' && p.slot !== 'caffe');
+    const caffe = v.pasti.find((p) => p.slot === 'caffe');
     // "Da fare oggi" dopo il riepilogo: "Segna tutto" resta nella prima schermata (W10).
     const figli = [intestazione(v), prossimo(v), riepilogo(v), macro(v), daFare(v, vIeri), rigaSettimana(v), divario(v)];
+    if (caffe) figli.push(schedaCaffe(v, caffe));
     for (const p of ordine) {
       figli.push(schedaPasto(v, p));
       if (p.slot === 'cena') figli.push(schedaDolce(v));
