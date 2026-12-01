@@ -192,3 +192,14 @@ test('applicaScontrino: "Metti in dispensa" spento non aggiunge ma segna come pr
   assert.equal(n.spesa.totaleScontrini, 0);
   assert.deepEqual(n.spesa.daScontrino, []);
 });
+
+test('backup: la memoria è una chiave di dati valida e un backup senza la chiave resta valido', async () => {
+  const { validaDati } = await import('../../app/nucleo/migrazioni.js');
+  const m = registraInMemoria(null, [{ chiave: 'latte', testo: 'LATTE', alimentoId: 'latte-scremato', grammiPezzo: 1000 }], '2026-12-01');
+  const ok = validaDati({ scontrinoMemoria: m, dispensa: [] });
+  assert.deepEqual(ok.scartate, []);
+  assert.deepEqual(ok.validi.scontrinoMemoria, m);
+  assert.deepEqual(validaDati({ dispensa: [] }).scartate, []);
+  assert.equal(validaDati({ scontrinoMemoria: 'no' }).scartate.length, 1, 'un valore che non è un oggetto si scarta');
+  assert.deepEqual(leggiMemoria(ok.validi.scontrinoMemoria), m);
+});
