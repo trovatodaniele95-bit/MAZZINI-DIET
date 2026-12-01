@@ -18,6 +18,9 @@ const conRuolo = (voci) => voci.map((v) => ({ ruolo: 'extra', qb: false, aggiunt
  * - kcalPorzioniExtra: kcal che, come l'aggiustamento, entrano anche nelle porzioni di pranzo e cena (mantenimento, W2).
  * - pianoSettimana, giorniOnAbituali: valori predefiniti del giorno quando il diario non ha una scelta esplicita (F5, F6).
  * - cenaON: 'piano' | 'scalata' (F3).
+ * Fuori casa (S2): un pranzo o una cena che il piano della settimana segna in `fuori` non è una ricetta da mangiare in casa:
+ * il pasto ha `fuori: true`, lo stato è "saltato" (non conta nei totali, nella spesa, nei ricalcoli né nello scarico della dispensa) e le
+ * sue kcal reali sono solo quelle delle voci fuori piano di quel pasto (`totaliReali`). Non vale nel giorno pizza.
  * Caffè (punto 54): il pasto `caffe` ha `caffe` = { piano, bevuti, nelPiano, extra, ore, unita, vociUnita }; i bevuti oltre il piano
  * sono un eccesso (`totaliReali` del pasto, proiezione e mangiato); quelli del piano non ancora bevuti restano da bere.
  */
@@ -49,13 +52,15 @@ export function vistaGiorno(catalogo, diario, dataISO, {
   const comp = componiGiorno(catalogo, { giorno, tipo, pranzoId: scelte.pranzo, cenaId: scelte.cena, dolceId: scelte.dolce, pizza, cenaON });
 
   const extraKcal = aggiustaPorzioni && !pizza ? ripartisciKcalExtra(aggiustamentoKcal + kcalPorzioniExtra) : { pranzo: 0, cena: 0 };
+  const fuoriSlot = pizza ? [] : (pg?.fuori ?? []);
   const pasti = comp.pasti.map((p0) => {
     const o = rec.pasti?.[p0.slot] ?? {};
+    const fuori = fuoriSlot.includes(p0.slot);
     const p = !o.voci && extraKcal[p0.slot] ? porzioniAggiustate(p0, extraKcal[p0.slot], catalogo, catalogo.piano) : p0;
     const voci = o.voci ? calcolaVoci(catalogo.alimenti, conRuolo(o.voci)) : p.voci;
     return {
       slot: p.slot, nome: p.nome, ricettaId: p.ricettaId ?? null, dolceId: p.dolceId ?? null,
-      stato: o.stato ?? 'previsto', modificato: !!o.voci, origine: o.voci ? (o.origine ?? 'manuale') : 'piano', motivo: o.voci ? (o.motivo ?? null) : null,
+      fuori, stato: fuori ? 'saltato' : (o.stato ?? 'previsto'), modificato: !!o.voci, origine: o.voci ? (o.origine ?? 'manuale') : 'piano', motivo: o.voci ? (o.motivo ?? null) : null,
       voci, totali: sommaNutrienti(voci.map((v) => v.nutrienti)), totaliPiano: p.totali, adeguamento: o.voci ? null : (p.adeguamento ?? null),
     };
   });
@@ -67,7 +72,8 @@ export function vistaGiorno(catalogo, diario, dataISO, {
   // `totaliReali` = pasto + fuori piano: è il valore da confrontare con l'obiettivo del pasto, qualunque sia l'origine delle voci.
   for (const p of pasti) {
     p.fuoriPiano = extra.filter((e) => e.slot === p.slot);
-    p.totaliReali = p.fuoriPiano.length ? sommaNutrienti([p.totali, ...p.fuoriPiano.map((e) => e.totali)]) : p.totali;
+    p.totaliReali = p.fuori ? sommaNutrienti(p.fuoriPiano.map((e) => e.totali))
+      : p.fuoriPiano.length ? sommaNutrienti([p.totali, ...p.fuoriPiano.map((e) => e.totali)]) : p.totali;
   }
   const totExtra = extra.map((e) => e.totali);
   // Caffè uno alla volta: bevuti, quota del piano e eccesso. Senza dati nuovi i totali restano quelli di sempre.
@@ -171,7 +177,7 @@ export const etichettaDolce = (d) => `${d.nome} · ${d.kcal} kcal`;
 export function prossimoPasto(vista) {
   const ordine = (p) => SLOT.indexOf(p.slot);
   // I caffè si bevono durante tutta la giornata: non sono mai "il prossimo pasto".
-  return [...vista.pasti].filter((p) => p.stato === 'previsto' && p.slot !== 'caffe').sort((a, b) => ordine(a) - ordine(b))[0] ?? null;
+  return [...vista.pasti].filter((p) => p.stato === 'previsto' && p.slot !== 'caffe' && !p.fuori).sort((a, b) => ordine(a) - ordine(b))[0] ?? null;
 }
 
 /** Pasti dei quali un cambio di scelta cancella le voci modificate (U6): confronto tra due viste dello stesso giorno. */

@@ -87,8 +87,7 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     segna(`${tema}: U14 pranzo sostituito in ${tocchi} tocchi`, (await page.locator('.md-toast').count()) >= 1);
 
     // F10: spritz
-    await tap(page.locator('.oggi-strumenti button:has-text("Altro")'));
-    await tap(page.locator('.md-voce:has-text("Fuori casa")'));
+    await tap(page.locator('.oggi-strumenti button:has-text("Fuori casa")'));
     await tap(page.locator('.md-voce:has-text("Spritz")'));
     segna(`${tema}: F10 spritz aggiunto agli extra`, /Spritz/.test(await page.locator('.oggi-extra').innerText()));
 
@@ -97,9 +96,7 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     segna(`${tema}: F15 acqua`, /500 ml/.test(await page.locator('.oggi-acqua').innerText()));
 
     // F1: foglio frequenze; F5: piano
-    await tap(page.locator('.oggi-settimana'));
-    await foto('frequenze');
-    await tap(page.locator('.md-sipario a:has-text("Pianifica la settimana")'));
+    await tap(page.locator('.oggi-strumenti a:has-text("Programma i prossimi giorni")'));
     await page.waitForSelector('.piano__giorno');
     await foto('piano', true);
     segna(`${tema}: F5 Settimana: 14 giorni`, (await page.locator('.piano__giorno').count()) === 14);

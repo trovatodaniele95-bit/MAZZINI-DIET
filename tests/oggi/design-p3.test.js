@@ -17,7 +17,7 @@ test('C3: i pasti saltati non usano opacity e mostrano l\'etichetta "Saltato"', 
 });
 
 test('A4: un\'unica mappa stato → colore, importata da ui.js', () => {
-  for (const src of [oggi, fogli, piano]) {
+  for (const src of [oggi, piano]) {
     assert.match(src, /import \{ COLORE_STATO(?:, ICONA_STATO)? \} from '\.\.\/nucleo\/ui\.js'/);
     assert.doesNotMatch(src, /const COLORE(_STATO)? = \{ sotto:/);
   }
@@ -28,13 +28,12 @@ test('A5: la casella "Stasera pizza" ha il bordo forte', () => {
   assert.match(css, /\.oggi-pizza \.md-spunta\s*\{[^}]*border: 2px solid var\(--md-bordo-forte\)/);
 });
 
-test('A6: un solo segmentato OFF/ON, card "Frequenze della settimana", "Altro" raccoglie Copia e Fuori casa', () => {
+test('A6 / S2: un solo segmentato OFF/ON; Oggi è solo del giorno (niente Frequenze, "Altro", "Copia da…"), "Fuori casa" e il link alla Settimana restano', () => {
   assert.equal((oggi.match(/etichetta: 'Tipo di giorno/g) ?? []).length, 1);
-  assert.match(oggi, /'Frequenze della settimana'\)/);
-  assert.doesNotMatch(oggi, /Settimana \(previsto\)/);
-  assert.match(oggi, /fogli\.altro\(\)/);
-  assert.doesNotMatch(oggi, /onClick: \(\) => fogli\.(copia|fuoriCasa)\(\)/);
-  assert.match(fogli, /titolo: 'Altro'/);
+  assert.doesNotMatch(oggi, /Frequenze della settimana|fogli\.altro\(\)|fogli\.copia|fogli\.settimana|href: '#\/oggi\/settimana'/);
+  assert.doesNotMatch(fogli, /titolo: 'Altro'|titolo: 'Copia da…'|titolo: 'Frequenze della settimana'/);
+  assert.match(oggi, /fogli\.fuoriCasa\(\)/);
+  assert.match(oggi, /href: '#\/settimana'[^)]*\)?[^]*?'Programma i prossimi giorni'/);
 });
 
 test('A2: il gesto del riepilogo ignora i primi 20 px', () => {
@@ -44,7 +43,7 @@ test('A2: il gesto del riepilogo ignora i primi 20 px', () => {
 
 test('N2: la card delle kcal mancanti non ha bordo colorato; N3: toast concordato', () => {
   assert.doesNotMatch(css, /\.oggi-divario\s*\{[^}]*border-color/);
-  assert.match(oggi, /Segnato come mangiato: \$\{NOMI_SLOT\[p\.slot\]\}/);
+  assert.match(oggi, /Segnato come mangiato: \$\{NOMI_SLOT\[slot\]\}/);
   assert.doesNotMatch(oggi, /segnato come mangiato`/);
 });
 

@@ -6,12 +6,13 @@ import { creaFogli } from './fogli.js';
 import { acquaDelGiorno, conAcqua, obiettivoAcqua, formattaAcqua, PASSI_ACQUA } from './acqua.js';
 import { promemoriaOggi, rimandaPromemoriOggi } from './promemoria.js';
 import { arrotonda } from '../nutrizione/calcolo.js';
-import { contaSettimana, valutaSettimana, testoSettimana } from '../nutrizione/settimana.js';
 import { chiudiDivario } from '../nutrizione/suggerimenti.js';
 import { valutaPiatto } from '../nutrizione/qualita.js';
 import { formattaNumero, formattaMacro, formattaKcal, formattaQuantita } from '../nucleo/numeri.js';
 import { aggiungiGiorni, formattaData, lunediDi } from '../nucleo/date.js';
-import { conPianoDaVista, giorniDellaSettimana } from '../piano/settimana.js';
+import { conPianoDaVista, giorniDellaSettimana, conFuoriCasa } from '../piano/settimana.js';
+import { creaOspitiUI } from './ospiti.js';
+import { sincronizzaScarico, fabbisognoPasto, personePasto } from '../spesa/consumi.js';
 import { statoBackup } from '../nucleo/backup.js';
 import { apriCucinaPer, quantePersone } from '../spesa/cucina-per-foglio.js';
 import { COLORE_STATO, ICONA_STATO } from '../nucleo/ui.js';
@@ -27,7 +28,7 @@ const ETICHETTA_STATO = { sotto: 'sotto', ok: 'nel piano', sopra: 'sopra' };
 const NOMI_SLOT = { colazione: 'Colazione', shakeLeggero: 'Shake leggero', pranzo: 'Pranzo', shakeClassico: 'Shake classico', cena: 'Cena', dolce: 'Dolce', caffe: 'Caffè' };
 const SOGLIA_ALLENAMENTO_MIN = 20;
 const BORDO_GESTO = 20; // px: i tocchi che partono dal bordo sinistro sono del gesto "Indietro" del guscio (A2)
-const CHIAVI_ASCOLTATE = ['diario', 'pianoSettimana', 'acqua', 'impostazioni', 'mantenimento', 'preferiti', 'promemoria', 'giorniOnAbituali', 'allenamenti'];
+const CHIAVI_ASCOLTATE = ['diario', 'pianoSettimana', 'acqua', 'impostazioni', 'mantenimento', 'preferiti', 'promemoria', 'giorniOnAbituali', 'allenamenti', 'dispensa'];
 
 export async function monta(contenitore, ctx, rotta) {
   ctx.caricaStile(new URL('./oggi.css', import.meta.url));
@@ -58,12 +59,59 @@ export async function monta(contenitore, ctx, rotta) {
   const radice = h('div', { class: 'oggi md-pila' });
   contenitore.append(radice);
 
-  /* ---------- Scrittura con "Annulla" (U7) ---------- */
-  /** Applica una trasformazione del diario e mostra il toast con "Annulla" (ripristina diario e piano della settimana). */
-  function applica(fn, messaggio) {
+  /* ---------- Scrittura con "Annulla" (U7) e scarico automatico della dispensa (punto 52) ---------- */
+  const leggiDispensa = () => { const d = store.leggi('dispensa', []); return Array.isArray(d) ? d : []; };
+  const ospitiUI = creaOspitiUI({ ctx, data, oggi });
+  /** Nel pasto c'è qualcosa che sta in dispensa? (altrimenti non ha senso chiedere per quante persone si è cucinato). */
+  const haDaScaricare = (pasto) => {
+    const disp = leggiDispensa();
+    return fabbisognoPasto(pasto, 1).some((v) => disp.some((d) => d.alimentoId === v.alimentoId && d.grammi > 0));
+  };
+  /**
+   * Allinea la dispensa al diario `nuovo` per i giorni indicati (solo fino a oggi): ciò che risulta mangiato esce, ciò che non lo è più rientra.
+   * -> { diario, dispensa, tolto, rimesso } (dispensa = null se non cambia).
+   */
+  function conScarico(nuovo, giorni = [data], persone = {}) {
+    let diario = nuovo; let dispensa = leggiDispensa(); let tolto = 0; let rimesso = 0; let cambiata = false;
+    for (const g of giorni) {
+      if (g > oggi) continue;
+      try {
+        const r = sincronizzaScarico({ catalogo: ctx.catalogo, diario, dispensa, data: g, opzioni: opzioniVista(store, g), persone });
+        diario = r.diario; dispensa = r.dispensa; tolto += r.tolto; rimesso += r.rimesso; cambiata ||= r.variazioni.length > 0;
+      } catch (e) { console.error(e); }
+    }
+    return { diario, dispensa: cambiata ? dispensa : null, tolto, rimesso };
+  }
+  const notaDispensa = (e) => (e.tolto ? ' · scalato dalla dispensa' : e.rimesso ? ' · rimesso in dispensa' : '');
+  /**
+   * Applica una trasformazione del diario, allinea la dispensa e mostra il toast con "Annulla" (ripristina diario, dispensa e piano).
+   * Opzioni: `giorni` (date toccate, predefinito la data della vista), `persone` ({ slot: n } per lo scarico), `piuPersone: () => void`
+   * per offrire anche "Ho cucinato per più persone" nel toast quando qualcosa è uscito dalla dispensa.
+   */
+  function applica(fn, messaggio, { giorni = [data], persone = {}, piuPersone = null } = {}) {
     try {
-      ctx.annullabile(['diario', 'pianoSettimana'], () => store.scrivi('diario', fn(leggiDiario())), messaggio);
-    } catch (e) { toast(e.message, { tipo: 'errore' }); }
+      const e = conScarico(fn(leggiDiario()), giorni, persone);
+      ctx.annullabile(['diario', 'pianoSettimana', 'dispensa'], () => {
+        store.scrivi('diario', e.diario);
+        if (e.dispensa) store.scrivi('dispensa', e.dispensa);
+      }, `${messaggio}${notaDispensa(e)}`);
+      if (piuPersone && e.tolto) ospitiUI.aggiungiAzioneAlToast('Ho cucinato per più persone', piuPersone);
+    } catch (er) { toast(er.message, { tipo: 'errore' }); }
+  }
+
+  /** "Mangiato" su un pasto: con ospiti già noti chiede prima per quante persone si è cucinato, altrimenti segna e offre "Ho cucinato per più persone". */
+  function segnaMangiato(p) {
+    const slot = p.slot;
+    const fai = (n) => {
+      espansi.delete(slot);
+      applica((d) => conStatoPasto(d, data, slot, 'mangiato'), `Segnato come mangiato: ${NOMI_SLOT[slot]}`, {
+        persone: n ? { [slot]: n } : {},
+        piuPersone: n ? null : () => ospitiUI.chiediPersone({ nome: NOMI_SLOT[slot], iniziale: 2, onConferma: (k) => applica((d) => d, `Dispensa scalata per ${k} persone`, { persone: { [slot]: k } }) }),
+      });
+    };
+    const prevista = personePasto(store.leggi('pianoSettimana', {}), data, slot);
+    if (prevista > 1 && data <= oggi && haDaScaricare(p)) ospitiUI.chiediPersone({ nome: NOMI_SLOT[slot], iniziale: prevista, onConferma: fai });
+    else fai(0);
   }
 
   /** Cambio di tipo, pizza, pranzo, cena o dolce: avvisa se si perdono grammi modificati (U6) e tiene allineato il piano della settimana. */
@@ -79,10 +127,12 @@ export async function monta(contenitore, ctx, rotta) {
       if (!ok) { disegna(); return; }
     }
     try {
-      ctx.annullabile(['diario', 'pianoSettimana'], () => {
-        store.scrivi('diario', nuovo);
+      const e = conScarico(nuovo, [giorno]);
+      ctx.annullabile(['diario', 'pianoSettimana', 'dispensa'], () => {
+        store.scrivi('diario', e.diario);
+        if (e.dispensa) store.scrivi('dispensa', e.dispensa);
         if (giorno >= oggi) store.scrivi('pianoSettimana', conPianoDaVista(store.leggi('pianoSettimana', {}), dopo));
-      }, messaggio);
+      }, `${messaggio}${notaDispensa(e)}`);
     } catch (e) { toast(e.message, { tipo: 'errore' }); }
   }
 
@@ -117,8 +167,9 @@ export async function monta(contenitore, ctx, rotta) {
         h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Stasera pizza')),
       nota && h('p', { class: 'md-secondario oggi-nota' }, nota),
       h('div', { class: 'oggi-strumenti' },
-        h('a', { class: 'md-btn md-btn--fantasma', href: '#/oggi/settimana' }, 'Settimana'),
-        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-haspopup': 'dialog', onClick: () => fogli.altro() }, 'Altro')));
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-haspopup': 'dialog', 'data-fuori-casa': '', onClick: () => fogli.fuoriCasa() }, 'Fuori casa'),
+        v.tipo === 'ON' && !v.pizza && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-haspopup': 'dialog', onClick: () => fogli.cenaON() }, 'Cena ON'),
+        h('a', { class: 'md-btn md-btn--fantasma oggi-programma', href: '#/settimana' }, 'Programma i prossimi giorni')));
   }
 
   function prossimo(v) {
@@ -131,7 +182,7 @@ export async function monta(contenitore, ctx, rotta) {
         h('strong', {}, `${NOMI_SLOT[p.slot]}${ora ? ` · ${ora}` : ''}`),
         h('span', { class: 'md-secondario md-num' }, `${formattaKcal(p.totali.kcal)} · P ${formattaMacro(arrotonda(p.totali.proteine, 1))} g`)),
       h('button', { class: 'md-btn md-btn--primario', type: 'button', 'aria-label': `Segna ${NOMI_SLOT[p.slot]} come mangiato`,
-        onClick: () => applica((d) => conStatoPasto(d, data, p.slot, 'mangiato'), `Segnato come mangiato: ${NOMI_SLOT[p.slot]}`) }, 'Mangiato'));
+        onClick: () => segnaMangiato(p) }, 'Mangiato'));
   }
 
   function riepilogo(v) {
@@ -140,7 +191,7 @@ export async function monta(contenitore, ctx, rotta) {
     const mangiato = v.totali.mangiato;
     const stK = statoKcalConSoglia(arrotonda(t.kcal), ob.kcal);
     const restano = Math.max(0, arrotonda(t.kcal - mangiato.kcal));
-    const previsti = v.pasti.filter((p) => p.stato === 'previsto');
+    const previsti = v.pasti.filter((p) => p.stato === 'previsto' && !p.fuori);
     const imp = opzioni();
     const kcalMangiate = arrotonda(mangiato.kcal);
     const ml = acquaDelGiorno(store.leggi('acqua', {}), data);
@@ -207,15 +258,6 @@ export async function monta(contenitore, ctx, rotta) {
       }
     });
     return el;
-  }
-
-  function rigaSettimana(v) {
-    const righe = valutaSettimana(contaSettimana(ctx.catalogo, vistaSettimana()), ctx.catalogo.piano);
-    const sopra = righe.some((r) => r.stato === 'sopra');
-    return h('button', { class: 'md-card oggi-settimana', type: 'button', onClick: () => fogli.settimana(), 'aria-label': 'Frequenze della settimana: dettagli' },
-      h('span', { class: 'md-secondario' }, 'Frequenze della settimana'),
-      h('span', { class: 'oggi-settimana__testo md-num' }, testoSettimana(righe.filter((r) => r.id !== 'pesceGrasso' && r.id !== 'pizza' && r.id !== 'latticini'))),
-      sopra && h('span', { class: 'oggi-settimana__avviso' }, 'alcune frequenze oltre il piano'));
   }
 
   function divario(v) {
@@ -302,7 +344,23 @@ export async function monta(contenitore, ctx, rotta) {
           onClick: () => fogli.ricalcolo(prop, { vista: v, ambito: a }) }, testo)))));
   }
 
+  /** Pasto che la Settimana segna fuori casa: non è una ricetta; mostra "Fuori casa" con le kcal di ciò che si aggiunge (foglio Fuori casa). */
+  function schedaFuori(v, p) {
+    const nome = p.slot === 'pranzo' ? 'Pranzo' : 'Cena';
+    const aCasa = () => ctx.annullabile(['pianoSettimana'], () => store.scrivi('pianoSettimana', conFuoriCasa(store.leggi('pianoSettimana', {}), data, p.slot, false)), `${nome}: di nuovo a casa`);
+    return h('article', { class: 'md-card oggi-pasto oggi-pasto--fuori', dataset: { slot: p.slot, fuori: 'si' } },
+      h('div', { class: 'oggi-pasto__testa' },
+        h('h2', { class: 'oggi-pasto__titolo' }, h('span', { class: 'oggi-pasto__nome' }, `${nome} · Fuori casa`)),
+        h('span', { class: 'oggi-pasto__kcal md-num' }, p.fuoriPiano.length ? formattaKcal(p.totaliReali.kcal) : '—')),
+      !p.fuoriPiano.length && h('p', { class: 'md-secondario oggi-nota' }, 'Programmato fuori casa: nessuna ricetta, niente dispensa. Aggiungi cosa hai mangiato per contare le kcal.'),
+      listaFuoriPiano(v, p),
+      h('div', { class: 'oggi-azioni' },
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', 'aria-haspopup': 'dialog', 'data-fuori-aggiungi': p.slot, onClick: () => fogli.fuoriCasa(p.slot) }, icona('aggiungi'), 'Cosa hai mangiato'),
+        h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: aCasa }, 'Mangio a casa')));
+  }
+
   function schedaPasto(v, p) {
+    if (p.fuori) return schedaFuori(v, p);
     const T = p.totaliReali;
     const fissi = ctx.catalogo.piano.pastiFissi;
     const ora = fissi[p.slot]?.ora;
@@ -342,13 +400,14 @@ export async function monta(contenitore, ctx, rotta) {
       h('div', { class: 'oggi-pasto__macro md-secondario md-num' },
         `P ${formattaMacro(arrotonda(T.proteine, 1))} · C ${formattaMacro(arrotonda(T.carboidrati, 1))} · G ${formattaMacro(arrotonda(T.grassi, 1))}`,
         p.modificato && h('span', { class: 'oggi-modificato' }, p.origine === 'ricalcolo' ? `↻ ricalcolato${p.motivo ? ` · ${p.motivo}` : ''}` : '✎ modificato')),
+      ospitiDelPasto(v, p),
       listaFuoriPiano(v, p),
       avvisoEccesso(v, p),
       adeg && h('div', { class: 'md-secondario oggi-nota' }, `Porzione adeguata all'aggiustamento: ${adeg}`),
       h('details', { class: 'oggi-dettaglio' }, h('summary', {}, `${p.voci.length} ${p.voci.length === 1 ? 'alimento' : 'alimenti'}`), righeVoci(p), ql && h('p', { class: 'md-secondario oggi-nota' }, ql.testo)),
       h('div', { class: 'oggi-azioni' },
         h('button', { class: `md-btn ${mangiato ? 'md-btn--primario' : 'md-btn--secondario'}`, type: 'button', 'aria-pressed': String(mangiato),
-          onClick: () => { espansi.delete(p.slot); applica((d) => conStatoPasto(d, data, p.slot, mangiato ? 'previsto' : 'mangiato'), mangiato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `Segnato come mangiato: ${NOMI_SLOT[p.slot]}`); } },
+          onClick: () => { espansi.delete(p.slot); if (mangiato) applica((d) => conStatoPasto(d, data, p.slot, 'previsto'), `${NOMI_SLOT[p.slot]} rimesso tra i previsti`); else segnaMangiato(p); } },
         mangiato ? '✓ Mangiato' : 'Mangiato'),
         h('button', { class: `md-btn ${saltato ? 'md-btn--primario' : 'md-btn--secondario'}`, type: 'button', 'aria-pressed': String(saltato),
           onClick: () => applica((d) => conStatoPasto(d, data, p.slot, saltato ? 'previsto' : 'saltato'), saltato ? `${NOMI_SLOT[p.slot]} rimesso tra i previsti` : `${NOMI_SLOT[p.slot]} saltato`) },
@@ -357,11 +416,21 @@ export async function monta(contenitore, ctx, rotta) {
         p.origine === 'ricalcolo' && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'data-ripristina': p.slot,
           onClick: () => applica((d) => conVociPasto(d, data, p.slot, null), `${NOMI_SLOT[p.slot]} ripristinato al piano`) }, 'Ripristina'),
         h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'aria-haspopup': 'dialog', onClick: () => fogli.fuoriPiano(p.slot, v.tipo) }, icona('aggiungi'), 'Aggiungi fuori piano'),
+        principale && !v.pizza && data >= oggi && !mangiato && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', 'data-segna-fuori': p.slot,
+          onClick: () => ctx.annullabile(['pianoSettimana'], () => store.scrivi('pianoSettimana', conFuoriCasa(store.leggi('pianoSettimana', {}), data, p.slot, true)), `${NOMI_SLOT[p.slot]}: fuori casa`) }, 'Fuori casa'),
         principale && !v.pizza && p.voci.length > 0 && quantePersone(ctx) > 1 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => {
           // Grammi del piano senza adeguamento (la porzione adeguata è solo della persona principale).
           const daPiano = new Map(p.voci.map((x) => [x.alimentoId, p.adeguamento?.modifiche?.find((m) => m.alimentoId === x.alimentoId)?.da ?? x.grammi]));
           apriCucinaPer(ctx, { titolo: `Cucina per ${quantePersone(ctx)}: ${p.slot === 'pranzo' ? 'pranzo' : 'cena'}`, varianti: [{ chiave: 'oggi', etichetta: 'Oggi', voci: p.voci, daPiano }] });
         } }, `Cucina per ${quantePersone(ctx)}`)));
+  }
+
+  /** Ospiti dell'ultimo momento (pranzo e cena, da oggi in poi, pasto ancora da mangiare): contatore e, se la dispensa non basta, avviso con la lista. */
+  function ospitiDelPasto(v, p) {
+    if ((p.slot !== 'pranzo' && p.slot !== 'cena') || data < oggi || p.stato !== 'previsto') return null;
+    const piano = store.leggi('pianoSettimana', {});
+    const persone = personePasto(piano, data, p.slot);
+    return h('div', { class: 'oggi-ospiti-blocco' }, ospitiUI.contatore(p.slot, persone - 1), ospitiUI.avvisoMancanti(p, p.slot, persone));
   }
 
   /** Caffè uno alla volta (punto 54): prima voce dell'elenco dei pasti. "+1 caffè" segna un bevuto con l'ora, "−" toglie l'ultimo. */
@@ -492,7 +561,7 @@ export async function monta(contenitore, ctx, rotta) {
             p.azione === 'segna-ieri'
               ? h('button', { class: 'md-btn md-btn--primario', type: 'button', onClick: () => {
                 const previsti = vIeri.pasti.filter((x) => x.stato === 'previsto').map((x) => x.slot);
-                applica((d) => conStatoTutti(d, aggiungiGiorni(oggi, -1), previsti, 'mangiato'), 'Ieri: pasti segnati come mangiati');
+                applica((d) => conStatoTutti(d, aggiungiGiorni(oggi, -1), previsti, 'mangiato'), 'Ieri: pasti segnati come mangiati', { giorni: [aggiungiGiorni(oggi, -1)] });
               } }, 'Segna mangiati')
               : vai[p.azione] && h('a', { class: 'md-btn md-btn--secondario', href: `#/${vai[p.azione]}` }, 'Apri'),
             h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => rimanda(p.id) }, 'Più tardi'))))));
@@ -513,7 +582,7 @@ export async function monta(contenitore, ctx, rotta) {
     const ordine = v.pasti.filter((p) => p.slot !== 'dolce' && p.slot !== 'caffe');
     const caffe = v.pasti.find((p) => p.slot === 'caffe');
     // "Da fare oggi" dopo il riepilogo: "Segna tutto" resta nella prima schermata (W10).
-    const figli = [intestazione(v), prossimo(v), riepilogo(v), macro(v), daFare(v, vIeri), rigaSettimana(v), divario(v)];
+    const figli = [intestazione(v), prossimo(v), riepilogo(v), macro(v), daFare(v, vIeri), divario(v)];
     if (caffe) figli.push(schedaCaffe(v, caffe));
     for (const p of ordine) {
       figli.push(schedaPasto(v, p));

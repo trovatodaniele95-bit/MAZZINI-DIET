@@ -17,8 +17,9 @@
 .oggi-pizza[aria-checked="true"] .md-spunta svg { opacity: 1; }
 
 /* Strumenti del giorno, prossimo pasto, note */
-.oggi-strumenti { display: flex; gap: var(--md-s1); justify-content: space-between; }
-.oggi-strumenti .md-btn { flex: 1 1 0; padding: 0 var(--md-s2); }
+.oggi-strumenti { display: flex; flex-wrap: wrap; gap: var(--md-s1); justify-content: space-between; }
+.oggi-strumenti .md-btn { flex: 0 1 auto; padding: 0 var(--md-s2); }
+.oggi-programma { margin-left: auto; color: var(--md-accento-testo); }
 .oggi-nota { font-size: var(--md-t-sottotitolo); margin: 0; }
 .oggi-prossimo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--md-s2) var(--md-s3); border-color: var(--md-accento); }
 .oggi-prossimo__testo { display: flex; flex-direction: column; flex: 1 1 12rem; min-width: 0; font-size: var(--md-t-sottotitolo); overflow-wrap: anywhere; }
@@ -44,10 +45,7 @@ html.md-testo-grande .oggi-prossimo .md-btn { width: 100%; }
 .oggi-riepilogo__barre { gap: var(--md-s3); }
 .oggi-macro { display: flex; flex-direction: column; gap: var(--md-s3); }
 
-/* Riga della settimana e divario */
-.oggi-settimana { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; font: inherit; color: inherit; min-height: 44px; }
-.oggi-settimana__testo { font-size: var(--md-t-sottotitolo); }
-.oggi-settimana__avviso { font-size: var(--md-t-nota); color: var(--md-attenzione); font-weight: var(--md-w-semibold); }
+/* Divario */
 .oggi-divario { display: flex; flex-direction: column; gap: var(--md-s2); }
 .oggi-divario__titolo { display: flex; align-items: center; gap: var(--md-s2); }
 .oggi-divario__titolo svg { flex: none; width: 20px; height: 20px; color: var(--md-attenzione); }
@@ -173,3 +171,23 @@ html.md-testo-grande .oggi-prossimo .md-btn { width: 100%; }
 .oggi-caffe__controlli { display: flex; gap: var(--md-s2); }
 .oggi-caffe__controlli .md-btn--icona { flex: 0 0 52px; min-height: 48px; font-size: var(--md-t-titolo-3); }
 .oggi-caffe__piu { flex: 1 1 auto; min-height: 48px; }
+
+/* Ospiti dell'ultimo momento (S2): contatore − N + sul pasto e avviso con la lista di ciò che manca */
+.oggi-ospiti-blocco { display: flex; flex-direction: column; gap: var(--md-s2); }
+.oggi-ospiti { display: inline-flex; align-items: center; gap: var(--md-s1); flex-wrap: wrap; }
+.oggi-ospiti__et { color: var(--md-testo-2); font-size: var(--md-t-nota); margin-right: var(--md-s1); }
+.oggi-ospiti .md-btn--icona { border-radius: 50%; padding: 0; min-width: 44px; min-height: 44px; font-size: var(--md-t-titolo-2); line-height: 1; color: var(--md-accento-testo); }
+.oggi-ospiti__valore { min-width: 4.8em; text-align: center; font-weight: var(--md-w-semibold); }
+.oggi-mancano { align-items: flex-start; }
+.oggi-lista__reparto { display: flex; flex-direction: column; gap: var(--md-s1); }
+.oggi-lista__titolo { margin: 0; font-size: var(--md-t-sottotitolo); font-weight: var(--md-w-semibold); color: var(--md-testo-2); }
+.oggi-persone { align-items: stretch; }
+.oggi-persone__domanda { margin: 0; font-size: var(--md-t-titoletto); font-weight: var(--md-w-semibold); }
+.oggi-persone__contatore { display: flex; align-items: center; justify-content: center; gap: var(--md-s3); }
+.oggi-persone__contatore .md-btn--icona { border-radius: 50%; padding: 0; min-width: 52px; min-height: 52px; font-size: var(--md-t-titolo-2); line-height: 1; color: var(--md-accento-testo); }
+.oggi-persone__valore { min-width: 2.2em; text-align: center; font-size: var(--md-t-titolo-2); font-weight: var(--md-w-bold); }
+.oggi-pasto--fuori { border-style: dashed; }
+.md-toast--doppia { flex-wrap: wrap; }
+.md-toast--doppia .md-toast__testo { flex: 1 1 calc(100% - 40px); }
+.md-toast__azioni { flex: 1 0 100%; display: flex; justify-content: flex-end; gap: var(--md-s2); }
+.md-toast__azioni .md-toast__azione { margin: calc(var(--md-s2) * -1) 0 calc(var(--md-s3) * -1); }
