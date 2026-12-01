@@ -5,6 +5,11 @@
 import { GIORNI, giornoSettimana } from '../nucleo/date.js';
 import { MAX_OSPITI } from '../nucleo/migrazioni.js';
 
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+/** Chiave di giorno valida per un dolce: nome del giorno (selezioni vecchie) o data AAAA-MM-GG (Spesa dal piano). */
+export const chiaveGiorno = (g) => GIORNI.includes(g) || (typeof g === 'string' && ISO.test(g));
+const ordineChiavi = (a, b) => (GIORNI.includes(a) && GIORNI.includes(b) ? GIORNI.indexOf(a) - GIORNI.indexOf(b) : a < b ? -1 : a > b ? 1 : 0);
+
 export const MAX_PERSONE_DOLCE = MAX_OSPITI + 1;
 
 /** Persone che mangiano un dolce: intero da 1 a 13 (1 se manca o non è valido). */
@@ -24,11 +29,11 @@ export function dolciDellaSelezione(sel) {
   if (Array.isArray(sel?.dolci)) {
     const per = new Map();
     for (const d of sel.dolci) {
-      if (GIORNI.includes(d?.giorno) && typeof d?.dolceId === 'string' && d.dolceId && !per.has(d.giorno)) {
+      if (chiaveGiorno(d?.giorno) && typeof d?.dolceId === 'string' && d.dolceId && !per.has(d.giorno)) {
         per.set(d.giorno, { giorno: d.giorno, dolceId: d.dolceId, persone: limitaPersone(d.persone) });
       }
     }
-    return GIORNI.filter((g) => per.has(g)).map((g) => per.get(g));
+    return [...per.keys()].sort(ordineChiavi).map((g) => per.get(g));
   }
   if (sel?.includiDolce === true && typeof sel.dolceId === 'string' && sel.dolceId) {
     const pasti = Array.isArray(sel.pasti) ? sel.pasti : [];
