@@ -1,131 +1,206 @@
-// Piano della settimana (F5, F6): vista interna di Oggi, raggiungibile da `#/oggi/settimana` (e `#/oggi/settimana/AAAA-MM-GG` per un'altra settimana).
-import { vistaGiorno, conScelta, statoKcalConSoglia, vociPerse, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
+// Settimana (S1): l'unico posto dove si programma. I prossimi 14 giorni, oggi in cima; ogni giorno è una card con tipo ON/OFF,
+// pizza, pranzo, cena, dolce, fuori casa e gli ospiti noti in anticipo. La Spesa (scheda Pasti) legge da qui pasti, dolci e ospiti.
+// Dati: `pianoSettimana` (+ diario per i giorni già toccati da Oggi, con la stessa precedenza di Oggi); vedi piano/programma.js.
+import { vistaGiorno, statoKcalConSoglia, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { creaFogli } from '../oggi/fogli.js';
-import { alternaAB, applicaAbituali, conPianoGiorno, giorniDellaSettimana, normalizzaAbituali, selezioneSpesaDaPiano } from './settimana.js';
+import { normalizzaAbituali, vocePiano, conOspitiProgrammati, conFuoriCasa } from './settimana.js';
+import { cambiaGiorno, copiaDalGiorno, ripetiSettimanaScorsa, giorniProgrammabili } from './programma.js';
 import { contaSettimana, valutaSettimana, avvisiSettimana, testoSettimana } from '../nutrizione/settimana.js';
 import { arrotonda } from '../nutrizione/calcolo.js';
-import { aggiungiGiorni, formattaData, lunediDi, GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
+import { aggiungiGiorni, formattaData, giornoSettimana, GIORNI, NOMI_GIORNI } from '../nucleo/date.js';
 import { formattaNumero } from '../nucleo/numeri.js';
+import { limitaOspiti, MAX_OSPITI } from '../nucleo/migrazioni.js';
 import { COLORE_STATO } from '../nucleo/ui.js';
 
 export const titolo = 'Settimana';
 
 const COLORE = { ...COLORE_STATO, vicino: 'var(--md-testo-2)' };
-const RE_DATA = /^\d{4}-\d{2}-\d{2}$/;
+const NOME_SLOT = { pranzo: 'Pranzo', cena: 'Cena', dolce: 'Dolce' };
+const testoOspiti = (n) => (n === 0 ? 'nessuno' : `${n} ${n === 1 ? 'ospite' : 'ospiti'}`);
 
-export async function monta(contenitore, ctx, rotta) {
+export async function monta(contenitore, ctx) {
   ctx.caricaStile(new URL('../oggi/oggi.css', import.meta.url));
   ctx.caricaStile(new URL('./piano.css', import.meta.url));
-  const { h, icona, segmentato, rinfresca } = ctx.ui;
+  const { h, icona, segmentato, rinfresca, apriFoglio, conferma } = ctx.ui;
   const { store } = ctx;
   const oggi = ctx.oggiISO();
-  const param = rotta?.parametri?.[1];
-  const lunedi = lunediDi(param && RE_DATA.test(param) ? param : oggi);
   ctx.impostaTitolo?.('Settimana');
-  ctx.impostaIndietro?.('#/oggi', 'Oggi');
 
-  const date = giorniDellaSettimana(lunedi);
-  // Ogni giorno con le opzioni della propria data (aggiustamento e mantenimento valgono per data, W12).
-  const opzioni = () => opzioniVista(store, oggi);
+  const date = giorniProgrammabili(oggi);
+  const dati = () => ({ catalogo: ctx.catalogo, diario: store.leggi('diario', {}), piano: store.leggi('pianoSettimana', {}), opzioniDi: (iso) => opzioniVista(store, iso) });
   const vistaDi = (iso, diario = store.leggi('diario', {})) => vistaGiorno(ctx.catalogo, diario, iso, opzioniVista(store, iso));
   const radice = h('div', { class: 'piano md-pila' });
   contenitore.append(radice);
 
-  /** Cambia tipo, pizza, pranzo, cena o dolce di un giorno: aggiorna il piano e, se il giorno ha già scelte nel diario, anche il diario. */
-  async function cambia(d, cambi, messaggio) {
-    const diario = store.leggi('diario', {});
-    const v = vistaDi(d, diario);
-    // Pizza: il dolce deve essere uno di quelli ammessi (come in Oggi). Il dolce si scrive nel piano solo se già scelto o cambiato ora.
-    const ammessi = ctx.catalogo.menu.pizza.dolciAmmessi ?? [];
-    const c = { ...cambi };
-    if (c.pizza && c.dolce === undefined && v.scelte.dolce && !ammessi.includes(v.scelte.dolce)) c.dolce = ammessi[0] ?? null;
-    const dolce = c.dolce !== undefined ? { dolce: c.dolce } : v.origineDolce !== 'predefinito' ? { dolce: v.scelte.dolce ?? null } : {};
-    const piano = conPianoGiorno(store.leggi('pianoSettimana', {}), d, { tipo: v.tipo, pizza: v.pizza, pranzo: v.scelte.pranzo ?? null, cena: v.scelte.cena ?? null, ...dolce, ...c });
-    let nuovoDiario = diario;
-    if (diario[d]) {
-      nuovoDiario = conScelta(diario, d, c, { tipo: v.tipo, pizza: v.pizza });
-      // Come in Oggi (U6): avvisa se si perdono grammi modificati.
-      const perse = vociPerse(v, vistaDi(d, nuovoDiario));
-      if (perse.length) {
-        const nomi = perse.map((p) => p.nome.toLowerCase()).join(' e ');
-        if (!(await ctx.ui.conferma(`I grammi modificati di ${nomi} tornano al piano. Continuare?`, { ok: 'Continua' }))) { rinfresca(radice, disegna); return; }
-      }
-    }
-    try {
-      ctx.annullabile(['pianoSettimana', 'diario'], () => { store.scrivi('pianoSettimana', piano); if (nuovoDiario !== diario) store.scrivi('diario', nuovoDiario); }, messaggio);
-    } catch (e) { ctx.ui.toast(e.message, { tipo: 'errore' }); }
-  }
-
   const scrivi = (chiavi, fn, messaggio) => {
     try { ctx.annullabile(chiavi, fn, messaggio); } catch (e) { ctx.ui.toast(e.message, { tipo: 'errore' }); }
   };
+  const nomeGiorno = (d) => NOMI_GIORNI[GIORNI.indexOf(giornoSettimana(d))];
+  const etichettaGiorno = (d) => `${d === oggi ? 'Oggi' : nomeGiorno(d)} ${formattaData(d, 'giorno-mese')}`;
 
-  function giornoCard(d, v) {
-    const g = GIORNI.indexOf(v.giorno);
-    const opzioniMenu = ctx.catalogo.menu.giorni.find((x) => x.giorno === v.giorno) ?? {};
+  /** Applica il risultato di cambiaGiorno / copia / ripeti: se si perdono grammi modificati chiede conferma (come in Oggi, U6). */
+  async function applica(r, messaggio) {
+    if (!r) return false;
+    if (r.perse.length) {
+      const nomi = [...new Set(r.perse.map((p) => p.nome.toLowerCase()))].join(' e ');
+      if (!(await conferma(`I grammi modificati di ${nomi} tornano al piano. Continuare?`, { ok: 'Continua' }))) { rinfresca(radice, disegna); return false; }
+    }
+    scrivi(['pianoSettimana', 'diario'], () => {
+      store.scrivi('pianoSettimana', r.piano);
+      if (r.diario !== store.leggi('diario', {})) store.scrivi('diario', r.diario);
+    }, messaggio);
+    return true;
+  }
+  const cambia = (d, cambi, messaggio) => applica(cambiaGiorno(dati(), d, cambi, { oggi }), messaggio);
+
+  const scriviPiano = (piano) => store.scrivi('pianoSettimana', piano);
+
+  /* ---------- Controlli ---------- */
+  /** Contatore ospiti − N + (0–12). Pulsanti da 44 px; ogni ospite mangia una porzione uguale alla tua. */
+  function contatoreOspiti(d, slot) {
+    const n = vocePiano(store.leggi('pianoSettimana', {}), d)?.ospiti?.[slot] ?? 0;
+    const imposta = (x) => scriviPiano(conOspitiProgrammati(store.leggi('pianoSettimana', {}), d, slot, limitaOspiti(x)));
+    const nome = `${NOME_SLOT[slot].toLowerCase()} di ${nomeGiorno(d).toLowerCase()}`;
+    return h('div', { class: 'piano__ospiti', role: 'group', 'aria-label': `Ospiti, ${nome}` },
+      h('span', { class: 'piano__ospiti-et' }, 'Ospiti'),
+      h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'data-focus': `ospiti-${d}-${slot}-meno`, 'aria-label': `Togli un ospite, ${nome}`, disabled: n <= 0, onClick: () => imposta(n - 1) }, '−'),
+      h('span', { class: 'piano__ospiti-valore md-num', 'aria-live': 'polite' }, testoOspiti(n)),
+      h('button', { class: 'md-btn md-btn--secondario md-btn--icona', type: 'button', 'data-focus': `ospiti-${d}-${slot}`, 'aria-label': `Aggiungi un ospite, ${nome}`, disabled: n >= MAX_OSPITI, onClick: () => imposta(n + 1) }, '+'));
+  }
+
+  /** Foglio di scelta del dolce: "Nessun dolce" e i dolci del piano con le kcal (in un giorno pizza solo quelli ammessi). */
+  function scegliDolce(d, v) {
+    let foglio;
+    const voce = (id, nome, dettaglio) => h('li', {}, h('button', {
+      class: 'md-voce piano__voce-scelta', type: 'button', role: 'radio', 'aria-checked': String((v.scelte.dolce ?? null) === id),
+      onClick: () => { foglio.chiudi(); cambia(d, { dolce: id }, `${nomeGiorno(d)}: ${id ? 'dolce cambiato' : 'dolce tolto'}`); },
+    }, h('span', { class: 'md-voce__corpo' }, h('span', { class: 'md-voce__titolo' }, nome)), dettaglio && h('span', { class: 'md-voce__fine md-num' }, dettaglio),
+    (v.scelte.dolce ?? null) === id && icona('spunta')));
+    foglio = apriFoglio({
+      titolo: `Dolce di ${etichettaGiorno(d).toLowerCase()}`, fine: 'Chiudi',
+      contenuto: h('ul', { class: 'md-lista', role: 'radiogroup', 'aria-label': 'Dolce' },
+        voce(null, 'Nessun dolce', null),
+        ...dolciSceglibili(ctx.catalogo, { pizza: v.pizza, corrente: v.scelte.dolce }).map((x) => voce(x.id, x.nome, `${formattaNumero(x.kcal)} kcal`))),
+    });
+  }
+
+  /** Foglio di scelta del piatto: ricette adatte (stesse regole di Oggi) con le kcal. */
+  function scegliPiatto(d, slot, v) {
+    const f = creaFogli({
+      ctx, data: d, oggi, applica: () => {}, aggiungiExtra: () => {}, opzioni: () => opzioniVista(store, d),
+      cambiaScelta: (c, m) => cambia(d, c, m || `${nomeGiorno(d)}: ${slot}`),
+      vistaSettimana: () => date.slice(0, 7).map((x) => vistaDi(x)),
+    });
+    f.ricetta(slot, v);
+  }
+
+  function pastoCard(d, v, slot) {
+    const p = v.pasti.find((x) => x.slot === slot);
+    const fuori = vocePiano(store.leggi('pianoSettimana', {}), d)?.fuori?.includes(slot);
+    const nome = NOME_SLOT[slot];
+    if (v.pizza) {
+      return h('div', { class: 'piano__pasto' }, h('div', { class: 'piano__scelta-riga piano__scelta-riga--ferma' },
+        h('span', { class: 'piano__etichetta' }, nome), h('span', { class: 'piano__nome-piatto' }, p?.nome ?? '—')));
+    }
+    const scelta = h('button', {
+      class: 'piano__scelta-riga', type: 'button', 'aria-label': `${nome} di ${nomeGiorno(d)}: ${p?.nome ?? 'nessuno'}. Cambia`,
+      'data-focus': `scelta-${d}-${slot}`, onClick: () => scegliPiatto(d, slot, v),
+    }, h('span', { class: 'piano__etichetta' }, nome),
+    h('span', { class: 'piano__nome-piatto' }, fuori ? 'Fuori casa' : (p?.nome ?? 'Scegli')),
+    !fuori && p && h('span', { class: 'piano__kcal-piatto md-num' }, `${formattaNumero(arrotonda(p.totali.kcal, 0))} kcal`),
+    icona('avanti'));
+    return h('div', { class: 'piano__pasto' }, scelta,
+      !fuori && h('div', { class: 'piano__pasto-azioni' },
+        contatoreOspiti(d, slot),
+        h('a', { class: 'md-btn md-btn--fantasma piano__componi', href: `#/costruttore/${d}/${slot}` }, 'Componi un piatto')));
+  }
+
+  function dolceCard(d, v) {
+    const dolce = v.pasti.find((x) => x.slot === 'dolce');
+    const scelta = h('button', {
+      class: 'piano__scelta-riga', type: 'button', 'aria-label': `Dolce di ${nomeGiorno(d)}: ${dolce?.nome ?? 'nessuno'}. Cambia`,
+      'data-focus': `dolce-${d}`, onClick: () => scegliDolce(d, v),
+    }, h('span', { class: 'piano__etichetta' }, 'Dolce'),
+    h('span', { class: 'piano__nome-piatto' }, dolce?.nome ?? 'Nessun dolce'),
+    dolce && h('span', { class: 'piano__kcal-piatto md-num' }, `${formattaNumero(arrotonda(dolce.totali.kcal, 0))} kcal`),
+    icona('avanti'));
+    return h('div', { class: 'piano__pasto' }, scelta, dolce && h('div', { class: 'piano__pasto-azioni' }, contatoreOspiti(d, 'dolce')));
+  }
+
+  function giornoCard(d) {
+    const v = vistaDi(d);
+    const g = nomeGiorno(d);
+    const fuori = vocePiano(store.leggi('pianoSettimana', {}), d)?.fuori ?? [];
     const stk = statoKcalConSoglia(arrotonda(v.totali.proiezione.kcal), v.obiettivi.kcal);
-    const lettere = 'AB';
-    const seg = (slot) => {
-      const corrente = v.scelte[slot];
-      const o = opzioniMenu[slot] ?? [];
-      const f = creaFogli({ ctx, data: d, oggi, applica: () => {}, cambiaScelta: (c, m) => cambia(d, c, m), aggiungiExtra: () => {}, opzioni, vistaSettimana: () => date.map((x) => vistaDi(x)) });
-      return h('div', { class: 'piano__scelta' }, h('span', { class: 'piano__etichetta' }, slot === 'pranzo' ? 'Pranzo' : 'Cena'),
-        segmentato({ etichetta: `${slot} del ${NOMI_GIORNI[g]}`, valore: o.includes(corrente) ? corrente : 'altra',
-          opzioni: [...o.map((id, i) => ({ valore: id, etichetta: lettere[i] ?? String(i + 1), tono: 'neutro' })), { valore: 'altra', etichetta: 'Altra…', tono: 'neutro' }],
-          onCambio: (x) => { if (x === 'altra') { f.ricetta(slot, v); rinfresca(radice, disegna); } else cambia(d, { [slot]: x }, `${NOMI_GIORNI[g]}: ${slot} ${ctx.catalogo.ricette.get(x)?.nome ?? ''}`); } }));
-    };
-    const dolciOpz = dolciSceglibili(ctx.catalogo, { pizza: v.pizza, corrente: v.scelte.dolce });
-    const selDolce = h('select', { class: 'md-campo piano__dolce', 'aria-label': `Dolce del ${NOMI_GIORNI[g]}`, onChange: (e) => cambia(d, { dolce: e.target.value || null }, `${NOMI_GIORNI[g]}: ${e.target.value ? 'dolce cambiato' : 'dolce tolto'}`) },
-      h('option', { value: '' }, 'Nessun dolce'),
-      dolciOpz.map((x) => h('option', { value: x.id, selected: v.scelte.dolce === x.id }, etichettaDolce(x))));
-    const schedaDolce = h('div', { class: 'piano__scelta' }, h('span', { class: 'piano__etichetta' }, 'Dolce'), selDolce);
+    const chipFuori = (slot) => h('button', {
+      class: `md-chip${fuori.includes(slot) ? ' md-chip--attivo' : ''}`, type: 'button', 'aria-pressed': String(fuori.includes(slot)),
+      'data-focus': `fuori-${d}-${slot}`, 'aria-label': `${NOME_SLOT[slot]} di ${g} fuori casa`,
+      onClick: () => scriviPiano(conFuoriCasa(store.leggi('pianoSettimana', {}), d, slot, !fuori.includes(slot))),
+    }, NOME_SLOT[slot]);
     return h('article', { class: `md-card piano__giorno${d === oggi ? ' piano__giorno--oggi' : ''}`, dataset: { data: d } },
       h('div', { class: 'piano__testa' },
-        h('a', { class: 'piano__nome', href: `#/oggi/${d}` }, `${NOMI_GIORNI[g]} ${formattaData(d, 'giorno-mese')}`),
+        h('a', { class: 'piano__nome', href: `#/oggi/${d}` }, etichettaGiorno(d)),
         h('span', { class: 'md-num piano__kcal', style: `color:${COLORE[stk]}` }, `${formattaNumero(arrotonda(v.totali.proiezione.kcal))} kcal`)),
       h('div', { class: 'piano__riga' },
-        segmentato({ etichetta: `Tipo ${NOMI_GIORNI[g]}`, valore: v.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }], onCambio: (t) => cambia(d, { tipo: t }, `${NOMI_GIORNI[g]}: giorno ${t}`) }),
-        h('button', { class: 'oggi-pizza', type: 'button', role: 'checkbox', 'aria-checked': String(v.pizza), onClick: () => cambia(d, { pizza: !v.pizza }, v.pizza ? 'Pizza tolta' : `${NOMI_GIORNI[g]}: pizza`) },
-          h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Pizza')),
-      v.pizza ? h('p', { class: 'md-secondario oggi-nota' }, 'Pranzo leggero e pizza a cena.') : [seg('pranzo'), seg('cena')],
-      schedaDolce);
+        segmentato({ etichetta: `Tipo ${g}`, valore: v.tipo, opzioni: [{ valore: 'OFF', etichetta: 'OFF' }, { valore: 'ON', etichetta: 'ON' }], onCambio: (t) => cambia(d, { tipo: t }, `${g}: giorno ${t}`) }),
+        h('button', { class: 'oggi-pizza', type: 'button', role: 'checkbox', 'aria-checked': String(v.pizza), 'data-focus': `pizza-${d}`,
+          onClick: () => cambia(d, { pizza: !v.pizza }, v.pizza ? 'Pizza tolta' : `${g}: pizza`) },
+        h('span', { class: 'md-spunta', 'aria-hidden': 'true' }, icona('spunta')), 'Pizza')),
+      pastoCard(d, v, 'pranzo'), pastoCard(d, v, 'cena'), dolceCard(d, v),
+      h('div', { class: 'piano__fuori' }, h('span', { class: 'piano__etichetta piano__etichetta--larga' }, 'Fuori casa'),
+        h('div', { class: 'md-chip-gruppo' }, chipFuori('pranzo'), chipFuori('cena'))));
+  }
+
+  /* ---------- Azioni veloci ---------- */
+  function apriCopia() {
+    const sorgenti = Array.from({ length: 21 }, (_, i) => aggiungiGiorni(oggi, i - 7));
+    let da = aggiungiGiorni(oggi, -7);
+    let a = oggi;
+    const selDa = h('select', { class: 'md-campo', 'aria-label': 'Copia dal giorno' }, sorgenti.map((d) => h('option', { value: d, selected: d === da }, etichettaGiorno(d))));
+    const selA = h('select', { class: 'md-campo', 'aria-label': 'Al giorno' }, date.map((d) => h('option', { value: d, selected: d === a }, etichettaGiorno(d))));
+    selDa.addEventListener('change', () => { da = selDa.value; });
+    selA.addEventListener('change', () => { a = selA.value; });
+    apriFoglio({
+      titolo: 'Copia dal giorno',
+      azione: { etichetta: 'Copia', onClick: async ({ chiudi }) => {
+        if (da === a) { ctx.ui.toast('Scegli due giorni diversi.', { tipo: 'attenzione' }); return; }
+        chiudi();
+        await applica(copiaDalGiorno(dati(), da, a, { oggi }), `Copiato da ${etichettaGiorno(da).toLowerCase()} a ${etichettaGiorno(a).toLowerCase()}`);
+      } },
+      contenuto: h('div', { class: 'md-pila' },
+        h('p', { class: 'md-secondario' }, 'Tipo, pizza, pranzo, cena e dolce del giorno scelto. Ospiti e fuori casa restano quelli del giorno di arrivo.'),
+        h('label', {}, 'Copia dal giorno', selDa), h('label', {}, 'Al giorno', selA)),
+    });
+  }
+
+  async function ripeti() {
+    const ok = await conferma('I prossimi 7 giorni prendono le scelte degli stessi giorni della settimana scorsa. Ospiti e fuori casa non cambiano.', { titolo: 'Ripeti la settimana scorsa?', ok: 'Ripeti' });
+    if (ok) await applica(ripetiSettimanaScorsa(dati(), oggi), 'Settimana scorsa ripetuta');
   }
 
   function disegna() {
     const diario = store.leggi('diario', {});
-    const viste = date.map((d) => vistaDi(d, diario));
+    const viste = date.slice(0, 7).map((d) => vistaDi(d, diario));
     const cons = contaSettimana(ctx.catalogo, viste);
     const righe = valutaSettimana(cons, ctx.catalogo.piano);
     const avvisi = avvisiSettimana(cons, ctx.catalogo);
     const abituali = normalizzaAbituali(store.leggi('giorniOnAbituali', null));
-    const piano = store.leggi('pianoSettimana', {});
-    const vai = (iso) => ctx.naviga(iso === lunediDi(oggi) ? 'oggi/settimana' : `oggi/settimana/${iso}`);
     radice.replaceChildren(
-      h('div', { class: 'oggi-data' },
-        h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Settimana precedente', onClick: () => vai(aggiungiGiorni(lunedi, -7)) }, icona('indietro')),
-        h('div', { class: 'oggi-data__testo' }, h('div', { class: 'oggi-data__titolo' }, `${formattaData(lunedi, 'giorno-mese')} – ${formattaData(aggiungiGiorni(lunedi, 6), 'giorno-mese')}`),
-          lunedi !== lunediDi(oggi) && h('button', { class: 'md-btn md-btn--fantasma oggi-data__torna', type: 'button', onClick: () => vai(lunediDi(oggi)) }, 'Questa settimana')),
-        h('button', { class: 'md-btn md-btn--fantasma md-btn--icona', type: 'button', 'aria-label': 'Settimana successiva', onClick: () => vai(aggiungiGiorni(lunedi, 7)) }, icona('avanti'))),
-      h('section', { class: 'md-card piano__freq', 'aria-label': 'Frequenze della settimana' },
-        h('span', { class: 'md-secondario' }, 'Frequenze della settimana'),
+      h('div', { class: 'piano__azioni' },
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: apriCopia }, icona('aggiungi'), 'Copia dal giorno…'),
+        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: ripeti }, 'Ripeti la settimana scorsa')),
+      h('section', { class: 'md-card piano__freq', 'aria-label': 'Frequenze dei prossimi 7 giorni' },
+        h('span', { class: 'md-secondario' }, 'Frequenze dei prossimi 7 giorni'),
         h('span', { class: 'md-num piano__freq-testo' }, testoSettimana(righe.filter((r) => r.id !== 'pesceGrasso'))),
         avvisi.map((a) => h('span', { class: 'piano__avviso' }, a.testo))),
-      h('div', { class: 'piano__azioni' },
-        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => scrivi(['pianoSettimana'], () => store.scrivi('pianoSettimana', alternaAB(piano, ctx.catalogo.menu, lunedi, { giorniOnAbituali: abituali })), 'Opzioni A/B scambiate') }, 'Alterna A/B'),
-        h('button', { class: 'md-btn md-btn--secondario', type: 'button', onClick: () => scrivi(['pianoSettimana'], () => store.scrivi('pianoSettimana', applicaAbituali(piano, ctx.catalogo.menu, lunedi, abituali)), 'Giorni ON abituali applicati') }, 'Applica ON abituali')),
-      ...date.map((d, i) => giornoCard(d, viste[i])),
+      ...date.map(giornoCard),
       h('section', { class: 'md-card' },
         h('h2', { class: 'oggi-pasto__titolo' }, 'Giorni ON abituali'),
         h('p', { class: 'md-secondario oggi-nota' }, 'Valgono dove il giorno non ha una scelta (non cambiano i giorni già salvati).'),
         h('div', { class: 'md-chip-gruppo' }, GIORNI.map((g, i) => h('button', { class: `md-chip${abituali[i] ? ' md-chip--attivo' : ''}`, type: 'button', 'aria-pressed': String(abituali[i]),
           onClick: () => scrivi(['giorniOnAbituali'], () => store.scrivi('giorniOnAbituali', abituali.map((x, j) => (j === i ? !x : x))), `${NOMI_GIORNI[i]}: ${abituali[i] ? 'non più ON abituale' : 'ON abituale'}`) }, g.toUpperCase())))),
-      h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button', onClick: () => {
-        const dal = date.filter((d) => d >= oggi);
-        const sel = selezioneSpesaDaPiano(piano, ctx.catalogo.menu, dal.length ? dal : date, { giorniOnAbituali: abituali });
-        scrivi(['spesa'], () => { const sp = store.leggi('spesa', {}); store.scrivi('spesa', { ...sp, selezione: { ...(sp.selezione ?? {}), pasti: sel.pasti, tipi: sel.tipi } }); }, 'Spesa preparata dalla settimana');
-        ctx.naviga('spesa');
-      } }, icona('spesa'), 'Usa per la spesa'));
+      h('a', { class: 'md-btn md-btn--primario md-btn--blocco', href: '#/spesa' }, icona('spesa'), 'Prepara la spesa'));
   }
 
   rinfresca(radice, disegna);

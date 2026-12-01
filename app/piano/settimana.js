@@ -1,6 +1,10 @@
 // Piano della settimana (F5, F6). Modulo puro: niente DOM, niente store.
 // Chiave `pianoSettimana`: { "AAAA-MM-GG": { pranzo: idRicetta|null, cena: idRicetta|null, tipo: 'ON'|'OFF', pizza: bool, dolce?: idDolce|null } }.
 // `dolce` assente = dolce predefinito del piano; `null` = nessun dolce quel giorno (G3b).
+// Campi facoltativi della scheda Settimana (S1; assenti nei dati vecchi, valore predefinito = nessuno):
+//  - `ospiti`: { pranzo?, cena?, dolce? } ospiti noti in anticipo (0–12 per slot), una porzione uguale alla tua ciascuno.
+//    Lettura per la Spesa e per lo scarico della dispensa: `ospitiProgrammati(store, data, slot)`.
+//  - `fuori`: ['pranzo'|'cena'] pasti che quel giorno si mangiano fuori casa (non entrano nella Spesa, niente ospiti).
 // Chiave `giorniOnAbituali`: array di 7 booleani, lunedì → domenica (F6).
 // Precedenza per ogni campo di un giorno: scelta esplicita nel diario > pianoSettimana > ON abituale / prima opzione del menù.
 import { aggiungiGiorni, giornoSettimana, GIORNI } from '../nucleo/date.js';
@@ -19,6 +23,14 @@ export function tipoAbituale(abituali, dataISO) {
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
+/** Slot con ospiti programmabili. */
+export const SLOT_OSPITI = ['pranzo', 'cena', 'dolce'];
+const OSPITI_MAX = 12;
+const limita = (n) => { const x = Math.trunc(Number(n)); return Number.isFinite(x) && x > 0 ? Math.min(OSPITI_MAX, x) : 0; };
+export const limitaOspitiPiano = limita;
+const ospitiNormali = (o) => Object.fromEntries(SLOT_OSPITI.map((s) => [s, limita(o?.[s])]));
+const fuoriNormale = (f) => ['pranzo', 'cena'].filter((s) => Array.isArray(f) && f.includes(s));
+
 /** Voce del piano di un giorno, normalizzata, oppure null se il giorno non è pianificato. */
 export function vocePiano(pianoSettimana, dataISO) {
   const e = pianoSettimana?.[dataISO];
@@ -30,7 +42,49 @@ export function vocePiano(pianoSettimana, dataISO) {
     pizza: e.pizza === true,
     // undefined = non scelto (vale il predefinito); null = nessun dolce; stringa = dolce scelto per quel giorno.
     dolce: typeof e.dolce === 'string' ? e.dolce : e.dolce === null ? null : undefined,
+    ospiti: ospitiNormali(e.ospiti),
+    fuori: fuoriNormale(e.fuori),
   };
+}
+
+/**
+ * Ospiti programmati per una data e uno slot ('pranzo' | 'cena' | 'dolce'): intero 0–12, 0 se non c'è nulla di programmato.
+ * `store` = lo store dell'app (legge la chiave `pianoSettimana`) oppure direttamente l'oggetto `pianoSettimana`.
+ * Un pasto programmato fuori casa non ha ospiti (0). Funzione di lettura per Spesa (S1) e scarico dispensa / Oggi (S2).
+ */
+export function ospitiProgrammati(store, dataISO, slot) {
+  const piano = typeof store?.leggi === 'function' ? store.leggi('pianoSettimana', {}) : store;
+  const v = vocePiano(piano, dataISO);
+  if (!v || !SLOT_OSPITI.includes(slot) || v.fuori.includes(slot)) return 0;
+  return v.ospiti[slot];
+}
+
+/** Scrive solo `ospiti` e `fuori` di un giorno senza toccare il resto (un giorno non pianificato resta senza tipo: vale l'ON abituale). */
+function conCampiFacoltativi(pianoSettimana, dataISO, { ospiti, fuori }) {
+  const grezzo = pianoSettimana?.[dataISO] && typeof pianoSettimana[dataISO] === 'object' ? pianoSettimana[dataISO] : { pranzo: null, cena: null, pizza: false };
+  const { ospiti: _o, fuori: _f, ...resto } = grezzo;
+  void _o; void _f;
+  const o = ospitiNormali(ospiti ?? grezzo.ospiti);
+  const f = fuoriNormale(fuori ?? grezzo.fuori);
+  return { ...pianoSettimana, [dataISO]: {
+    ...resto,
+    ...(SLOT_OSPITI.some((x) => o[x] > 0) ? { ospiti: Object.fromEntries(SLOT_OSPITI.filter((x) => o[x] > 0).map((x) => [x, o[x]])) } : {}),
+    ...(f.length ? { fuori: f } : {}),
+  } };
+}
+
+/** Nuovo pianoSettimana con gli ospiti di `slot` impostati per `dataISO` (0 li toglie). Non muta l'input. */
+export function conOspitiProgrammati(pianoSettimana, dataISO, slot, n) {
+  if (!ISO.test(dataISO) || !SLOT_OSPITI.includes(slot)) return pianoSettimana ?? {};
+  const v = vocePiano(pianoSettimana, dataISO);
+  return conCampiFacoltativi(pianoSettimana, dataISO, { ospiti: { ...(v?.ospiti ?? {}), [slot]: limita(n) } });
+}
+
+/** Nuovo pianoSettimana con il pasto `slot` ('pranzo' | 'cena') fuori casa o no. Non muta l'input. */
+export function conFuoriCasa(pianoSettimana, dataISO, slot, fuori) {
+  if (!ISO.test(dataISO) || !['pranzo', 'cena'].includes(slot)) return pianoSettimana ?? {};
+  const resto = (vocePiano(pianoSettimana, dataISO)?.fuori ?? []).filter((x) => x !== slot);
+  return conCampiFacoltativi(pianoSettimana, dataISO, { fuori: fuori ? [...resto, slot] : resto });
 }
 
 /**
@@ -53,7 +107,14 @@ export function conPianoGiorno(pianoSettimana, dataISO, campi) {
   if (!ISO.test(dataISO)) return pianoSettimana ?? {};
   const prima = vocePiano(pianoSettimana, dataISO) ?? { pranzo: null, cena: null, tipo: null, pizza: false };
   const v = { ...prima, ...campi };
-  return { ...pianoSettimana, [dataISO]: { pranzo: v.pranzo ?? null, cena: v.cena ?? null, tipo: v.tipo ?? 'OFF', pizza: !!v.pizza, ...(v.dolce !== undefined ? { dolce: v.dolce } : {}) } };
+  const ospiti = ospitiNormali(v.ospiti);
+  const fuori = fuoriNormale(v.fuori);
+  return { ...pianoSettimana, [dataISO]: {
+    pranzo: v.pranzo ?? null, cena: v.cena ?? null, tipo: v.tipo ?? 'OFF', pizza: !!v.pizza,
+    ...(v.dolce !== undefined ? { dolce: v.dolce } : {}),
+    ...(SLOT_OSPITI.some((s) => ospiti[s] > 0) ? { ospiti: Object.fromEntries(SLOT_OSPITI.filter((s) => ospiti[s] > 0).map((s) => [s, ospiti[s]])) } : {}),
+    ...(fuori.length ? { fuori } : {}),
+  } };
 }
 
 /**
