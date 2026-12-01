@@ -163,3 +163,13 @@ html.md-testo-grande .oggi-prossimo .md-btn { width: 100%; }
 .oggi-ricalcolo__giorno { margin: var(--md-s3) 0 0; padding-top: var(--md-s3); border-top: 2px solid var(--md-bordo); font-size: var(--md-t-titolo-3, 1.0625rem); font-weight: var(--md-w-semibold); }
 .oggi-recupero { padding: var(--md-s3); border: 1px solid var(--md-bordo); border-radius: var(--md-r-md, 12px); }
 .oggi-modificato { overflow-wrap: anywhere; }
+
+/* Caffè uno alla volta (punto 54) */
+.oggi-caffe__stato { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--md-s2); }
+.oggi-caffe__tazze { display: flex; flex-wrap: wrap; gap: var(--md-s2); }
+.oggi-caffe__tazza { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--md-bordo-forte); display: inline-grid; place-items: center; font-weight: var(--md-w-bold); font-size: var(--md-t-sottotitolo); color: var(--md-su-accento-pieno); }
+.oggi-caffe__tazza--bevuta { background: var(--md-accento-pieno); border-color: var(--md-accento-pieno); }
+.oggi-caffe__tazza--oltre { border-style: dashed; border-color: var(--md-attenzione); }
+.oggi-caffe__controlli { display: flex; gap: var(--md-s2); }
+.oggi-caffe__controlli .md-btn--icona { flex: 0 0 52px; min-height: 48px; font-size: var(--md-t-titolo-3); }
+.oggi-caffe__piu { flex: 1 1 auto; min-height: 48px; }

@@ -6,6 +6,7 @@ import { obiettiviDelGiorno, confrontaObiettivi } from '../nutrizione/obiettivi.
 import { porzioniAggiustate, ripartisciKcalExtra } from '../nutrizione/aggiustamento-porzioni.js';
 import { giornoSettimana } from '../nucleo/date.js';
 import { vocePiano, tipoAbituale } from '../piano/settimana.js';
+import { caffeDelPiano, caffeBevuti, scala } from './caffe.js';
 
 const conRuolo = (voci) => voci.map((v) => ({ ruolo: 'extra', qb: false, aggiuntaON: false, ...v }));
 
@@ -17,6 +18,8 @@ const conRuolo = (voci) => voci.map((v) => ({ ruolo: 'extra', qb: false, aggiunt
  * - kcalPorzioniExtra: kcal che, come l'aggiustamento, entrano anche nelle porzioni di pranzo e cena (mantenimento, W2).
  * - pianoSettimana, giorniOnAbituali: valori predefiniti del giorno quando il diario non ha una scelta esplicita (F5, F6).
  * - cenaON: 'piano' | 'scalata' (F3).
+ * Caffè (punto 54): il pasto `caffe` ha `caffe` = { piano, bevuti, nelPiano, extra, ore, unita, vociUnita }; i bevuti oltre il piano
+ * sono un eccesso (`totaliReali` del pasto, proiezione e mangiato); quelli del piano non ancora bevuti restano da bere.
  */
 export function vistaGiorno(catalogo, diario, dataISO, {
   aggiustamentoKcal = 0, kcalObiettivoExtra = 0, kcalPorzioniExtra = 0, pianoSettimana = null, giorniOnAbituali = null, aggiustaPorzioni = false, cenaON = 'piano',
@@ -67,8 +70,29 @@ export function vistaGiorno(catalogo, diario, dataISO, {
     p.totaliReali = p.fuoriPiano.length ? sommaNutrienti([p.totali, ...p.fuoriPiano.map((e) => e.totali)]) : p.totali;
   }
   const totExtra = extra.map((e) => e.totali);
-  const mangiato = sommaNutrienti(pasti.filter((p) => p.stato === 'mangiato').map((p) => p.totali).concat(totExtra));
-  const proiezione = sommaNutrienti(pasti.filter((p) => p.stato !== 'saltato').map((p) => p.totali).concat(totExtra));
+  // Caffè uno alla volta: bevuti, quota del piano e eccesso. Senza dati nuovi i totali restano quelli di sempre.
+  const cp = pasti.find((p) => p.slot === 'caffe');
+  const daCaffe = { mangiato: [], proiezione: [] };
+  if (cp) {
+    const n = caffeDelPiano(cp.nome);
+    const ore = caffeBevuti(rec, n);
+    const bevuti = ore.length;
+    const nelPiano = Math.min(bevuti, n);
+    const oltre = Math.max(0, bevuti - n);
+    if (cp.stato !== 'saltato' && bevuti >= n) cp.stato = 'mangiato';
+    const unita = scala(cp.totali, 1 / n);
+    const vociUnita = calcolaVoci(catalogo.alimenti, conRuolo(cp.voci.map((x) => ({ alimentoId: x.alimentoId, grammi: x.grammi / n, ruolo: x.ruolo, qb: x.qb }))));
+    const totaliOltre = scala(cp.totali, oltre / n);
+    cp.caffe = { piano: n, bevuti, nelPiano, extra: oltre, ore: ore.map((c) => c.ora), unita, vociUnita, totaliExtra: totaliOltre };
+    if (oltre) { cp.totaliReali = sommaNutrienti([cp.totaliReali, totaliOltre]); daCaffe.mangiato.push(totaliOltre); daCaffe.proiezione.push(totaliOltre); }
+    if (cp.stato !== 'mangiato' && nelPiano > 0) {
+      const quota = scala(cp.totali, nelPiano / n);
+      daCaffe.mangiato.push(quota);
+      if (cp.stato === 'saltato') daCaffe.proiezione.push(quota);
+    }
+  }
+  const mangiato = sommaNutrienti(pasti.filter((p) => p.stato === 'mangiato').map((p) => p.totali).concat(totExtra, daCaffe.mangiato));
+  const proiezione = sommaNutrienti(pasti.filter((p) => p.stato !== 'saltato').map((p) => p.totali).concat(totExtra, daCaffe.proiezione));
   const piano = sommaNutrienti(pasti.map((p) => p.totaliPiano));
   const obiettivi = obiettiviDelGiorno(catalogo.piano, tipo, aggiustamentoKcal + kcalObiettivoExtra);
   const pr = pasti.find((p) => p.slot === 'pranzo');
@@ -146,7 +170,8 @@ export const etichettaDolce = (d) => `${d.nome} · ${d.kcal} kcal`;
 /** Primo pasto ancora "previsto" nell'ordine della giornata, oppure null (striscia "Prossimo pasto", U2). */
 export function prossimoPasto(vista) {
   const ordine = (p) => SLOT.indexOf(p.slot);
-  return [...vista.pasti].filter((p) => p.stato === 'previsto').sort((a, b) => ordine(a) - ordine(b))[0] ?? null;
+  // I caffè si bevono durante tutta la giornata: non sono mai "il prossimo pasto".
+  return [...vista.pasti].filter((p) => p.stato === 'previsto' && p.slot !== 'caffe').sort((a, b) => ordine(a) - ordine(b))[0] ?? null;
 }
 
 /** Pasti dei quali un cambio di scelta cancella le voci modificate (U6): confronto tra due viste dello stesso giorno. */
@@ -171,6 +196,23 @@ function pulisci(rec) {
 export function conStatoPasto(diario, data, slot, stato) {
   return conGiorno(diario, data, (rec) => {
     rec.pasti[slot] = { ...rec.pasti[slot], stato };
+    return pulisci(rec);
+  });
+}
+
+/**
+ * Un caffè in più (`{ aggiungi: 'HH:MM' | null }`) o uno in meno (`{ togli: true }`, l'ultimo). `n` = caffè del piano.
+ * Lo stato del pasto `caffe` segue da solo: "mangiato" quando i bevuti sono almeno `n`, altrimenti "previsto".
+ * I dati vecchi (pasto "mangiato" senza elenco) valgono n bevuti e diventano un elenco al primo cambio.
+ */
+export function conCaffe(diario, data, n, { aggiungi, togli } = {}) {
+  return conGiorno(diario, data, (rec) => {
+    const lista = caffeBevuti(rec, n);
+    if (togli) lista.pop(); else lista.push({ ora: aggiungi ?? null });
+    if (lista.length) rec.caffe = lista; else delete rec.caffe;
+    const p = { ...rec.pasti.caffe };
+    if (lista.length >= n) p.stato = 'mangiato'; else delete p.stato;
+    if (Object.keys(p).length) rec.pasti.caffe = p; else delete rec.pasti.caffe;
     return pulisci(rec);
   });
 }
