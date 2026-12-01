@@ -4,7 +4,7 @@
 import { vistaGiorno, statoKcalConSoglia, dolciSceglibili, etichettaDolce } from '../oggi/diario.js';
 import { opzioniVista } from '../oggi/opzioni.js';
 import { creaFogli } from '../oggi/fogli.js';
-import { normalizzaAbituali, vocePiano, conOspitiProgrammati, conFuoriCasa } from './settimana.js';
+import { normalizzaAbituali, vocePiano, conOspitiDalContatore, conFuoriCasa } from './settimana.js';
 import { cambiaGiorno, copiaDalGiorno, ripetiSettimanaScorsa, giorniProgrammabili } from './programma.js';
 import { contaSettimana, valutaSettimana, avvisiSettimana, testoSettimana } from '../nutrizione/settimana.js';
 import { arrotonda } from '../nutrizione/calcolo.js';
@@ -60,7 +60,7 @@ export async function monta(contenitore, ctx) {
   /** Contatore ospiti − N + (0–12). Pulsanti da 44 px; ogni ospite mangia una porzione uguale alla tua. */
   function contatoreOspiti(d, slot) {
     const n = vocePiano(store.leggi('pianoSettimana', {}), d)?.ospiti?.[slot] ?? 0;
-    const imposta = (x) => scriviPiano(conOspitiProgrammati(store.leggi('pianoSettimana', {}), d, slot, limitaOspiti(x)));
+    const imposta = (x) => scriviPiano(conOspitiDalContatore(store.leggi('pianoSettimana', {}), d, slot, limitaOspiti(x)));
     const nome = `${NOME_SLOT[slot].toLowerCase()} di ${nomeGiorno(d).toLowerCase()}`;
     return h('div', { class: 'piano__ospiti', role: 'group', 'aria-label': `Ospiti, ${nome}` },
       h('span', { class: 'piano__ospiti-et' }, 'Ospiti'),
@@ -107,7 +107,7 @@ export async function monta(contenitore, ctx) {
       class: 'piano__scelta-riga', type: 'button', 'aria-label': `${nome} di ${nomeGiorno(d)}: ${p?.nome ?? 'nessuno'}. Cambia`,
       'data-focus': `scelta-${d}-${slot}`, onClick: () => scegliPiatto(d, slot, v),
     }, h('span', { class: 'piano__etichetta' }, nome),
-    h('span', { class: 'piano__nome-piatto' }, fuori ? 'Fuori casa' : (p?.nome ?? 'Scegli')),
+    h('span', { class: 'piano__nome-piatto' }, fuori ? 'Fuori casa' : (p?.nome ?? 'Scegli'), !fuori && p?.modificato && h('span', { class: 'piano__modificato' }, ' ✎ modificato')),
     !fuori && p && h('span', { class: 'piano__kcal-piatto md-num' }, `${formattaNumero(arrotonda(p.totali.kcal, 0))} kcal`),
     icona('avanti'));
     return h('div', { class: 'piano__pasto' }, scelta,

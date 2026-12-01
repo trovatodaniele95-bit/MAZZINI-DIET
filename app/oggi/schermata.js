@@ -94,8 +94,7 @@ export async function monta(contenitore, ctx, rotta) {
       ctx.annullabile(['diario', 'pianoSettimana', 'dispensa'], () => {
         store.scrivi('diario', e.diario);
         if (e.dispensa) store.scrivi('dispensa', e.dispensa);
-      }, `${messaggio}${notaDispensa(e)}`);
-      if (piuPersone && e.tolto) ospitiUI.aggiungiAzioneAlToast('Ho cucinato per più persone', piuPersone);
+      }, `${messaggio}${notaDispensa(e)}`, { azioni: piuPersone && e.tolto ? [{ etichetta: 'Ho cucinato per più persone', onClick: piuPersone, id: 'piu-persone' }] : [] });
     } catch (er) { toast(er.message, { tipo: 'errore' }); }
   }
 
@@ -173,6 +172,7 @@ export async function monta(contenitore, ctx, rotta) {
   }
 
   function prossimo(v) {
+    if (data < oggi) return null; // nei giorni passati non c'è un "prossimo" pasto
     const p = prossimoPasto(v);
     if (!p) return null;
     const ora = ctx.catalogo.piano.pastiFissi[p.slot]?.ora;
@@ -486,6 +486,10 @@ export async function monta(contenitore, ctx, rotta) {
     const scheda = schedaPasto(v, pasto);
     if (scheda.classList.contains('oggi-pasto--compatto')) return scheda;
     scheda.querySelector('.oggi-pasto__testa').after(selettore);
+    // Ospiti del dolce: precompilati con quelli della cena, modificabili (stesso contatore di pranzo e cena).
+    if (data >= oggi && pasto.stato === 'previsto' && !v.pizza) {
+      selettore.after(h('div', { class: 'oggi-ospiti-blocco' }, ospitiUI.contatore('dolce', personePasto(store.leggi('pianoSettimana', {}), data, 'dolce') - 1)));
+    }
     return scheda;
   }
 

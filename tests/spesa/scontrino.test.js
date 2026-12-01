@@ -203,3 +203,27 @@ test('backup: la memoria è una chiave di dati valida e un backup senza la chiav
   assert.equal(validaDati({ scontrinoMemoria: 'no' }).scartate.length, 1, 'un valore che non è un oggetto si scarta');
   assert.deepEqual(leggiMemoria(ok.validi.scontrinoMemoria), m);
 });
+
+test('chiave: il peso o il prezzo sulla riga non cambiano il prodotto', () => {
+  assert.equal(chiaveRiga('PETTO POLLO 0,450 KG 5,40'), chiaveRiga('PETTO POLLO 0,620 KG 7,44'));
+  assert.equal(chiaveRiga('PETTO POLLO 0,450 KG'), 'petto pollo');
+  assert.equal(chiaveRiga('YOGURT 2 x 1,19'), 'yogurt');
+  assert.equal(chiaveRiga('LATTE PARZ SCREM 1L'), 'latte parz screm 1l', 'il formato resta nella chiave');
+});
+
+test('memoria: le chiavi salvate con il peso dentro si ricalcolano dal testo', () => {
+  const vecchia = { versione: 1, righe: [{ chiave: 'petto pollo 0 450 kg', testo: 'PETTO POLLO 0,450 KG', alimentoId: 'petto-pollo', grammiPezzo: null }] };
+  assert.equal(cercaInMemoria(vecchia, chiaveRiga('PETTO POLLO 0,620 KG'))?.alimentoId, 'petto-pollo');
+});
+
+test('peso sulla stessa riga: è la quantità acquistata e non i grammi per pezzo', () => {
+  const r = analizzaScontrino('BANANE 1,2 KG 2,40\nTOTALE 2,40').righe[0];
+  assert.equal(r.pesoGrammi, 1200);
+  assert.equal(r.formatoGrammi, null);
+  assert.equal(r.chiave, 'banane');
+  const righe = preparaRighe([r], { alimenti });
+  righe[0].alimentoId = 'banana'; righe[0].grammiPezzo = 1200;
+  const n = applicaScontrino({ righe, spesa: { spuntati: [], vociManuali: [] }, dispensa: [], memoria: null, oggi: '2026-12-01' });
+  assert.equal(n.memoria.righe[0].alimentoId, 'banana');
+  assert.equal(n.memoria.righe[0].grammiPezzo, null);
+});

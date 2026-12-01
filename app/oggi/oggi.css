@@ -65,9 +65,9 @@ html.md-testo-grande .oggi-prossimo .md-btn { width: 100%; }
 
 /* Pasto mangiato compatto (U2) */
 .oggi-pasto--compatto { padding: 0; }
-.oggi-compatto { display: flex; align-items: center; gap: var(--md-s3); width: 100%; min-height: 48px; padding: var(--md-s2) var(--md-s4); background: none; border: 0; color: inherit; font: inherit; text-align: left; }
+.oggi-compatto { display: flex; align-items: center; gap: var(--md-s2) var(--md-s3); flex-wrap: wrap; width: 100%; min-height: 48px; padding: var(--md-s2) var(--md-s4); background: none; border: 0; color: inherit; font: inherit; text-align: left; }
 .oggi-compatto__spunta { color: var(--md-ok); font-weight: var(--md-w-bold); }
-.oggi-compatto__nome { flex: 1; min-width: 0; font-weight: var(--md-w-semibold); font-size: var(--md-t-sottotitolo); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oggi-compatto__nome { flex: 1 1 6rem; min-width: 0; font-weight: var(--md-w-semibold); font-size: var(--md-t-sottotitolo); overflow-wrap: break-word; }
 .oggi-punto { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--md-s2); vertical-align: middle; background: var(--md-ok); }
 .oggi-punto--attenzione { background: var(--md-attenzione); }
 

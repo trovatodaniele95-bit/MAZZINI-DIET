@@ -4,13 +4,13 @@
 // Prima di eseguire l'azione si fotografano le chiavi dello store indicate; "Annulla" le ripristina.
 
 /**
- * creaAnnullabile(store, toast) → annullabile(chiavi, azione, messaggio, { tipo = 'ok', durata = 6000, etichetta }) → { annulla() }
+ * creaAnnullabile(store, toast) → annullabile(chiavi, azione, messaggio, { tipo = 'ok', durata = 6000, etichetta, azioni = [] }) → { annulla() }
  * - `azione` può essere sincrona o asincrona; se lancia, nulla viene annullato e l'errore risale.
  * - Il ripristino riscrive i valori precedenti (o rimuove la chiave se non esisteva).
  * - Se `azione` restituisce una Promise, anche il risultato di `annullabile` è una Promise.
  */
 export function creaAnnullabile(store, toast) {
-  return function annullabile(chiavi, azione, messaggio, { tipo = 'ok', durata = 6000, etichetta = 'Annulla' } = {}) {
+  return function annullabile(chiavi, azione, messaggio, { tipo = 'ok', durata = 6000, etichetta = 'Annulla', azioni = [] } = {}) {
     const esistenti = new Set(store.chiavi());
     const prima = chiavi.map((k) => [k, esistenti.has(k), store.leggi(k)]);
     const finisci = () => {
@@ -22,7 +22,7 @@ export function creaAnnullabile(store, toast) {
           if (esisteva) store.scrivi(k, valore); else store.rimuovi(k);
         }
       };
-      toast(messaggio, { tipo, durata, azione: { etichetta, onClick: annulla } });
+      toast(messaggio, { tipo, durata, azione: { etichetta, onClick: annulla }, azioni });
       return { annulla };
     };
     const esito = azione();

@@ -107,3 +107,16 @@ test('conExtra: gli extra contano come mangiati nella vista', () => {
   assert.equal(arrotondaNutrienti(v.totali.mangiato).kcal, 79);
   assert.equal(v.extra[0].nome, 'Spuntino');
 });
+
+test('piatto composto: il pasto non porta più il nome della ricetta del piano e ha il segno composto', async () => {
+  const { catalogoReale } = await import('../integrazione/aiuti.js');
+  const cat = catalogoReale();
+  const voci = [{ alimentoId: 'pasta-semola', grammi: 90 }, { alimentoId: 'tonno-naturale', grammi: 80 }, { alimentoId: 'ceci-scatola', grammi: 30 }];
+  const comp = vistaGiorno(cat, conVociPasto({}, '2026-11-30', 'pranzo', voci, 'costruttore'), '2026-11-30').pasti.find((p) => p.slot === 'pranzo');
+  assert.equal(comp.composto, true);
+  assert.match(comp.nome, /^Piatto composto: pasta/i);
+  assert.ok(comp.nome.toLowerCase().includes('tonno'));
+  const man = vistaGiorno(cat, conVociPasto({}, '2026-11-30', 'pranzo', voci, 'manuale'), '2026-11-30').pasti.find((p) => p.slot === 'pranzo');
+  assert.equal(man.composto, false);
+  assert.ok(!/^Piatto composto/.test(man.nome), 'grammi modificati a mano: resta la ricetta');
+});

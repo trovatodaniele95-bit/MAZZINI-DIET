@@ -129,7 +129,7 @@ async function montaElenco(contenitore, ctx) {
     const intestazione = [];
     if (frigo) {
       intestazione.push(h('div', { class: 'md-avviso md-avviso--info ric-frigo-barra' }, icona('frigo'),
-        h('div', { class: 'ric-frigo-barra__testo' }, `Cosa ho in frigo: ${frigo.disponibili.size} alimenti${frigo.maxMancanti ? ', anche con 1 mancante' : ''}`,
+        h('div', { class: 'ric-frigo-barra__testo' }, `Cosa ho in frigo: ${frigo.disponibili.size} ${frigo.disponibili.size === 1 ? 'alimento' : 'alimenti'}${frigo.maxMancanti ? ', anche con 1 mancante' : ''}`,
           attivi.length > 0 && h('span', { class: 'ric-frigo-barra__filtri' }, `Filtri attivi: ${attivi.join(' · ')}`)),
         attivi.length > 0 && h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: togliFiltri }, 'Togli filtri'),
         h('button', { class: 'md-btn md-btn--fantasma', type: 'button', onClick: () => foglioFrigo() }, 'Cambia'),
@@ -167,7 +167,7 @@ async function montaElenco(contenitore, ctx) {
     const conta = h('p', { class: 'md-secondario' });
     const mostra = h('button', { class: 'md-btn md-btn--primario md-btn--blocco', type: 'button' });
     const aggiornaConta = () => {
-      conta.textContent = `${selezione.size} alimenti disponibili`;
+      conta.textContent = `${selezione.size} ${selezione.size === 1 ? 'alimento disponibile' : 'alimenti disponibili'}`;
       const n = calcolaElenco({ disponibili: selezione, maxMancanti }).length;
       mostra.textContent = n === 1 ? 'Mostra 1 ricetta' : `Mostra ${n} ricette`;
     };

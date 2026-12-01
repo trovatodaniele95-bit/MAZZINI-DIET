@@ -37,7 +37,7 @@ export function riepilogoDalPiano(dati, giorni, esclusi = []) {
       const escluso = ex.has(chiaveEsclusione(data, slot));
       const e = {
         slot, nome: p.nome, ricettaId: p.ricettaId, ospiti: fuori ? 0 : ospitiProgrammati(dati.pianoSettimana, data, slot),
-        fuori, escluso, incluso: !fuori && !escluso,
+        fuori, escluso, incluso: !fuori && !escluso, composto: !!p.composto,
       };
       // Piatto composto o con grammi modificati (da Oggi o dal Costruttore): la lista usa quei grammi.
       if (p.modificato) e.voci = p.voci.map((x) => ({ alimentoId: x.alimentoId, grammi: x.grammi, ruolo: x.ruolo ?? 'extra', qb: !!x.qb, aggiuntaON: !!x.aggiuntaON }));

@@ -98,3 +98,17 @@ test('selezioneSpesaDaPiano: forma di spesa.selezione con i tipi per giorno', ()
   assert.equal(s.pasti.length, 4);
   assert.equal(vocePiano({}, LUN), null);
 });
+
+test('contatore ospiti: la cena precompila il dolce finché il dolce la segue, poi il dolce resta modificabile', async () => {
+  const { conOspitiDalContatore, conOspitiProgrammati, ospitiProgrammati } = await import('../../app/piano/settimana.js');
+  const D = '2026-12-02';
+  let p = conOspitiDalContatore({}, D, 'cena', 2);
+  assert.equal(ospitiProgrammati(p, D, 'cena'), 2);
+  assert.equal(ospitiProgrammati(p, D, 'dolce'), 2);
+  p = conOspitiDalContatore(p, D, 'cena', 3);
+  assert.equal(ospitiProgrammati(p, D, 'dolce'), 3);
+  p = conOspitiProgrammati(p, D, 'dolce', 1); // modifica a mano
+  p = conOspitiDalContatore(p, D, 'cena', 4);
+  assert.equal(ospitiProgrammati(p, D, 'dolce'), 1, 'un dolce cambiato a mano non segue più la cena');
+  assert.equal(ospitiProgrammati(conOspitiDalContatore(p, D, 'pranzo', 2), D, 'dolce'), 1, 'il pranzo non tocca il dolce');
+});

@@ -67,7 +67,7 @@ const leggi = (page, k) => page.evaluate((x) => { const v = localStorage.getItem
       for (const x of [piu, card.getByRole('button', { name: /^Togli un ospite, cena/ })]) { const b = await x.boundingBox(); assert.ok(b.width >= 44 && b.height >= 44, `${b.width}×${b.height}`); }
       await piu.tap(); await piu.tap();
       assert.match(await card.locator('.piano__ospiti-valore').nth(1).innerText(), /2 ospiti/);
-      assert.deepEqual((await leggi(page, 'pianoSettimana'))[seme.martedi].ospiti, { cena: 2 });
+      assert.deepEqual((await leggi(page, 'pianoSettimana'))[seme.martedi].ospiti, { cena: 2, dolce: 2 }); // il dolce segue la cena finché non lo cambi
       await foto('2-martedi-2-ospiti');
       // Spesa: scelgo solo il martedì.
       await vai('#/spesa', '.sp');
