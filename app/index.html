@@ -11,8 +11,8 @@
 <meta name="theme-color" content="#F8FFEC" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#06130A" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
-<!-- Politica di sicurezza: solo risorse dell'app; l'unica rete esterna è la ricerca facoltativa su Open Food Facts (F11). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://world.openfoodfacts.org; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!-- Politica di sicurezza: solo risorse dell'app. Rete esterna: la ricerca facoltativa su Open Food Facts (F11) e, solo alla prima foto di uno scontrino, il lettore di testo da jsDelivr (SC); blob: e wasm-unsafe-eval servono a eseguirlo, dopo averne verificato l'impronta SHA-256. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://world.openfoodfacts.org https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'self'">
 <link rel="apple-touch-icon" href="icone/icona-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icone/icona-192.png">
 <link rel="manifest" href="manifest.webmanifest">
