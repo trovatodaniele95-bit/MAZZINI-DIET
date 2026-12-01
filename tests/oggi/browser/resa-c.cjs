@@ -102,7 +102,7 @@ const segna = (nome, ok, dett = '') => { esiti.push({ nome, ok }); console.log(`
     await tap(page.locator('.md-sipario a:has-text("Pianifica la settimana")'));
     await page.waitForSelector('.piano__giorno');
     await foto('piano', true);
-    segna(`${tema}: F5 piano della settimana: 7 giorni`, (await page.locator('.piano__giorno').count()) === 7);
+    segna(`${tema}: F5 Settimana: 14 giorni`, (await page.locator('.piano__giorno').count()) === 14);
     const dom = page.locator('.piano__giorno').nth(6);
     await tap(dom.locator('.md-seg__opt:has-text("ON")').first());
     const pianoSalvato = await page.evaluate(() => JSON.parse(localStorage.getItem('md1:pianoSettimana') || '{}'));

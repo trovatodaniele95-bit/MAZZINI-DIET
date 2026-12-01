@@ -2,6 +2,7 @@
 export const ICONE = {
   oggi: '<rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M4 10h16M8 3v3M16 3v3"/><path d="M12 13.8v1.6"/>',
   costruttore: '<circle cx="12" cy="12" r="4"/><path d="M3.5 4v4.5a1.5 1.5 0 0 0 3 0V4M5 4v16"/><path d="M20.5 20V4c-2.2 1.5-3.5 4-3.5 7h3.5"/>',
+  settimana: '<rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M4 10h16M8 3v3M16 3v3"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/>',
   ricette: '<path d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/>',
   spesa: '<path d="M3.5 4.5H6l2 10.5h9.5l2-7.5H7"/><circle cx="9.5" cy="19" r="1.3"/><circle cx="17" cy="19" r="1.3"/>',
   progressi: '<path d="M4 4v16h16"/><path d="M7.5 15l3.5-4.5 3 2.5 4.5-6"/><path d="M15.5 7h3v3"/>',
@@ -9,6 +10,7 @@ export const ICONE = {
   // Varianti piene (C2): la scheda attiva della barra le usa al posto di quelle a tratto. I dettagli interni sono "ritagliati" con il colore della superficie della barra.
   'oggi-pieno': '<path fill="currentColor" stroke="currentColor" stroke-width="1.8" d="M7.5 5h9A3.5 3.5 0 0 1 20 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5v-8A3.5 3.5 0 0 1 7.5 5z"/><path d="M8 3v3M16 3v3"/><path style="stroke:var(--md-superficie)" d="M4 10h16"/><path style="stroke:var(--md-superficie)" d="M12 13.8v1.6"/>',
   'costruttore-pieno': '<circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/><path d="M3.5 4v4.5a1.5 1.5 0 0 0 3 0V4M5 4v16" stroke-width="2.2"/><path fill="currentColor" d="M20.5 20V4c-2.2 1.5-3.5 4-3.5 7h3.5z"/>',
+  'settimana-pieno': '<path fill="currentColor" stroke="currentColor" stroke-width="1.8" d="M7.5 5h9A3.5 3.5 0 0 1 20 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5v-8A3.5 3.5 0 0 1 7.5 5z"/><path style="stroke:var(--md-superficie)" d="M4 10h16"/><path d="M8 3v3M16 3v3" stroke-width="2"/><path style="stroke:var(--md-superficie)" stroke-width="2.4" d="M8 14h.01M12 14h.01M16 14h.01M8 17.2h.01M12 17.2h.01"/>',
   'ricette-pieno': '<path fill="currentColor" stroke="currentColor" stroke-width="1.8" d="M5 4.5h11a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path style="stroke:var(--md-superficie)" d="M5 17a3 3 0 0 1 3-3h11"/><path style="stroke:var(--md-superficie)" d="M9 8h6"/>',
   'spesa-pieno': '<path fill="currentColor" stroke="currentColor" stroke-width="1.8" d="M3.5 4.5H6l.6 2.6H20l-1.6 7.9H8.5L6 4.5"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor" stroke="none"/><circle cx="17" cy="19" r="1.5" fill="currentColor" stroke="none"/>',
   'progressi-pieno': '<rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="currentColor" stroke="none"/><path style="stroke:var(--md-superficie)" d="M7.5 15l3.5-4.5 3 2.5 3-4"/><path style="stroke:var(--md-superficie)" d="M14.5 9h2.5v2.5"/>',

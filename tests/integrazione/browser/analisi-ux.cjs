@@ -201,7 +201,7 @@ async function statoPagina(page) {
     });
 
     /* ===== Audit schermate (contrasti, bersagli, a11y) ===== */
-    const SCHERMATE = [['oggi', '#/oggi'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'], ['ricetta', '#/ricette/primi-pasta-zucchine-gamberi'], ['ricetta-nuova', '#/ricette/nuova'],
+    const SCHERMATE = [['oggi', '#/oggi'], ['settimana', '#/settimana'], ['costruttore', '#/costruttore'], ['ricette', '#/ricette'], ['ricetta', '#/ricette/primi-pasta-zucchine-gamberi'], ['ricetta-nuova', '#/ricette/nuova'],
       ['spesa-seleziona', '#/spesa'], ['progressi', '#/progressi'], ['impostazioni', '#/impostazioni'], ['importa', '#/importa']];
     await page.goto(base); await semina(page, dati);
     for (const [nome, hash] of SCHERMATE) {

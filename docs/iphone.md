@@ -30,9 +30,9 @@ Il Comando rapido "Mazzini Salute", se l'hai già creato, continua a funzionare:
 - Controlla il **Profilo** nelle stesse Impostazioni: nome, altezza e anno di nascita restano solo su questo iPhone.
 - In **Piano e attività** imposta la data di inizio del piano.
 
-Le schede in basso sono cinque: **Oggi**, **Costruttore** (icona di un piatto), **Ricette**, **Spesa**, **Progressi**. La scheda aperta ha l'icona piena ed etichetta in grassetto.
+Le schede in basso sono cinque: **Oggi**, **Settimana** (icona di un calendario), **Ricette**, **Spesa**, **Progressi**. La scheda aperta ha l'icona piena ed etichetta in grassetto.
 
-Nel **Costruttore** puoi scegliere **Libero** al posto di "Secondo il piano": aggiungi qualsiasi alimento con i grammi che vuoi (per esempio un pasto fuori casa), controlli kcal, macro e avvisi senza che nulla ti blocchi, lo salvi come **piatto mio** e con **Aggiungi a un pasto** lo registri nel diario di oggi o di un altro giorno.
+Il **Costruttore** non è più una scheda: lo apri da **Ricette** → **Componi un piatto** (il piatto si usa oggi) oppure da un pasto della **Settimana** → **Componi un piatto** (il piatto va in quel giorno e pasto e, salvato, torni alla Settimana). Puoi scegliere **Libero** al posto di "Secondo il piano": aggiungi qualsiasi alimento con i grammi che vuoi (per esempio un pasto fuori casa), controlli kcal, macro e avvisi senza che nulla ti blocchi, lo salvi come **piatto mio** e con **Aggiungi a un pasto** lo registri nel diario di oggi o di un altro giorno.
 
 Per tornare indietro usa la freccia in alto a sinistra, oppure scorri dal bordo sinistro dello schermo. Il testo grande di iPhone è supportato fino al limite dell'app.
 
@@ -144,7 +144,7 @@ Quando esce una nuova versione compare un avviso **"Nuova versione disponibile"*
 
 Le funzioni sono descritte nel [README](../README.md#funzioni-principali). Qui solo i passi sull'iPhone.
 
-**Vista Settimana.** In **Oggi** tocca **Settimana** in alto. Le frecce cambiano settimana. Da qui si preparano i pasti della settimana e per ogni giorno si sceglie il **Dolce** (14 opzioni con le kcal, oppure **Nessun dolce**; nei giorni pizza solo i dolci ammessi). Il dolce vale solo per quel giorno: gli altri restano al predefinito.
+**Settimana.** Tocca **Settimana** nella barra: vedi i prossimi 14 giorni, oggi in cima. In ogni giorno: **OFF/ON**, **Pizza**, **Pranzo**, **Cena** (tocca la riga per scegliere tra le ricette adatte, con le kcal; **Componi un piatto** apre il Costruttore), **Dolce** (14 opzioni con le kcal, oppure **Nessun dolce**; nei giorni pizza solo i dolci ammessi) e **Fuori casa** (pranzo e/o cena: quel pasto non entra nella spesa). Con **− 0 ospiti +** sotto pranzo, cena e dolce segni gli ospiti che già conosci (da 0 a 12). In alto **Copia dal giorno…** (scegli il giorno di partenza e quello di arrivo) e **Ripeti la settimana scorsa** (i prossimi 7 giorni prendono le scelte degli stessi giorni di sette giorni fa); entrambi hanno **Annulla**. I giorni passati non si modificano.
 
 **Promemoria sul Calendario.**
 1. Apri **Progressi** → **Promemoria sul Calendario** → **Aggiungi promemoria al Calendario**.
@@ -153,9 +153,9 @@ Le funzioni sono descritte nel [README](../README.md#funzioni-principali). Qui s
 
 Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì alle 7:40, backup il primo del mese alle 20:00. Ogni evento ha un avviso. I nomi dei pulsanti dipendono dalla versione di iOS: se non corrispondono, cerca la voce più simile.
 
-**Ospiti a pranzo o a cena.** In **Spesa** → **Pasti**, sotto ogni pasto scelto tocca **Aggiungi persona**: compare il contatore **− 1 ospite +**; con **+** e **−** cambi il numero (da 0 a 12, a 0 torna **Aggiungi persona**). Ogni ospite mangia una porzione uguale alla tua e la **Lista** indica "di cui per ospiti" per ogni ingrediente. Per una serie di pasti tocca **…** → **Ospiti su più pasti**, spunta i pasti, scegli il numero e tocca **Applica**.
+**Ospiti a pranzo o a cena.** Si programmano nella **Settimana**: sotto pranzo, cena o dolce del giorno usa il contatore **− N ospiti +** (da 0 a 12). In **Spesa** → **Pasti** li vedi come riepilogo ("Ospiti: N porzioni in più") con il collegamento **Modifica nella Settimana**. Ogni ospite mangia una porzione uguale alla tua e la **Lista** indica "di cui per ospiti" per ogni ingrediente.
 
-**Dolce nella Spesa.** In **Spesa** → **Pasti**, nella card di ogni giorno tocca **Dolce**: compare il dolce di quel giorno (lo stesso di Oggi e Settimana), che puoi cambiare, e il contatore **− 1 persona +** (1 = solo tu, fino a 13). Puoi aggiungere il dolce anche a un solo giorno, senza pasti. La **Lista** somma i dolci dei vari giorni.
+**Spesa dal piano.** In **Spesa** → **Pasti** scegli solo i **giorni**: **Prossimi 3 giorni**, **Fino a domenica**, **Tutta la settimana** oppure tocca i singoli giorni tra i prossimi 14. Pasti, dolci, tipo ON/OFF e ospiti arrivano dalla Settimana. Ogni pasto e ogni dolce ha un interruttore: spegnilo per toglierlo dalla lista (nel piano resta). La **Lista** somma tutto. Se avevi una selezione fatta col modo di prima, alla prima apertura viene convertita in giorni (le tue ricette, i dolci e gli ospiti passano nel piano).
 
 **Prodotti dal database nella Lista.** In **Spesa** → **Lista** tocca **Aggiungi alla lista**: scrivi una voce a mano, oppure tocca **Scegli dal database**, cerca l'alimento (anche tra i tuoi), scegli i grammi (o i pezzi, se l'alimento li ha) e tocca **Aggiungi**. Il prodotto compare nel reparto giusto: lo spunti, lo modifichi con la matita, lo elimini con il cestino (compare **Annulla**). Con **Sempre nella lista** torna a ogni nuova lista. Entra anche nel testo per WhatsApp e nel pacchetto per il papà.
 
@@ -167,7 +167,7 @@ Gli eventi sono: pesata ogni giorno alle 7:30, misura della vita ogni lunedì al
 3. **Invia come file**: si condivide un file `settimana-diet.json`, oppure viene scaricato nell'app **File**.
 4. Chi riceve apre **Spesa** → **Condividi con il papà** → **Importa**, incolla il link o il codice (oppure tocca **Oppure scegli un file**), tocca **Mostra anteprima** e poi **Importa**. Prima di importare vede cosa cambia.
 
-**Cucina per N.** Se almeno un pasto della Spesa ha ospiti, nella scheda di una ricetta e in **Oggi** compare il pulsante **Cucina per N**. Toccalo per avere i grammi da pesare in pentola.
+**Cucina per N.** Se almeno un pasto dei giorni scelti nella Spesa ha ospiti programmati, nella scheda di una ricetta e in **Oggi** compare il pulsante **Cucina per N**. Toccalo per avere i grammi da pesare in pentola.
 
 **Alimenti miei.** **Impostazioni** → scorri fino a **I miei alimenti** → aggiungi, modifica o elimina. Dopo un'eliminazione puoi annullare dal messaggio che compare.
 

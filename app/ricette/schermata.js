@@ -236,6 +236,7 @@ async function montaElenco(contenitore, ctx) {
     h('div', { class: 'md-riga ric-azioni' },
       h('button', { class: 'md-btn md-btn--secondario ric-azioni__frigo', type: 'button', onClick: foglioFrigo }, icona('frigo'), 'Cosa ho in frigo'),
       h('a', { class: 'md-btn md-btn--primario', href: '#/ricette/nuova' }, icona('aggiungi'), 'Nuova')),
+    h('a', { class: 'md-btn md-btn--secondario md-btn--blocco ric-componi', href: '#/costruttore' }, icona('costruttore'), 'Componi un piatto'),
     zonaRisultati);
   disegnaChip();
   disegnaFiltri2();

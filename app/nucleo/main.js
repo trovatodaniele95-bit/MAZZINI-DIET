@@ -258,6 +258,8 @@ async function avvia() {
   }
 
   async function mostra() {
+    // Il vecchio indirizzo della Settimana (dentro Oggi) porta alla scheda Settimana (S1).
+    if (/^#\/oggi\/settimana(\/|$)/.test(location.hash)) history.replaceState(null, '', '#/settimana');
     let rotta = analizzaRotta(location.hash);
     if (serveBenvenuto(rotta)) {
       history.replaceState(null, '', '#/benvenuto');
@@ -271,9 +273,10 @@ async function avvia() {
     titolo.textContent = sch.titolo;
     document.title = `${sch.titolo} · Diet`;
     // Sezione della barra a cui appartiene la schermata: la propria scheda o quella del genitore (A2).
-    const sezione = sch.tab ? sch.id : (sch.genitore ?? null);
+    const idGenitore = sch.genitoreDa ? sch.genitoreDa(rotta) : sch.genitore;
+    const sezione = sch.tab ? sch.id : (idGenitore ?? null);
     if (sch.genitore !== undefined) {
-      const gen = sch.genitore ? SCHERMATE.find((s) => s.id === sch.genitore) : null;
+      const gen = idGenitore ? SCHERMATE.find((s) => s.id === idGenitore) : null;
       if (gen) ctx.impostaIndietro(`#/${gen.id}`, gen.etichetta ?? gen.titolo);
       else ctx.impostaIndietro('#/oggi', 'Indietro', { storia: true });
     }
